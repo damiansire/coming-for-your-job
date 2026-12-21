@@ -405,7 +405,7 @@ function linesAt(index: number): Readonly<Record<'galaxy' | 'him', string | null
   if (now === undefined) return { galaxy: COPY[lang].invitation, him: null };
   const before = TALK[index - 1];
   // What she has just said about the lights stays up while one of them is pointed at.
-  if (now.who === 'him') return { galaxy: now.sky === 'mine' && before?.who === 'galaxy' ? before.say[lang] : null, him: now.say[lang] };
+  if (now.who === 'him') return { galaxy: now.sky === 'mine' && now.phrases === null && before?.who === 'galaxy' ? before.say[lang] : null, him: now.say[lang] };
   return { galaxy: now.say[lang], him: before?.who === 'him' ? before.say[lang] : null };
 }
 
@@ -442,7 +442,7 @@ function act(beat: Beat): void {
   if (him === null) return;
   const geometry = measure();
   const box = stage.getBoundingClientRect();
-  const look = beat.sky === 'mine' ? geometry.his : shown === 'galaxy' ? geometry.heart : stage.dataset['picture'] === undefined ? geometry.face.at : geometry.scene.at;
+  const look = beat.sky === 'mine' && shown === 'galaxy' ? geometry.his : shown === 'galaxy' ? geometry.heart : stage.dataset['picture'] === undefined ? geometry.face.at : geometry.scene.at;
   if (beat.sky === 'name') him.lookAtViewer();
   else him.lookAtClient(box.left + look.x, box.top + look.y);
 
@@ -628,7 +628,8 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   const picture = (how === 'quiet' ? beat.phrases?.at(-1) : beat.phrases?.[0])?.picture ?? null;
   if (picture !== null) stage.dataset['picture'] = picture;
   reframe(picture ?? figureOf(beat));
-  turnInto(picture ?? figureOf(beat), closenessOf(beat));
+  // A picture is always seen from afar: close up, every star it borrows would bring its words along.
+  turnInto(picture ?? figureOf(beat), picture === null ? closenessOf(beat) : 'far');
   sky?.frighten(beat.fear, beat.sky === 'few');
   if (how === 'quiet') {
     reveal([...lettersOf(galaxyLine), ...lettersOf(hisLine)], true);

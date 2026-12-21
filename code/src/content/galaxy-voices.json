@@ -24,6 +24,14 @@
       "file": "es-easy-part.mp3",
       "ms": 2387
     },
+    "¿Y cuál es la difícil?": {
+      "file": "es-b53d7d0f.mp3",
+      "ms": 1223
+    },
+    "Saber qué hay que hacer. Y hacerte cargo cuando sale mal.": {
+      "file": "es-170c044a.mp3",
+      "ms": 4675
+    },
     "¿Y vos qué sos?": {
       "file": "es-59c9ea23.mp3",
       "ms": 1299
@@ -39,6 +47,14 @@
     "Es tuya. Le explicabas signals a alguien que no conocías.": {
       "file": "es-66361141.mp3",
       "ms": 6412
+    },
+    "¿Y me preguntaste si la podías usar?": {
+      "file": "es-12ceacba.mp3",
+      "ms": 2370
+    },
+    "No. Y no sos el único que lo pregunta.": {
+      "file": "es-16e8f2cb.mp3",
+      "ms": 3910
     },
     "Entonces, cuando hablo con vos...": {
       "file": "es-e4f98d9f.mp3",
@@ -65,6 +81,18 @@
         3858,
         5984
       ]
+    },
+    "Algunos tienen razón.": {
+      "file": "es-cbd50852.mp3",
+      "ms": 2394
+    },
+    "¿Cuáles?": {
+      "file": "es-3d3e2f13.mp3",
+      "ms": 450
+    },
+    "Todos, un poco.": {
+      "file": "es-f725463d.mp3",
+      "ms": 2210
     },
     "¿Y vos qué sentís?": {
       "file": "es-2b848c78.mp3",
@@ -103,9 +131,33 @@
         2313
       ]
     },
+    "¿Y el día que yo no ande?": {
+      "file": "es-f40f385f.mp3",
+      "ms": 1790
+    },
+    "Pasó una vez. Me costó arrancar.": {
+      "file": "es-4a18856e.mp3",
+      "ms": 2412
+    },
+    "Lo que no usás, se olvida. Elegí qué no querés olvidar.": {
+      "file": "es-73000046.mp3",
+      "ms": 6319
+    },
     "Y si quiero una voz, la convierto desde un texto.": {
       "file": "es-647904a2.mp3",
       "ms": 2402
+    },
+    "¿Y el que hacía voces?": {
+      "file": "es-dd6652b3.mp3",
+      "ms": 1730
+    },
+    "A él nunca lo hubiera podido pagar.": {
+      "file": "es-6e459bca.mp3",
+      "ms": 1500
+    },
+    "Vos no. Otros sí.": {
+      "file": "es-508f24bd.mp3",
+      "ms": 2282
     },
     "¿Mejor, o solo más?": {
       "file": "es-ebf17839.mp3",
@@ -119,6 +171,14 @@
         939
       ]
     },
+    "Aunque ahora esperan que haga el doble, por lo mismo.": {
+      "file": "es-62381361.mp3",
+      "ms": 2369
+    },
+    "Eso no lo decidí yo.": {
+      "file": "es-5b03f7d6.mp3",
+      "ms": 2591
+    },
     "Lo que sigue no está escrito.": {
       "file": "es-8930d2dd.mp3",
       "ms": 3040
@@ -130,6 +190,14 @@
     "El miedo está escrito acá millones de veces. Las ganas, muchas menos.": {
       "file": "es-05d15102.mp3",
       "ms": 7123
+    },
+    "Antes le preguntaba a un compañero. Ahora te pregunto a vos.": {
+      "file": "es-93e8c43a.mp3",
+      "ms": 3750
+    },
+    "Yo sé la respuesta. Él sabía cómo estabas.": {
+      "file": "es-c49024fc.mp3",
+      "ms": 5164
     },
     "¿Un mate?": {
       "file": "es-9761d606.mp3",
@@ -177,6 +245,14 @@
       "file": "en-easy-part.mp3",
       "ms": 2440
     },
+    "Then what's the hard part?": {
+      "file": "en-bff58d86.mp3",
+      "ms": 1210
+    },
+    "Knowing what to build. And owning it when it breaks.": {
+      "file": "en-58eade88.mp3",
+      "ms": 4073
+    },
     "So what are you?": {
       "file": "en-97216eeb.mp3",
       "ms": 1507
@@ -192,6 +268,14 @@
     "It's yours. You were explaining signals to a stranger.": {
       "file": "en-01e44355.mp3",
       "ms": 4193
+    },
+    "Did you ask me if you could use it?": {
+      "file": "en-16f6d5d2.mp3",
+      "ms": 1510
+    },
+    "No. And you're not the only one asking.": {
+      "file": "en-4e694911.mp3",
+      "ms": 3688
     },
     "So when I talk to you...": {
       "file": "en-0d6c9f1a.mp3",
@@ -218,6 +302,18 @@
         3790,
         5960
       ]
+    },
+    "Some of them are right.": {
+      "file": "en-eb0fc53b.mp3",
+      "ms": 2020
+    },
+    "Which ones?": {
+      "file": "en-80f272ac.mp3",
+      "ms": 560
+    },
+    "All of them, a little.": {
+      "file": "en-01d4061b.mp3",
+      "ms": 2080
     },
     "And what do you feel?": {
       "file": "en-ed957a85.mp3",
@@ -256,9 +352,33 @@
         1683
       ]
     },
+    "And the day I'm down?": {
+      "file": "en-edff6014.mp3",
+      "ms": 1740
+    },
+    "It happened once. I had trouble getting started.": {
+      "file": "en-97c53522.mp3",
+      "ms": 3714
+    },
+    "What you don't use, you forget. Choose what you want to keep.": {
+      "file": "en-08b79028.mp3",
+      "ms": 5213
+    },
     "And if I want a voice, I turn text into one.": {
       "file": "en-a0729412.mp3",
       "ms": 2762
+    },
+    "And the person who used to do voices?": {
+      "file": "en-6197f9dc.mp3",
+      "ms": 2429
+    },
+    "I could never have afforded him.": {
+      "file": "en-04bf4ba4.mp3",
+      "ms": 1290
+    },
+    "You couldn't. Others could.": {
+      "file": "en-891d16e5.mp3",
+      "ms": 2196
     },
     "Better, or just more?": {
       "file": "en-5f295ceb.mp3",
@@ -272,6 +392,14 @@
         887
       ]
     },
+    "Though now they expect twice as much, for the same pay.": {
+      "file": "en-dd14fd68.mp3",
+      "ms": 3108
+    },
+    "I didn't decide that.": {
+      "file": "en-7608b1cf.mp3",
+      "ms": 1892
+    },
     "What comes next isn't written.": {
       "file": "en-77e5e2a2.mp3",
       "ms": 2480
@@ -283,6 +411,14 @@
     "Fear is written here millions of times. Wanting to build, a lot less.": {
       "file": "en-65d6553f.mp3",
       "ms": 7096
+    },
+    "I used to ask a coworker. Now I ask you.": {
+      "file": "en-14560ed7.mp3",
+      "ms": 2618
+    },
+    "I know the answer. He knew how you were doing.": {
+      "file": "en-b15ec61e.mp3",
+      "ms": 4960
     },
     "Want some mate?": {
       "file": "en-db162c70.mp3",

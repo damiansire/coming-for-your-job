@@ -52,7 +52,14 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   polished: { en: 'A cut stone', es: 'Una piedra tallada' },
   details: { en: 'Up close, the one dot that was off', es: 'De cerca, el único punto que estaba mal' },
   raining: { en: 'One cloud raining on everybody', es: 'Una nube que llueve sobre todos' },
-  offering: { en: 'He offers a mate', es: 'Él ofrece un mate' }
+  offering: { en: 'He offers a mate', es: 'Él ofrece un mate' },
+  choosing: { en: 'Two roads, and he points at one', es: 'Dos caminos, y él señala uno' },
+  opened: { en: 'His letter, opened by somebody else', es: 'Su carta, abierta por otro' },
+  weighing: { en: 'A balance', es: 'Una balanza' },
+  wobbling: { en: 'A bike with no training wheels, wobbling', es: 'Una bici sin rueditas que se tambalea' },
+  studio: { en: 'A microphone alone in an empty studio', es: 'Un micrófono solo en un estudio vacío' },
+  running: { en: 'A treadmill that keeps speeding up', es: 'Una cinta de correr que acelera' },
+  turning: { en: 'Two at their desks: one turns around to ask the other', es: 'Dos en sus escritorios: uno se da vuelta para preguntarle al otro' }
 };
 
 const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string }>> = {

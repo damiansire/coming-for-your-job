@@ -518,6 +518,145 @@ const making: Scene = {
   ]
 };
 
+const ring = (colour: string, width: number, x: number, y: number, r: number): string =>
+  `<circle fill="none" stroke="${colour}" stroke-width="${width}" cx="${x}" cy="${y}" r="${r}"/>`;
+const word = (text: string, x: number, y: number, size: number, ink: string): string =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-weight="700" font-size="${size}" fill="${ink}">${text}</text>`;
+
+// The hard part: two roads, and he points at one of them.
+const road = (ink: string, d: string): string =>
+  line(ink, 64, d) + `<path fill="none" stroke="${OVER}" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 26" d="${d}"/>`;
+
+const choosing = scene(
+  still(
+    road(PALE, 'M380 440 L380 330 C380 250 270 190 250 70') +
+      road(CANARY, 'M380 440 L380 330 C380 250 520 210 580 90') +
+      line(OVER, 9, 'M580 90 L580 6') +
+      put(
+        standing({ ...HIM, mouth: line(OVER, 8, 'M-38 -184 L-8 -184'), eyes: OPEN_EYES }, PALE, arm(PALE, 'M-34 -146 L-96 -214', -104, -222) + arm(PALE, 'M38 -146 L62 -84', 64, -74)),
+        150,
+        432,
+        0.84,
+        'right'
+      )
+  ),
+  moving(fill(RED, 'M582 8 L640 24 L582 42Z'), 4, 2, 0.8),
+  moving(put(asks(PAPER), 140, 70, 0.26), 0, 8, 0.4)
+);
+
+// His letter, opened by somebody else: the robot is already pulling it out.
+const opened = scene(
+  still(
+    fill(PALE, 'M96 222 L240 120 L384 222Z') +
+      slab(CANARY, 140, 84, 200, 190, 10) +
+      line(OVER, 11, 'M170 122 L304 122 M170 158 L318 158 M170 194 L262 194') +
+      line(ORANGE, 10, 'M232 236 C250 214 262 250 290 230') +
+      slab(PAPER, 90, 216, 300, 196, 12) +
+      line(OVER, 9, 'M98 224 L240 330 L382 224') +
+      disc(RED, 240, 334, 26) +
+      line(PAPER, 8, 'M234 312 L248 334 L236 356') +
+      put(ROBOT, 552, 430, 1.04)
+  ),
+  moving(line(PALE, 30, 'M510 300 L376 150') + disc(PALE, 352, 124, 26) + disc(OVER, 352, 124, 10), 6, -8, 0.5)
+);
+
+const pan = (x: number, contents: string): string =>
+  line(PALE, 8, `M${x} 130 L${x - 56} 290 M${x} 130 L${x + 56} 290`) + fill(PAPER, `M${x - 72} 290 L${x + 72} 290 C${x + 62} 338 ${x - 62} 338 ${x - 72} 290Z`) + contents;
+
+// Which ones? Two of the things they say, weighed against each other.
+const weighing = scene(
+  still(slab(OVER, 318, 120, 24, 274, 6) + slab(OVER, 236, 386, 188, 28, 10) + line(PALE, 18, 'M104 130 L556 130') + disc(PALE, 104, 130, 16) + disc(PALE, 556, 130, 16) + disc(CANARY, 330, 116, 26)),
+  moving(pan(110, puffs(PALE, [76, 272, 24], [110, 256, 30], [146, 272, 22])), 0, 10, 0.35),
+  moving(
+    pan(550, slab(ORANGE, 508, 236, 84, 56, 6) + line(PAPER, 7, 'M550 236 L550 200') + fill(CANARY, 'M550 214 C526 212 518 192 522 178 C542 182 552 196 550 214Z')),
+    0,
+    -10,
+    0.35
+  )
+);
+
+// Back on the bike after a long time, with the little wheels gone: it wobbles.
+const wobbling = scene(
+  still(slab(OVER, 30, 432, 600, 10, 5) + line(PAPER, 9, 'M150 120 Q132 152 150 184 M448 120 Q466 152 448 184')),
+  moving(
+    ring(OVER, 16, 190, 370, 54) +
+      disc(PALE, 190, 370, 10) +
+      ring(OVER, 16, 410, 370, 54) +
+      disc(PALE, 410, 370, 10) +
+      line(ORANGE, 14, 'M190 370 L262 286 L372 286 L410 370 M262 286 L300 370 L372 286 M300 370 L190 370') +
+      line(OVER, 12, 'M262 286 L254 262 M372 286 L368 240 L348 232') +
+      slab(OVER, 226, 252, 58, 16, 7) +
+      line(OVER, 24, 'M272 272 L302 328 L298 370') +
+      put(seated({ ...HIM, mouth: WORRIED, eyes: OPEN_EYES }, PALE, arm(PALE, 'M-30 -140 L-92 -100', -100, -95)), 262, 316, 0.88, 'right'),
+    12,
+    0,
+    0.9
+  ),
+  moving(ring(PALE, 10, 532, 414, 18) + line(PALE, 8, 'M532 414 L548 388') + ring(PALE, 10, 600, 414, 18) + line(PALE, 8, 'M600 414 L616 388'), 16, 0, 0.3)
+);
+
+const panels = (x: number): string => Array.from({ length: 8 }, (_, n) => slab(n % 3 === 0 ? OVER : PALE, x + (n % 2) * 62, 30 + Math.floor(n / 2) * 62, 52, 52, 8)).join('');
+
+// Where the one who did voices used to work: the microphone is still there, and nobody at it.
+const studio = scene(
+  still(
+    panels(28) +
+      panels(518) +
+      slab(OVER, 226, 34, 208, 74, 16) +
+      word('ON AIR', 330, 87, 44, PALE) +
+      line(OVER, 10, 'M164 336 L158 420 M232 336 L238 420') +
+      line(ORANGE, 16, 'M236 324 L246 232') +
+      slab(ORANGE, 150, 318, 98, 20, 8) +
+      line(OVER, 9, 'M330 330 C330 404 430 430 520 422') +
+      line(OVER, 12, 'M330 330 L280 420 M330 330 L380 420 M330 330 L330 240') +
+      line(PALE, 10, 'M296 214 C296 262 364 262 364 214') +
+      slab(PAPER, 300, 130, 60, 112, 30) +
+      line(OVER, 7, 'M308 162 L352 162 M306 188 L354 188 M308 214 L352 214')
+  ),
+  moving(line(PALE, 12, 'M224 262 C224 214 268 214 268 262') + slab(CANARY, 212, 254, 22, 40, 9) + slab(CANARY, 258, 254, 22, 40, 9), 4, 2, 0.35)
+);
+
+// Twice as much for the same: the belt only goes faster.
+const RUNNER =
+  line(OVER, 26, 'M-14 -62 L-56 -30 L-48 0 M14 -62 L36 -28 L80 -36') +
+  arm(PALE, 'M38 -146 L62 -110 L44 -84', 42, -78) +
+  torso(PALE) +
+  arm(PALE, 'M-30 -146 L-64 -112 L-92 -132', -96, -136) +
+  face({ ...HIM, mouth: WORRIED, eyes: OPEN_EYES });
+
+const running = scene(
+  still(
+    slab(OVER, 100, 384, 440, 30, 15) +
+      disc(PALE, 118, 399, 11) +
+      disc(PALE, 522, 399, 11) +
+      slab(OVER, 120, 412, 22, 24, 4) +
+      slab(OVER, 498, 412, 22, 24, 4) +
+      line(PALE, 14, 'M520 390 L564 206') +
+      slab(OVER, 496, 128, 136, 84, 16) +
+      word('×2', 564, 190, 60, RED)
+  ),
+  moving(line(CANARY, 8, 'M140 392 L170 392 M220 392 L250 392 M300 392 L330 392 M380 392 L410 392 M460 392 L490 392'), 18, 0, 2.2),
+  moving(put(RUNNER, 304, 384, 0.95, 'right'), 0, 6, 2.2),
+  moving(line(PAPER, 10, 'M50 170 L150 170 M30 236 L140 236 M60 302 L160 302') + disc(PALE, 214, 128, 9) + disc(PALE, 198, 166, 7), -14, 0, 1.6)
+);
+
+const COWORKER: Look = { hair: 'tuft', hairInk: OVER, weight: 8 };
+const desk = (x: number, leg: number): string => slab(ORANGE, x, 300, 200, 22, 8) + slab(ORANGE, leg, 320, 18, 112, 4) + put(LAPTOP, x + 100, 300, 0.7);
+const chair = (x: number): string => slab(OVER, x - 60, 410, 120, 16, 6) + line(OVER, 10, `M${x} 426 L${x} 440`);
+
+// He used to turn around and ask the one at the next desk.
+const turning = scene(
+  still(
+    desk(20, 34) +
+      desk(440, 608) +
+      chair(244) +
+      chair(416) +
+      put(seated(COWORKER, CANARY, ''), 244, 470, 1.04, 'right') +
+      put(seated({ ...HIM, eyes: OPEN_EYES }, PALE, ''), 416, 470, 1.04)
+  ),
+  moving(balloon(262, 20, 136, 112, 372) + put(asks(OVER), 330, 80, 0.26), 0, 8, 0.5)
+);
+
 export const SCENES: Readonly<Record<Picture, Scene>> = {
   sleeping,
   tugging,
@@ -542,5 +681,12 @@ export const SCENES: Readonly<Record<Picture, Scene>> = {
   polished,
   details,
   raining,
-  offering
+  offering,
+  choosing,
+  opened,
+  weighing,
+  wobbling,
+  studio,
+  running,
+  turning
 };
