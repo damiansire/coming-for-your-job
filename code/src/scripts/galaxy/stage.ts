@@ -164,7 +164,7 @@ function layout(): Geometry {
   const height = stage.clientHeight;
   if (width / height > WIDE) {
     const radius = Math.min(width * 0.4, height * 0.82);
-    const heart = { x: width * 0.42, y: height * 0.42 };
+    const heart = { x: width * 0.39, y: height * 0.46 };
     // On a phone on its side the two keys are right under it, so it goes up a little.
     const his = { x: heart.x - radius * 0.2, y: heart.y + radius * (height < SHORT ? 0.3 : 0.42) };
     return {
