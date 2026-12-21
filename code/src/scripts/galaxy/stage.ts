@@ -426,6 +426,7 @@ function paintCopy(): void {
   againLabel.textContent = copy.again;
   homeLabel.textContent = copy.home;
   byId('contact-label', HTMLElement).textContent = copy.contact;
+  byId('feedback-link', HTMLElement).textContent = copy.feedback;
   langKey.textContent = copy.otherLang;
   langKey.lang = lang === 'en' ? 'es' : 'en';
   find(world, '.op-btn', HTMLButtonElement).setAttribute('aria-label', copy.poke);

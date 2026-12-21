@@ -4,7 +4,7 @@
 
 export const LINKS = {
   linkedin: 'https://www.linkedin.com/in/damiansire/',
-  github: 'https://github.com/damiansire',
+  feedback: 'https://github.com/damiansire/coming-for-your-job/issues',
   youtube: 'https://www.youtube.com/@DamianSireDesarrollo'
 } as const;
 

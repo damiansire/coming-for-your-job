@@ -182,6 +182,8 @@ export interface PageCopy {
   readonly home: string;
   /** The way to reach him, on the last screen, next to "Your turn". */
   readonly contact: string;
+  /** The link to the repo's issues, where anyone can suggest a change or send a PR. */
+  readonly feedback: string;
   readonly back: string;
   /** Goes on to the next line without waiting for this one to end. */
   readonly forward: string;
@@ -199,6 +201,7 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     again: 'Ask again',
     home: 'Back to the start',
     contact: 'Write to me on LinkedIn',
+    feedback: 'Open a PR or leave a suggestion',
     back: 'Back',
     forward: 'Next',
     otherLang: 'Español',
@@ -213,6 +216,7 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     again: 'Volver a preguntar',
     home: 'Volver al principio',
     contact: 'Escribime por LinkedIn',
+    feedback: 'Hacé un PR o dejá una sugerencia',
     back: 'Atrás',
     forward: 'Siguiente',
     otherLang: 'English',
