@@ -1,22 +1,25 @@
-# build output
-dist/
-.output/
+# A whitelist: everything is left out, and only what is named below goes in.
+# A new file anywhere here stays out until it is added to this list on purpose.
 
-# generated types
-.astro/
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/LICENSE
+!/guion.es.md
+!/guion.en.md
+!/code/
 
-# dependencies
-node_modules/
-
-# logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# environment variables
-.env
-.env.production
-
-# macOS-specific files
-.DS_Store
+# Inside code/, only what the page needs to build and run, and its tests.
+/code/*
+!/code/src/
+!/code/public/
+!/code/docs/
+!/code/package.json
+!/code/package-lock.json
+!/code/astro.config.mjs
+!/code/tsconfig.json
+!/code/vitest.config.ts
+!/code/.node-version
+!/code/LICENSE-CONTENT.txt
+!/code/LICENSING.md

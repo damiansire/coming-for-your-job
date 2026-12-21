@@ -6,6 +6,7 @@ import { gsap, onMotionBranch } from '../core/motion';
 import { byId, find } from '../core/dom';
 import { leaveSight, onScreen, standing } from '../core/journey';
 import { firstLang } from '../core/lang';
+import { fetchOnTheWay } from '../core/prefetch';
 import { countMilestone, countVisit } from '../core/visits';
 import { giveMouth } from '../cast/mouth';
 import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHandle } from '../cast/operator';
@@ -701,16 +702,6 @@ function leaveForTheTalks(event: MouseEvent): void {
   gsap.delayedCall(wait / 1000, goToTheTalks);
 }
 
-/** Fetched when somebody looks like going, so the zoom starts at once. The cover itself loads nothing for it. */
-function fetchTheTalks(): void {
-  if (talksSign === null) return;
-  if (document.head.querySelector('link[rel="prefetch"]') !== null) return;
-  const link = document.createElement('link');
-  link.rel = 'prefetch';
-  link.href = talksSign.href;
-  document.head.append(link);
-}
-
 const isControl = (target: EventTarget | null): boolean => target instanceof Element && target.closest('a, button, .links, .op-hit') !== null;
 
 const onStage = (event: MouseEvent): { x: number; y: number } => {
@@ -753,7 +744,8 @@ againKey.addEventListener('click', () => say(0));
 backKey.addEventListener('click', goBack);
 homeKey.addEventListener('click', () => say(SILENCE));
 talksSign?.addEventListener('click', leaveForTheTalks);
-for (const hint of ['pointerenter', 'pointerdown', 'focus']) talksSign?.addEventListener(hint, fetchTheTalks);
+// Fetched when somebody looks like going, so the zoom starts at once. The cover itself loads nothing for it.
+if (talksSign !== null) fetchOnTheWay(talksSign);
 // The browser may bring the page back just as it was left, with everything faded.
 addEventListener('pageshow', (event) => {
   if (!event.persisted || stage.dataset['leaving'] === undefined) return;

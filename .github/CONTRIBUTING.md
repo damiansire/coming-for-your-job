@@ -6,6 +6,7 @@ reads badly in English, an idea for the talk.
 ## Before a pull request
 
 ```bash
+cd code
 npm ci
 npm run verify   # tsc --noEmit + vitest + astro build, the same gate CI runs
 ```
@@ -21,4 +22,4 @@ Damián records the voices, so a pull request never needs a key. Never commit on
 ## Licenses
 
 By sending a contribution you agree that it goes under the license of the part it touches: MIT for the code,
-CC BY-NC-ND 4.0 for the talk. See [LICENSING.md](LICENSING.md).
+CC BY-NC-ND 4.0 for the talk. See [LICENSING.md](../code/LICENSING.md).

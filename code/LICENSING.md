@@ -5,7 +5,7 @@ Damián Sire.
 
 ## The code: MIT
 
-Everything that makes the talk run is under the [MIT License](LICENSE): the scripts in `src/scripts/` (but the drawings
+Everything that makes the talk run is under the [MIT License](../LICENSE): the scripts in `src/scripts/` (but the drawings
 listed below), the styles, the page and the tests. Keep the copyright notice when you copy it.
 
 ## The talk itself: CC BY-NC-ND 4.0
@@ -21,7 +21,7 @@ What the talk says and how it looks is under
 
 You can share them, crediting Damián Sire and linking to https://damiansire.com/coming-for-your-job/. You cannot sell
 them or publish changed versions of them. As the one exception, you may change them in a fork of this repository to
-propose that change here, in a pull request: see [CONTRIBUTING.md](CONTRIBUTING.md).
+propose that change here, in a pull request: see [CONTRIBUTING.md](../.github/CONTRIBUTING.md).
 
 ## The fonts: SIL Open Font License 1.1
 
