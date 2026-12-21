@@ -63,6 +63,9 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     <main class="stage" id="stage" data-sky="galaxy" data-shape="wide" data-at-once={address.isForSharing ? '' : undefined}>
       <canvas class="sky" id="sky" aria-hidden="true"></canvas>
 
+      <!-- How much of the talk has gone by, for whoever wants to know how much is left. Only while they talk. -->
+      <div class="timeline js-only" aria-hidden="true"><span class="timeline-gone" id="timeline-gone"></span></div>
+
       <header class="who" data-aside data-quiet hidden={address.isForSharing}>
         <h1>Damián Sire</h1>
         <p id="role">{copy.role}</p>
@@ -198,6 +201,23 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   .home svg { width: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .stage[data-talking] .home { opacity: 1; visibility: visible; }
   @media (prefers-reduced-motion: no-preference) { .home { transition: opacity .35s ease-out, visibility .35s; } }
+
+  /* Along the top edge, thin enough to read at a glance and never to take a look away from the sky. */
+  .timeline {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgb(243 236 221 / .16);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .timeline-gone { display: block; height: 100%; background: var(--canary); transform: scaleX(0); transform-origin: left; }
+  .stage[data-talking] .timeline { opacity: 1; visibility: visible; }
+  .stage[data-leaving] .timeline { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { .timeline { transition: opacity .35s ease-out, visibility .35s; } }
 
   .settings { position: absolute; top: calc(var(--edge) - 8px); right: var(--edge); gap: 20px; }
   .quiet {

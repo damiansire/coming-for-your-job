@@ -19,6 +19,7 @@ import { beatMilestone, endMilestone, placeOf, playMilestone } from './milestone
 import { createTurn } from './turn';
 import { letterTimes, SILENT_LETTER_MS, spread, type Pace } from './typing';
 import { clipOf, createVoice } from './voice';
+import { stretchOf } from './timeline';
 
 const stage = byId('stage', HTMLElement);
 const canvas = byId('sky', HTMLCanvasElement);
@@ -26,6 +27,7 @@ const galaxyLine = byId('galaxy-line', HTMLElement);
 const hisLine = byId('his-line', HTMLElement);
 const heard = byId('heard', HTMLElement);
 const steps = byId('steps', HTMLElement);
+const timelineGone = byId('timeline-gone', HTMLElement);
 const nextKey = byId('next', HTMLButtonElement);
 const nextLabel = byId('next-label', HTMLElement);
 const backKey = byId('back', HTMLButtonElement);
@@ -538,6 +540,17 @@ function settle(): void {
 }
 
 /** Quiet restates a beat without acting it out: a new language, or the same beat after the motion setting changed. */
+/** The line along the top: where this line starts, then on to where it ends, as fast as its voice goes. */
+function markTimeline(index: number): void {
+  const { from, to, ms } = stretchOf(index, lang);
+  gsap.killTweensOf(timelineGone);
+  if (still || ms === 0) {
+    gsap.set(timelineGone, { scaleX: to });
+    return;
+  }
+  gsap.fromTo(timelineGone, { scaleX: from }, { scaleX: to, duration: ms / 1000, ease: 'none' });
+}
+
 function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   settle();
   at = index;
@@ -561,6 +574,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   homeKey.disabled = !isTalking;
   after.hidden = index !== ENDING;
   paintCopy();
+  markTimeline(index);
   warmNext();
   // Also on the first screen: whoever goes back to the start in the middle of the offer gets his arm back.
   holdOutTheMate(index);
