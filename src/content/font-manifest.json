@@ -1,0 +1,51 @@
+{
+  "faces": [
+    {
+      "slug": "dela-gothic-one",
+      "family": "Dela Gothic One",
+      "file": "dela-gothic-one.woff2",
+      "weight": "400",
+      "stretch": null,
+      "preload": false,
+      "bytes": 1620,
+      "sha256": "ad2fc59d611cde0679f92bcd0c5664e591eb662a56955e69fcbad0bb9860b5e8",
+      "axes": [],
+      "chars": " ADEIMNRSÁÉÍŃŔŚ́"
+    },
+    {
+      "slug": "archivo",
+      "family": "Archivo",
+      "file": "archivo.woff2",
+      "weight": "100 900",
+      "stretch": "62% 125%",
+      "preload": true,
+      "bytes": 90104,
+      "sha256": "e3a28eade21a900c7155a247757f4b2834c07bb7ef07ad7efa55cebaac1e8f5e",
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 100,
+          "max": 900
+        },
+        {
+          "tag": "wdth",
+          "min": 62,
+          "max": 125
+        }
+      ],
+      "chars": "\r !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĂıŒœʼˆ˚˜̣̀́̃̄̈̉ –—‘’‚“”„•…′″‹›⁄€™↑↓−∕﻿"
+    },
+    {
+      "slug": "ibm-plex-mono-500",
+      "family": "IBM Plex Mono",
+      "file": "ibm-plex-mono-500.woff2",
+      "weight": "500",
+      "stretch": null,
+      "preload": true,
+      "bytes": 14904,
+      "sha256": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+      "axes": [],
+      "chars": "\u0000\r !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿıŒœʻʼˆ˚˜̣̀́̃̄̈̉–—‘’‚“”„•…′″‹›⁄€™↑↓−∕"
+    }
+  ]
+}

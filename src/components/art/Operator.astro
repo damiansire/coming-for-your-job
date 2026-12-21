@@ -1,0 +1,504 @@
+---
+// The rig. Origin at the feet, 300 units tall, three quarter view facing left. Nesting per the guide,
+// each layer on its own group so no two animation owners touch the same transform:
+//   op-pose > op-rig (GSAP hops) > op-all (springs: squash, rotate, skew, drag) > parts
+// A part is x-<part> (explode scrub, Parts only) > r-<part> (spring) > g-<part> (GSAP gestures).
+// cast/operator.ts hydrates this with attachOperator(root). Nothing here needs JS to look finished.
+type Instance = 'cover' | 'parts' | 'op1' | 'op4' | 'card' | 'back' | 'talks';
+type Pose = 'default' | 'juggle' | 'asleep' | 'small' | 'pointing';
+
+interface Props {
+  instance: Instance;
+  pose?: Pose;
+}
+
+const DEFAULT_POSE: Readonly<Record<Instance, Pose>> = {
+  cover: 'default',
+  parts: 'default',
+  op1: 'juggle',
+  op4: 'asleep',
+  card: 'small',
+  back: 'default',
+  talks: 'pointing'
+};
+
+const { instance, pose = DEFAULT_POSE[instance] } = Astro.props;
+
+const holdsMate = pose === 'default' || pose === 'small';
+const isPointing = pose === 'pointing';
+// Giving a talk he leaves the mate, but never the thermos.
+const holdsThermos = holdsMate || isPointing;
+const isJuggling = pose === 'juggle';
+const isAsleep = pose === 'asleep';
+// Only this instance comes apart, so only it needs the drawing that shows where the parts were cut.
+const isExploded = instance === 'parts';
+
+// Colour plate slip. One place, because every part repeats it.
+const SLIP = 'translate(2.5 -2)';
+// The hand both juggling arms end in. The stage redraws the same shape once it is driving them.
+const JUGGLE_MITT = 'M0 -10 C8 -14 20 -14 26 -7 C30 -2 26 6 19 8 C11 11 3 11 0 8Z';
+const THERMOS_TUCK = 'translate(6 4)';
+const BACK_HAIR = 'M-62 -232 C-66 -278 -24 -314 22 -304 C30 -316 44 -318 52 -312 C46 -308 44 -302 46 -296 C72 -278 76 -240 66 -210 C56 -176 24 -158 -8 -160 C-40 -162 -60 -192 -62 -232Z';
+
+const SHAPE = {
+  legFar: 'M-40 -66 C-43 -42 -43 -22 -41 -10 L-13 -10 C-10 -26 -7 -42 -4 -60Z',
+  legNear: 'M6 -60 C8 -40 10 -24 12 -8 L42 -8 C45 -24 46 -44 43 -66Z',
+  shoeFar: 'M-41 -15 L-13 -15 C-10 -15 -9 -13 -9 -10 L-9 -2 L-58 -2 C-64 -2 -65 -9 -60 -11 C-53 -14 -47 -14 -41 -15Z',
+  shoeNear: 'M12 -13 L42 -13 C45 -13 46 -11 46 -8 L46 2 L-8 2 C-14 2 -15 -5 -10 -7 C-1 -10 6 -12 12 -13Z',
+  torso: 'M-46 -60 C-60 -104 -54 -158 -22 -172 C4 -182 40 -176 50 -152 C62 -118 58 -86 48 -60 C20 -52 -22 -52 -46 -60Z',
+  torsoShade: 'M28 -172 C38 -170 46 -162 50 -152 C62 -118 58 -86 48 -60 C36 -57 24 -55 12 -55 C30 -90 36 -130 28 -172Z',
+  collarFar: 'M-36 -170 L-16 -146 L-4 -166Z',
+  collarNear: 'M-4 -166 L8 -144 L28 -172Z',
+  // The opening the head leaves when it lifts off, hidden under the head the rest of the time.
+  collarBack: 'M-36 -170 C-24 -187 16 -189 28 -172 L-4 -166Z',
+  neckHole: 'M-29 -170 C-18 -181 12 -183 21 -172 L-4 -167Z',
+  thermos: 'M52 -150 C50 -152 90 -146 90 -144 L80 -66 C78 -62 44 -66 42 -71Z',
+  thermosShade: 'M76 -147 L90 -144 L80 -66 C76 -63.5 70 -64 66 -64.5Z',
+  thermosCap: 'M54 -168 L92 -162 L89 -144 L51 -150Z',
+  gourd: 'M-103 -138 C-108 -130 -114 -118 -112 -104 C-110 -90 -100 -81 -86 -81 C-72 -81 -61 -90 -59 -104 C-57 -118 -63 -130 -67 -138Z',
+  gourdShade: 'M-82 -137 L-67 -138 C-63 -130 -57 -118 -59 -104 C-61 -90 -72 -81 -86 -81 C-78 -96 -76 -118 -82 -137Z',
+  armFar: 'M-38 -168 C-52 -156 -66 -136 -72 -118 C-74 -110 -60 -103 -54 -111 C-48 -124 -38 -136 -26 -146',
+  // The sleeve's open end. Against the torso the outline stops here, but pulled off it needs closing.
+  cutFar: 'M-26 -146 L-38 -168',
+  cutNear: 'M14 -140 L18 -170',
+  handFar: 'M-73 -117 C-84 -120 -92 -111 -90 -102 C-88 -95 -76 -93 -69 -97 C-62 -101 -56 -106 -56 -110Z',
+  armNear: 'M18 -170 C40 -162 58 -140 64 -116 C67 -106 68 -100 68 -92 C64 -84 48 -86 46 -94 C44 -108 30 -126 14 -140',
+  armNearShade: 'M38 -158 C50 -148 60 -130 64 -116 C67 -106 68 -100 68 -92 C64 -88 60 -87 56 -87 C56 -110 50 -136 38 -158Z',
+  handNear: 'M46 -94 C42 -86 44 -74 52 -70 C60 -66 70 -68 74 -76 C77 -82 74 -90 68 -92Z',
+  head: 'M-58 -228 C-58 -270 -28 -296 8 -294 C46 -292 68 -262 66 -224 C64 -200 50 -176 20 -165 C6 -160 -18 -158 -32 -164 C-48 -171 -58 -196 -58 -228Z',
+  headShade: 'M32 -284 C58 -268 70 -246 66 -224 C64 -200 50 -176 20 -165 C40 -194 44 -246 32 -284Z',
+  hair: 'M-62 -238 C-66 -280 -24 -314 22 -304 C30 -316 44 -318 52 -312 C46 -308 44 -302 46 -296 C72 -278 80 -240 66 -210 C60 -200 50 -198 50 -214 C50 -232 40 -250 24 -258 C-4 -268 -34 -262 -62 -238Z',
+  ear: 'M50 -222 C60 -226 66 -210 52 -203',
+  stubble: 'M-52 -196 C-46 -176 -30 -162 -8 -161 C6 -161 22 -166 34 -174 C22 -176 8 -172 -8 -172 C-28 -172 -42 -182 -52 -196Z'
+} as const;
+
+// The far arm up, with the stick he points at the screen with.
+const POINTING = {
+  stick: 'M-76 -183 L-204 -232',
+  arm: 'M-38 -168 C-48 -160 -58 -153 -66 -153 C-74 -161 -80 -172 -84 -184 L-106 -175 C-102 -156 -92 -136 -76 -126 C-60 -120 -40 -134 -26 -146',
+  hand: 'M-84 -184 C-79 -192 -82 -205 -92 -208 C-102 -211 -113 -204 -114 -194 C-115 -186 -111 -179 -106 -175Z'
+} as const;
+
+// Slumped at the desk: the same parts, only posed. The stage wakes him by tweening these wrappers.
+const ASLEEP = {
+  torso: 'translate(4 34) rotate(-7 0 -60)',
+  head: 'translate(-6 52) rotate(-12 -2 -168)',
+  thermos: 'translate(14 -34)',
+  gourd: 'translate(-8 -20)',
+  arms: 'M46 -134 C20 -122 -18 -130 -40 -126 C-54 -122 -54 -102 -42 -102 L40 -102 C58 -106 60 -128 46 -134Z',
+  hand: 'M-40 -126 C-54 -128 -62 -116 -58 -106 C-56 -102 -46 -102 -42 -102 C-50 -110 -48 -120 -40 -126Z',
+  // Awake: the near elbow stays on the desk and the hand lies flat on it. The stage swaps these in.
+  armNearUp: 'M18 -170 C38 -162 56 -142 60 -118 C62 -108 56 -102 48 -102 L26 -102 C24 -116 20 -128 14 -140',
+  handNearUp: 'M26 -102 C16 -112 2 -114 -6 -108 C-10 -106 -10 -102 -6 -102Z'
+} as const;
+---
+
+<span class={`op-slot op-slot--${instance}`} data-operator={instance} data-pose={pose}>
+  <svg class="op-svg" viewBox="-120 -320 240 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    {isExploded && <clipPath id="plate-wipe"><rect x="-400" y="-390" width="800" height="430"></rect></clipPath>}
+    <g class="op-pose">
+      <g class="op-shadow">
+        <!-- Parts stands on a blue dot floor. Two dot screens on top of each other beat into a zigzag, so the
+             floor is knocked out under his shadow first. -->
+        {isExploded && <ellipse class="ink-paper" cx="0" cy="2" rx="94" ry="15"></ellipse>}
+        <ellipse cx="0" cy="2" rx="86" ry="11" fill="url(#dotK2)"></ellipse>
+      </g>
+      <g class="op-dust"></g>
+      <g class="op-rig">
+        <g class="op-all">
+          <g class="x-legs" data-part="legs">
+            <path class="op-edge" d={`${SHAPE.legFar} ${SHAPE.legNear} ${SHAPE.shoeFar} ${SHAPE.shoeNear}`}></path>
+            <path class="ink-over" d={SHAPE.legFar}></path>
+            <path class="ink-over" d={SHAPE.legNear}></path>
+            <path class="ln ln-fine ln-blue op-detail" d="M27 -58 L27 -14 M-24 -56 L-27 -16"></path>
+            <path class="ink-over" d={SHAPE.shoeFar}></path>
+            <path class="ink-over" d={SHAPE.shoeNear}></path>
+            <path class="ln ln-fine ln-paper" d="M-41 -12 L-13 -12 M12 -10 L42 -10"></path>
+            <path class="op-hit" data-zone="body" d={SHAPE.legFar}></path>
+            <path class="op-hit" data-zone="body" d={SHAPE.legNear}></path>
+            <path class="op-hit" data-zone="body" d={SHAPE.shoeFar}></path>
+            <path class="op-hit" data-zone="body" d={SHAPE.shoeNear}></path>
+            <circle class="op-anchor" data-anchor="feet" cx="30" cy="-6" r="0"></circle>
+          </g>
+
+          <g class="op-upper">
+            <g class="op-back">
+              <g transform={SLIP}>
+                <path class="ink-blue" d={SHAPE.torso}></path>
+                <path d={SHAPE.torsoShade} fill="url(#dotK2)"></path>
+              </g>
+              <path class="ln" d={SHAPE.torso}></path>
+              <path class="ln ln-fine" d="M-50 -132 C-20 -126 26 -126 56 -134 M2 -130 L2 -62"></path>
+              <path class="op-edge" d={BACK_HAIR}></path>
+              <path class="ink-over" d={BACK_HAIR}></path>
+              <path class="ln ln-heavy ln-blue" d="M-44 -258 C-30 -282 -6 -296 18 -296"></path>
+              <path class="op-hit" data-zone="head" d="M-62 -232 C-66 -278 -24 -314 22 -304 C72 -278 76 -240 66 -210 C56 -176 24 -158 -8 -160 C-40 -162 -60 -192 -62 -232Z"></path>
+              <path class="op-hit" data-zone="body" d={SHAPE.torso}></path>
+              <!-- Where the leader lines bolt on while the front view and its parts are hidden. -->
+              <circle class="op-anchor" data-anchor="backHead" cx="-40" cy="-262" r="0"></circle>
+              <circle class="op-anchor" data-anchor="backNeck" cx="-22" cy="-176" r="0"></circle>
+              <circle class="op-anchor" data-anchor="backArmFar" cx="-46" cy="-132" r="0"></circle>
+              <circle class="op-anchor" data-anchor="backArmNear" cx="48" cy="-140" r="0"></circle>
+              <circle class="op-anchor" data-anchor="backHip" cx="48" cy="-76" r="0"></circle>
+            </g>
+
+            <g class="op-front">
+              <g class="op-torsopose" transform={isAsleep ? ASLEEP.torso : undefined}>
+              <g class="g-torso">
+                <g transform={SLIP}>
+                  <path class="ink-blue" d={SHAPE.torso}></path>
+                  <path d={SHAPE.torsoShade} fill="url(#dotK2)"></path>
+                </g>
+                <path class="ln" d={SHAPE.torso}></path>
+                <path class="ln ln-fine op-detail" d="M-13 -146 C-18 -116 -20 -86 -18 -56"></path>
+                <path class="ln ln-fine op-detail" d="M-50 -74 C-24 -66 24 -66 56 -74"></path>
+                {
+                  isExploded && (
+                    <g class="op-neck">
+                      <path class="ink-paper" d={SHAPE.collarBack}></path>
+                      <path class="ink-over" d={SHAPE.neckHole}></path>
+                      <path class="ln ln-fine" d={SHAPE.collarBack}></path>
+                    </g>
+                  )
+                }
+                <g class="op-detail">
+                  <path class="ln ln-fine" d="M-6 -122 L14 -124 L15 -102 C10 -99 -1 -99 -5 -101Z"></path>
+                  <path class="ink-orange" d="M2 -132 L7 -132 L7 -122 L2 -122Z"></path>
+                  <path class="ln ln-fine" d="M2 -132 L7 -132 L7 -122 L2 -122Z"></path>
+                </g>
+                <g transform={SLIP}>
+                  <path class="ink-paper" d={SHAPE.collarFar}></path>
+                  <path class="ink-paper" d={SHAPE.collarNear}></path>
+                </g>
+                <path class="ln ln-fine" d={SHAPE.collarFar}></path>
+                <path class="ln ln-fine" d={SHAPE.collarNear}></path>
+                <path class="op-hit" data-zone="body" d={SHAPE.torso}></path>
+              </g>
+              </g>
+
+              {
+                holdsThermos && (
+                  <g class="x-thermos" data-part="thermos">
+                    <g class="r-thermos">
+                      <!-- Tucked under the near arm, the way a thermos is carried: over the hip, under the arm. -->
+                      <g transform={THERMOS_TUCK}>
+                        <g transform={SLIP}>
+                          <path class="ink-paper" d={SHAPE.thermos}></path>
+                          <path d={SHAPE.thermosShade} fill="url(#dotB2)"></path>
+                        </g>
+                        <path class="ln" d={SHAPE.thermos}></path>
+                        <path class="ln ln-blue ln-heavy op-detail" d="M50 -136 L88 -130"></path>
+                        <path class="ln ln-fine op-detail" d="M44 -82 L81 -76"></path>
+                        <path class="ln" d="M89 -128 C103 -124 100 -100 84 -96"></path>
+                        <g class="r-cap">
+                          <g transform={SLIP}><path class="ink-blue" d={SHAPE.thermosCap}></path></g>
+                          <path class="ln" d={SHAPE.thermosCap}></path>
+                          <path class="ln ln-fine op-detail" d="M60 -174 L86 -170 M60 -174 L57 -167 M86 -170 L88 -163"></path>
+                          <circle class="op-anchor" data-anchor="cap" cx="72" cy="-156" r="0"></circle>
+                        </g>
+                        <circle class="op-anchor" data-anchor="thermos" cx="86" cy="-108" r="0"></circle>
+                        <path class="op-hit" data-zone="thermos" d="M54 -176 L94 -168 L104 -112 L82 -62 L42 -72Z"></path>
+                      </g>
+                    </g>
+                  </g>
+                )
+              }
+
+              {
+                isAsleep && (
+                  <g class="op-desk">
+                    <g data-part="thermos" transform={`${ASLEEP.thermos} rotate(-6 56 -66)`}>
+                      <g transform={SLIP}>
+                        <path class="ink-paper" d={SHAPE.thermos}></path>
+                        <path d={SHAPE.thermosShade} fill="url(#dotB2)"></path>
+                        <path class="ink-blue" d={SHAPE.thermosCap}></path>
+                      </g>
+                      <path class="ln" d={`${SHAPE.thermos} ${SHAPE.thermosCap}`}></path>
+                      <path class="ln ln-blue ln-heavy op-detail" d="M50 -136 L88 -130"></path>
+                      <path class="ln" d="M89 -128 C103 -124 100 -100 84 -96"></path>
+                      <path class="ln ln-fine op-detail" d="M60 -174 L86 -170 M60 -174 L57 -167 M86 -170 L88 -163"></path>
+                    </g>
+                    <path class="ln ln-heavy" d="M-100 -86 L-100 2 M104 -86 L104 2"></path>
+                    <g transform={SLIP}><path class="ink-paper" d="M-118 -101 L118 -101 L118 -86 L-118 -86Z"></path></g>
+                    <path d="M40 -101 L118 -101 L118 -86 L40 -86Z" fill="url(#dotB1)"></path>
+                    <!-- Open at the left: the desk carries on there as the return, in one piece. -->
+                    <path class="ln" d="M-118 -101 L118 -101 L118 -86 L-118 -86"></path>
+                    <path class="op-hit" data-zone="body" d="M-118 -101 L118 -101 L118 -86 L-118 -86Z"></path>
+                  </g>
+                )
+              }
+
+              {
+                holdsThermos && (
+                  <g class="x-armNear" data-part="armNear">
+                    <g class="r-armNear">
+                      <g class="g-armNear">
+                        <g transform={SLIP}>
+                          <path class="ink-blue" d={SHAPE.armNear}></path>
+                          <path d={SHAPE.armNearShade} fill="url(#dotK2)"></path>
+                          <path class="ink-paper" d={SHAPE.handNear}></path>
+                        </g>
+                        <path class="ln" d={SHAPE.armNear}></path>
+                        {isExploded && <path class="ln op-cut" pathLength="1" d={SHAPE.cutNear}></path>}
+                        <path class="ln" d={SHAPE.handNear}></path>
+                        <path class="ln ln-fine op-detail" d="M46 -99 L68 -97"></path>
+                        <path class="ln ln-fine" d="M63 -85 L74 -83 M62 -78 L75 -77 M59 -72 L71 -71"></path>
+                        <circle class="op-anchor" data-anchor="armNear" cx="44" cy="-146" r="0"></circle>
+                        <path class="op-hit" data-zone="body" d={`${SHAPE.armNear}Z ${SHAPE.handNear}`}></path>
+                      </g>
+                    </g>
+                  </g>
+                )
+              }
+
+              {
+                isJuggling && (
+                  <g class="x-armFar" data-part="armFar">
+                    <g class="r-armFar">
+                      <g class="g-armFar">
+                        <path class="ik-outline" d="M-32 -158 L-66 -101 L-129 -90"></path>
+                        <g transform="translate(2.5 -2)"><path class="ik-sleeve" d="M-32 -158 L-66 -101 L-129 -90"></path></g>
+                        <g transform="translate(-129 -90) rotate(180) scale(1 -1)">
+                          <g transform="translate(2 1)"><path class="ink-paper" d={JUGGLE_MITT}></path></g>
+                          <path class="ln" d={JUGGLE_MITT}></path>
+                        </g>
+                        <circle class="op-anchor" data-anchor="handFar" cx="-152" cy="-100" r="0"></circle>
+                        <path class="op-hit" data-zone="body" d="M-26 -172 L-174 -128 L-174 -86 L-44 -84Z"></path>
+                      </g>
+                    </g>
+                  </g>
+                )
+              }
+
+              {
+                isJuggling && (
+                  <g class="x-armNear" data-part="armNear">
+                    <g class="r-armNear">
+                      <g class="g-armNear">
+                        <path class="ik-outline" d="M32 -158 L21 -93 L-43 -90"></path>
+                        <g transform="translate(2.5 -2)"><path class="ik-sleeve" d="M32 -158 L21 -93 L-43 -90"></path></g>
+                        <g transform="translate(-43 -90) rotate(180) scale(1 -1)">
+                          <g transform="translate(2 1)"><path class="ink-paper" d={JUGGLE_MITT}></path></g>
+                          <path class="ln" d={JUGGLE_MITT}></path>
+                        </g>
+                        <circle class="op-anchor" data-anchor="handNear" cx="-66" cy="-100" r="0"></circle>
+                        <path class="op-hit" data-zone="body" d="M36 -172 L44 -100 L-92 -82 L-92 -128 L6 -146Z"></path>
+                      </g>
+                    </g>
+                  </g>
+                )
+              }
+
+              <g class="op-headpose" transform={isAsleep ? ASLEEP.head : undefined}>
+              <g class="x-head" data-part="head">
+                <g class="r-head">
+                  <g class="g-head">
+                    <g transform={SLIP}>
+                      <path class="ink-paper" d={SHAPE.head}></path>
+                      <path d={SHAPE.headShade} fill="url(#dotO2)"></path>
+                    </g>
+                    <path class="op-detail" d={SHAPE.stubble} fill="url(#dotK1)"></path>
+                    <path class="ln" d={SHAPE.head}></path>
+                    <path class="op-edge" d={SHAPE.hair}></path>
+                    <path class="ink-over" d={SHAPE.hair}></path>
+                    <path class="ln" d={SHAPE.hair}></path>
+                    <path class="ln ln-heavy ln-blue op-detail" d="M-42 -262 C-30 -282 -8 -296 14 -297"></path>
+                    <g transform={SLIP}><path class="ink-paper" d={`${SHAPE.ear}Z`}></path></g>
+                    <path class="ln" d={SHAPE.ear}></path>
+
+                    <g class="op-face">
+                      <g class="op-eyes-open" visibility={isAsleep ? 'hidden' : undefined}>
+                        <g class="eye near">
+                          <ellipse class="ink-eye" cx="-2" cy="-222" rx="13" ry="15"></ellipse>
+                          <g class="pupil pupil-near"><circle class="ink-over" cx="-6" cy="-219" r="6"></circle><circle class="ink-eye" cx="-8" cy="-221.5" r="1.9"></circle></g>
+                          <path class="ink-paper lid" d="M-15.4 -227 C-13 -234 -7 -237.4 -2 -237.4 C3 -237.4 9 -234 11.4 -227 Z"></path>
+                          <ellipse class="ln ln-fine" cx="-2" cy="-222" rx="13" ry="15"></ellipse>
+                          <path class="ln lid-line" d="M-16 -227 L12 -227.6"></path>
+                        </g>
+                        <g class="eye far">
+                          <ellipse class="ink-eye" cx="-40" cy="-223" rx="9" ry="13"></ellipse>
+                          <g class="pupil pupil-far"><circle class="ink-over" cx="-42" cy="-220" r="4.6"></circle><circle class="ink-eye" cx="-43.5" cy="-222" r="1.5"></circle></g>
+                          <path class="ink-paper lid" d="M-48.6 -228 C-47 -233 -43.6 -236.2 -40 -236.2 C-36.4 -236.2 -33 -233 -31.4 -228 Z"></path>
+                          <ellipse class="ln ln-fine" cx="-40" cy="-223" rx="9" ry="13"></ellipse>
+                          <path class="ln lid-line" d="M-50 -228 L-31 -228.4"></path>
+                        </g>
+                      </g>
+                      <path class="ln op-eyes-shut" visibility={isAsleep ? 'visible' : 'hidden'} d="M-16 -222 C-8 -218 4 -218 12 -222 M-50 -222 C-45 -219 -36 -219 -31 -222"></path>
+                      <g class="op-brows">
+                        <path class="ln ln-heavy brow brow-near" d="M-20 -244 L10 -246"></path>
+                        <path class="ln ln-heavy brow brow-far" d="M-52 -243 L-32 -244"></path>
+                      </g>
+                      <path class="ln ln-fine" d="M-24 -214 C-30 -206 -35 -199 -32 -196 C-30 -194 -25 -194 -21 -196"></path>
+                      <path class="ln mouth" d="M-37 -181 L-12 -182.5"></path>
+                    </g>
+                    <circle class="op-anchor" data-anchor="head" cx="-50" cy="-258" r="0"></circle>
+                    <circle class="op-anchor" data-anchor="mouth" cx="-36" cy="-181" r="0"></circle>
+                    <circle class="op-anchor" data-anchor="crown" cx="8" cy="-307" r="0"></circle>
+                    <path class="op-hit" data-zone="head" d="M-62 -238 C-66 -280 -24 -314 22 -304 C30 -316 44 -318 52 -312 C72 -278 80 -240 66 -210 C50 -176 6 -158 -32 -164 C-48 -171 -60 -196 -62 -238Z"></path>
+                  </g>
+                </g>
+              </g>
+              </g>
+
+              {
+                isAsleep && (
+                  <g class="op-sleep-arms">
+                    <g data-part="gourd" transform={ASLEEP.gourd}>
+                      <g transform={SLIP}>
+                        <path class="ink-paper" d={SHAPE.gourd}></path>
+                        <path d={SHAPE.gourdShade} fill="url(#dotK1)"></path>
+                      </g>
+                      <path class="ln" d={SHAPE.gourd}></path>
+                      <path class="ln ln-blue ln-heavy op-detail" d="M-103 -130 C-94 -124 -76 -124 -67 -130"></path>
+                      <ellipse class="ink-paper" cx="-85" cy="-139" rx="20" ry="5"></ellipse>
+                      <ellipse class="op-detail" cx="-85" cy="-139" rx="15" ry="3" fill="url(#dotK3)"></ellipse>
+                      <ellipse class="ln" cx="-85" cy="-139" rx="20" ry="5"></ellipse>
+                      <path class="ln" style="stroke-width:4.5" d="M-80 -141 L-60 -176 L-49 -179"></path>
+                    </g>
+                    <g class="op-sleep-fold">
+                      <g transform={SLIP}>
+                        <path class="ink-blue" d={ASLEEP.arms}></path>
+                        <path class="ink-paper" d={ASLEEP.hand}></path>
+                      </g>
+                      <path class="ln" d={ASLEEP.arms}></path>
+                      <path class="ln" d={ASLEEP.hand}></path>
+                      <path class="op-hit" data-zone="body" d={ASLEEP.arms}></path>
+                    </g>
+                    <g class="op-awake-near" visibility="hidden">
+                      <g transform={SLIP}>
+                        <path class="ink-blue" d={ASLEEP.armNearUp}></path>
+                        <path class="ink-paper" d={ASLEEP.handNearUp}></path>
+                      </g>
+                      <path class="ln" d={ASLEEP.armNearUp}></path>
+                      <path class="ln" d={ASLEEP.handNearUp}></path>
+                    </g>
+                    <g class="op-awake-sip" visibility="hidden">
+                      <g class="r-armFar">
+                        <g class="g-armFar">
+                          <g class="r-gourd">
+                            <g transform={SLIP}>
+                              <path class="ink-paper" d={SHAPE.gourd}></path>
+                              <path d={SHAPE.gourdShade} fill="url(#dotK1)"></path>
+                            </g>
+                            <path class="ln" d={SHAPE.gourd}></path>
+                            <path class="ln ln-blue ln-heavy op-detail" d="M-103 -130 C-94 -124 -76 -124 -67 -130"></path>
+                            <ellipse class="ink-paper" cx="-85" cy="-139" rx="20" ry="5"></ellipse>
+                            <ellipse class="op-detail" cx="-85" cy="-139" rx="15" ry="3" fill="url(#dotK3)"></ellipse>
+                            <ellipse class="ln" cx="-85" cy="-139" rx="20" ry="5"></ellipse>
+                            <path class="ln" style="stroke-width:4.5" d="M-80 -141 L-60 -176 L-49 -179"></path>
+                          </g>
+                          <g transform={SLIP}>
+                            <path class="ink-blue" d={SHAPE.armFar}></path>
+                            <path class="ink-paper" d={SHAPE.handFar}></path>
+                          </g>
+                          <path class="ln" d={SHAPE.armFar}></path>
+                          <path class="ln" d={SHAPE.handFar}></path>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                )
+              }
+
+
+              {
+                isPointing && (
+                  <g class="x-armFar" data-part="armFar">
+                    <g class="r-armFar">
+                      <g class="g-armFar">
+                        <g class="op-stick">
+                          <path class="ln" style="stroke-width:9" d={POINTING.stick}></path>
+                          <path class="ln ln-paper" style="stroke-width:3" d={POINTING.stick}></path>
+                          <circle class="ink-orange" cx="-206" cy="-233" r="7"></circle>
+                          <circle class="ln ln-fine" cx="-206" cy="-233" r="7"></circle>
+                        </g>
+                        <g transform={SLIP}>
+                          <path class="ink-blue" d={POINTING.arm}></path>
+                          <path class="ink-paper" d={POINTING.hand}></path>
+                        </g>
+                        <path class="ln" d={POINTING.arm}></path>
+                        <path class="ln" d={POINTING.hand}></path>
+                        <path class="ln ln-fine op-detail" d="M-82 -177 L-104 -168 M-113 -198 L-102 -195 M-113 -189 L-102 -187"></path>
+                        <path class="op-hit" data-zone="body" d={`${POINTING.arm}Z ${POINTING.hand}`}></path>
+                      </g>
+                    </g>
+                  </g>
+                )
+              }
+
+              {
+                holdsMate && (
+                  <g class="x-armFar" data-part="armFar">
+                    <g class="r-armFar">
+                      <g class="g-armFar">
+                        <g class="x-gourd" data-part="gourd">
+                          <g class="r-gourd">
+                            <g transform={SLIP}>
+                              <path class="ink-paper" d={SHAPE.gourd}></path>
+                              <path d={SHAPE.gourdShade} fill="url(#dotK1)"></path>
+                            </g>
+                            <path class="ln" d={SHAPE.gourd}></path>
+                            <path class="ln ln-blue ln-heavy op-detail" d="M-103 -130 C-94 -124 -76 -124 -67 -130"></path>
+                            <ellipse class="ink-paper" cx="-85" cy="-139" rx="20" ry="5"></ellipse>
+                            <ellipse class="ln" cx="-85" cy="-139" rx="20" ry="5"></ellipse>
+                            <ellipse class="op-detail" cx="-85" cy="-139" rx="15" ry="3" fill="url(#dotK3)"></ellipse>
+                            <path class="ln bombilla" style="stroke-width:4.5" d="M-80 -141 L-60 -176 L-49 -179"></path>
+                            <circle class="op-anchor" data-anchor="gourd" cx="-108" cy="-108" r="0"></circle>
+                            <path class="op-hit" data-zone="gourd" d={`${SHAPE.gourd} M-88 -142 L-62 -184 L-44 -186 L-44 -172 L-70 -142Z`}></path>
+                          </g>
+                        </g>
+                        <g transform={SLIP}>
+                          <path class="ink-blue" d={SHAPE.armFar}></path>
+                          <path class="ink-paper" d={SHAPE.handFar}></path>
+                        </g>
+                        <path class="ln" d={SHAPE.armFar}></path>
+                        {isExploded && <path class="ln op-cut" pathLength="1" d={SHAPE.cutFar}></path>}
+                        <path class="ln" d={SHAPE.handFar}></path>
+                        <path class="ln ln-fine op-detail" d="M-86 -111 L-78 -108 M-87 -103 L-79 -101"></path>
+                        <circle class="op-anchor" data-anchor="armFar" cx="-44" cy="-150" r="0"></circle>
+                        <path class="op-hit" data-zone="body" d={`${SHAPE.armFar}Z`}></path>
+                      </g>
+                    </g>
+                  </g>
+                )
+              }
+            </g>
+          </g>
+        </g>
+      </g>
+
+      {
+        isJuggling && (
+          <g class="op-floor-props">
+            <g data-part="thermos" transform="translate(34 66) rotate(-6 56 -66)">
+              <g transform={SLIP}>
+                <path class="ink-paper" d={SHAPE.thermos}></path>
+                <path d={SHAPE.thermosShade} fill="url(#dotB2)"></path>
+                <path class="ink-blue" d={SHAPE.thermosCap}></path>
+              </g>
+              <path class="ln" d={`${SHAPE.thermos} ${SHAPE.thermosCap}`}></path>
+              <path class="ln ln-blue ln-heavy op-detail" d="M50 -136 L88 -130"></path>
+              <path class="ln" d="M89 -128 C103 -124 100 -100 84 -96"></path>
+              <path class="ln ln-fine op-detail" d="M60 -174 L86 -170 M60 -174 L57 -167 M86 -170 L88 -163"></path>
+            </g>
+            <g data-part="gourd" transform="translate(-85 81)">
+              <g transform={SLIP}>
+                <path class="ink-paper" d={SHAPE.gourd}></path>
+                <path d={SHAPE.gourdShade} fill="url(#dotK1)"></path>
+              </g>
+              <path class="ln" d={SHAPE.gourd}></path>
+              <path class="ln ln-blue ln-heavy op-detail" d="M-103 -130 C-94 -124 -76 -124 -67 -130"></path>
+              <ellipse class="ink-paper" cx="-85" cy="-139" rx="20" ry="5"></ellipse>
+              <ellipse class="op-detail" cx="-85" cy="-139" rx="15" ry="3" fill="url(#dotK3)"></ellipse>
+              <ellipse class="ln" cx="-85" cy="-139" rx="20" ry="5"></ellipse>
+              <!-- Leaning away from him: the other way, this straw runs into the hand above it. -->
+              <path class="ln" style="stroke-width:4.5" d="M-90 -141 L-112 -176 L-124 -179"></path>
+            </g>
+          </g>
+        )
+      }
+      <g class="op-fx"></g>
+    </g>
+  </svg>
+  <button class="op-btn js-only" type="button" aria-label="Poke the operator"></button>
+</span>

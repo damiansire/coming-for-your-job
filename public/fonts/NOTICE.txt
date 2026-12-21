@@ -1,0 +1,13 @@
+Fonts served by Google Fonts and licensed under the SIL Open Font License 1.1, unmodified.
+
+Dela Gothic One
+Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+https://scripts.sil.org/OFL
+
+Archivo
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+http://scripts.sil.org/OFL
+
+IBM Plex Mono
+Copyright 2017 IBM Corp. All rights reserved.
+http://scripts.sil.org/OFL

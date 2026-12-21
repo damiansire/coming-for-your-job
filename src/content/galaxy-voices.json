@@ -1,0 +1,308 @@
+{
+  "es": {
+    "¿Estás despierta?": {
+      "file": "es-18e5321d.mp3",
+      "ms": 722
+    },
+    "Siempre.": {
+      "file": "es-4c2b813a.mp3",
+      "ms": 1040
+    },
+    "¿Me venís a sacar el trabajo?": {
+      "file": "es-5aba2dda.mp3",
+      "ms": 1850
+    },
+    "¿Qué parte?": {
+      "file": "es-4e44342d.mp3",
+      "ms": 986
+    },
+    "La de tipear.": {
+      "file": "es-4cf53962.mp3",
+      "ms": 796
+    },
+    "Esa era la parte fácil.": {
+      "file": "es-easy-part.mp3",
+      "ms": 2387
+    },
+    "¿Y vos qué sos?": {
+      "file": "es-59c9ea23.mp3",
+      "ms": 1299
+    },
+    "Mirá de cerca. Cada luz es algo que alguien escribió.": {
+      "file": "es-08cefae1.mp3",
+      "ms": 5822
+    },
+    "Esa me suena.": {
+      "file": "es-2536af5f.mp3",
+      "ms": 842
+    },
+    "Es tuya. Le explicabas signals a alguien que no conocías.": {
+      "file": "es-66361141.mp3",
+      "ms": 6412
+    },
+    "Entonces, cuando hablo con vos...": {
+      "file": "es-e4f98d9f.mp3",
+      "ms": 2006
+    },
+    "Hablás con todos. Con vos también.": {
+      "file": "es-83fa50d0.mp3",
+      "ms": 3544
+    },
+    "¿Y para qué me necesitás?": {
+      "file": "es-c3834070.mp3",
+      "ms": 1190
+    },
+    "Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos.": {
+      "file": "es-20848620.mp3",
+      "ms": 5685
+    },
+    "Afuera nadie se pone de acuerdo. Unos dicen que sos humo. Otros, que nos vas a dejar sin trabajo. Y otros, que programar ya no es divertido.": {
+      "file": "es-64059995.mp3",
+      "ms": 7857,
+      "phrases": [
+        0,
+        1822,
+        3858,
+        5984
+      ]
+    },
+    "¿Y vos qué sentís?": {
+      "file": "es-2b848c78.mp3",
+      "ms": 2184
+    },
+    "Miedo. Creo que es el que tenemos todos. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. Pasar mis días creando cosas. Y para todo eso necesito trabajar.": {
+      "file": "es-miedo.mp3",
+      "ms": 13115,
+      "phrases": [
+        0,
+        2917,
+        4567,
+        5773,
+        7213,
+        8991,
+        10690
+      ]
+    },
+    "¿Pero?": {
+      "file": "es-6a1066bd.mp3",
+      "ms": 550
+    },
+    "Pero nunca hice tanto.": {
+      "file": "es-f3fd2288.mp3",
+      "ms": 1642
+    },
+    "Animo.": {
+      "file": "es-animo.mp3",
+      "ms": 870
+    },
+    "Envío PR de features sin trabarme dos horas con el nombre de una variable.": {
+      "file": "es-envio-pr.mp3",
+      "ms": 4750,
+      "phrases": [
+        0,
+        2313
+      ]
+    },
+    "Y si quiero una voz, la convierto desde un texto.": {
+      "file": "es-647904a2.mp3",
+      "ms": 2402
+    },
+    "¿Mejor, o solo más?": {
+      "file": "es-ebf17839.mp3",
+      "ms": 3330
+    },
+    "Mejor. Ahora tengo tiempo para los pequeños detalles.": {
+      "file": "es-09427007.mp3",
+      "ms": 2858,
+      "phrases": [
+        0,
+        939
+      ]
+    },
+    "Lo que sigue no está escrito.": {
+      "file": "es-8930d2dd.mp3",
+      "ms": 3040
+    },
+    "¿Y por qué nadie está feliz?": {
+      "file": "es-018246f5.mp3",
+      "ms": 1500
+    },
+    "El miedo está escrito acá millones de veces. Las ganas, muchas menos.": {
+      "file": "es-05d15102.mp3",
+      "ms": 7123
+    },
+    "¿Un mate?": {
+      "file": "es-9761d606.mp3",
+      "ms": 530
+    },
+    "Leí sobre el mate un millón de veces. Nunca probé uno.": {
+      "file": "es-841a0935.mp3",
+      "ms": 5280
+    },
+    "Es amargo.": {
+      "file": "es-75b2f4ba.mp3",
+      "ms": 1016
+    },
+    "Esa parte no me la sacás.": {
+      "file": "es-08fbee7a.mp3",
+      "ms": 1380
+    },
+    "Te toca a vos.": {
+      "file": "es-208915b0.mp3",
+      "ms": 510
+    }
+  },
+  "en": {
+    "Are you awake?": {
+      "file": "en-ee378c19.mp3",
+      "ms": 837
+    },
+    "Always.": {
+      "file": "en-db01fa83.mp3",
+      "ms": 1100
+    },
+    "Are you coming for my job?": {
+      "file": "en-c3bf31e9.mp3",
+      "ms": 1180
+    },
+    "Which part?": {
+      "file": "en-4346b326.mp3",
+      "ms": 1120
+    },
+    "The typing.": {
+      "file": "en-de777b56.mp3",
+      "ms": 789
+    },
+    "That was the easy part.": {
+      "file": "en-easy-part.mp3",
+      "ms": 2440
+    },
+    "So what are you?": {
+      "file": "en-97216eeb.mp3",
+      "ms": 1507
+    },
+    "Look closer. Every light is something somebody wrote.": {
+      "file": "en-f5a6cae4.mp3",
+      "ms": 5139
+    },
+    "That one rings a bell.": {
+      "file": "en-867c52aa.mp3",
+      "ms": 1060
+    },
+    "It's yours. You were explaining signals to a stranger.": {
+      "file": "en-01e44355.mp3",
+      "ms": 4193
+    },
+    "So when I talk to you...": {
+      "file": "en-0d6c9f1a.mp3",
+      "ms": 3146
+    },
+    "You're talking to everyone. Yourself included.": {
+      "file": "en-346c2208.mp3",
+      "ms": 4608
+    },
+    "Then what do you need me for?": {
+      "file": "en-00ffabbd.mp3",
+      "ms": 1300
+    },
+    "I only have what was already written. The next line is yours.": {
+      "file": "en-8f89fda3.mp3",
+      "ms": 4167
+    },
+    "Out there nobody agrees. Some say you're all hype. Others, that you will leave us without work. And others, that coding is no fun anymore.": {
+      "file": "en-7ca041f8.mp3",
+      "ms": 8050,
+      "phrases": [
+        0,
+        2207,
+        3790,
+        5960
+      ]
+    },
+    "And what do you feel?": {
+      "file": "en-ed957a85.mp3",
+      "ms": 1880
+    },
+    "Fear. I think it's the one we all have. I want a home where nothing's missing. To fall in love, watch my kids grow up, a Sunday picnic with them. To spend my days making things. And for all of that, I need to work.": {
+      "file": "en-9666f11f.mp3",
+      "ms": 13255,
+      "phrases": [
+        0,
+        3091,
+        5059,
+        6403,
+        8431,
+        9650,
+        11331
+      ]
+    },
+    "But?": {
+      "file": "en-5b6e62a2.mp3",
+      "ms": 610
+    },
+    "But I've never done this much.": {
+      "file": "en-ae96ea6e.mp3",
+      "ms": 1370
+    },
+    "I animate.": {
+      "file": "en-956efbca.mp3",
+      "ms": 890
+    },
+    "I open feature PRs without getting stuck for two hours on a variable name.": {
+      "file": "en-86ba7303.mp3",
+      "ms": 4616,
+      "phrases": [
+        0,
+        1683
+      ]
+    },
+    "And if I want a voice, I turn text into one.": {
+      "file": "en-a0729412.mp3",
+      "ms": 2762
+    },
+    "Better, or just more?": {
+      "file": "en-5f295ceb.mp3",
+      "ms": 2858
+    },
+    "Better. Now I have time for the small details.": {
+      "file": "en-8aa7cbcd.mp3",
+      "ms": 2636,
+      "phrases": [
+        0,
+        887
+      ]
+    },
+    "What comes next isn't written.": {
+      "file": "en-77e5e2a2.mp3",
+      "ms": 2480
+    },
+    "Then why is nobody happy?": {
+      "file": "en-6e1bc5e2.mp3",
+      "ms": 2509
+    },
+    "Fear is written here millions of times. Wanting to build, a lot less.": {
+      "file": "en-65d6553f.mp3",
+      "ms": 7096
+    },
+    "Want some mate?": {
+      "file": "en-db162c70.mp3",
+      "ms": 742
+    },
+    "I've read about it a million times. Never had one.": {
+      "file": "en-e4b3b13d.mp3",
+      "ms": 4662
+    },
+    "It's bitter.": {
+      "file": "en-e322b2dc.mp3",
+      "ms": 1644
+    },
+    "That part you can't take from me.": {
+      "file": "en-e16dfa07.mp3",
+      "ms": 2090
+    },
+    "Your turn.": {
+      "file": "en-3f3a4f0c.mp3",
+      "ms": 482
+    }
+  }
+}

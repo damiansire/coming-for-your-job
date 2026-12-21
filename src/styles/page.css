@@ -1,0 +1,45 @@
+/* The base every element starts from. What the page draws is in pages/index.astro. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--blue); }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--blue);
+  color: var(--over);
+  font-family: var(--f-text);
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 450;
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, p, ol { margin: 0; }
+ol { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+@media (hover: hover) {
+  a:hover { text-decoration-thickness: 3px; }
+}
+/* Inverted on the first frame of the press, which also reads under a thumb. */
+a:active { background: var(--over); color: var(--paper); }
+
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Set by an inline head script before first paint. */
+.js-only { display: none !important; }
+.js .js-only { display: revert !important; }
+.js .js-flex.js-only { display: flex !important; }

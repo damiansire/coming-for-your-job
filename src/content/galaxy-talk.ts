@@ -1,0 +1,222 @@
+// The whole conversation, in both languages. One beat is one tap: one line, said by one of the two,
+// over one state of the sky. The page and its no-JavaScript transcript both read from here.
+
+export const LANGS = ['en', 'es'] as const;
+export type Lang = (typeof LANGS)[number];
+export type Speaker = 'him' | 'galaxy';
+
+/**
+ * What the stars are doing while a line is said.
+ *   galaxy  the spiral, whole
+ *   words   the camera goes in until every light can be read
+ *   mine    the same place, on the one light he wrote
+ *   face    the stars are him, looking back
+ *   fear    the spiral again, with its lights turning red
+ *   few     close enough to read the red: what people write about being afraid, and the few lights that are not fear
+ *   bitter  the same face, one sip later
+ *   smile   the same face, won over
+ *   name    the stars set his name, and the talk is over
+ */
+export type Sky = 'galaxy' | 'words' | 'mine' | 'face' | 'fear' | 'few' | 'bitter' | 'smile' | 'name';
+
+/** What he does with his body when the line lands. Null leaves him to his own life. */
+export type Gesture = 'startle' | 'offer' | 'hop' | null;
+
+/** What the stars draw while he talks. The drawings are in scripts/galaxy/scenes.ts. */
+export type Picture =
+  | 'sleeping'
+  | 'tugging'
+  | 'typing'
+  | 'asking'
+  | 'talking'
+  | 'fitting'
+  | 'crowd'
+  | 'vanishing'
+  | 'dismissed'
+  | 'stamping'
+  | 'eating'
+  | 'couple'
+  | 'family'
+  | 'picnic'
+  | 'making'
+  | 'proud'
+  | 'animating'
+  | 'merging'
+  | 'naming'
+  | 'voicing'
+  | 'polished'
+  | 'details'
+  | 'raining'
+  | 'offering';
+
+/** A piece of a line with its own picture. Null leaves the sky as it was. */
+export interface Phrase {
+  readonly picture: Picture | null;
+  readonly say: Readonly<Record<Lang, string>>;
+}
+
+export interface Beat {
+  readonly who: Speaker;
+  readonly sky: Sky;
+  readonly gesture: Gesture;
+  /** How much of the galaxy is red, from none to all of it. */
+  readonly fear: number;
+  /** Set when the line is told in pictures. Joined with spaces, the phrases are the line. */
+  readonly phrases: readonly Phrase[] | null;
+  readonly say: Readonly<Record<Lang, string>>;
+}
+
+const beat = (who: Speaker, sky: Sky, en: string, es: string, gesture: Gesture = null, fear = 0): Beat => ({ who, sky, gesture, fear, phrases: null, say: { en, es } });
+
+const phrase = (picture: Picture | null, en: string, es: string): Phrase => ({ picture, say: { en, es } });
+
+const WANTS: readonly Phrase[] = [
+  phrase(null, "Fear. I think it's the one we all have.", 'Miedo. Creo que es el que tenemos todos.'),
+  phrase('eating', "I want a home where nothing's missing.", 'Quiero que en casa no falte nada.'),
+  phrase('couple', 'To fall in love,', 'Enamorarme,'),
+  phrase('family', 'watch my kids grow up,', 'ver crecer a mis hijos,'),
+  phrase('picnic', 'a Sunday picnic with them.', 'un domingo de picnic con ellos.'),
+  phrase('making', 'To spend my days making things.', 'Pasar mis días creando cosas.'),
+  // Said over the last picture, standing still: it is what holds the rest up.
+  phrase(null, 'And for all of that, I need to work.', 'Y para todo eso necesito trabajar.')
+];
+
+/** What others say, which is not what he thinks. He gets to that when he is asked. */
+const OUT_THERE: readonly Phrase[] = [
+  phrase('crowd', 'Out there nobody agrees.', 'Afuera nadie se pone de acuerdo.'),
+  phrase('vanishing', "Some say you're all hype.", 'Unos dicen que sos humo.'),
+  phrase('dismissed', 'Others, that you will leave us without work.', 'Otros, que nos vas a dejar sin trabajo.'),
+  phrase('stamping', 'And others, that coding is no fun anymore.', 'Y otros, que programar ya no es divertido.')
+];
+
+/** A line of his, told in pictures. While he talks the stars draw what he says, always. */
+const told = (sky: Sky, phrases: readonly Phrase[], gesture: Gesture = null, fear = 0): Beat => {
+  const join = (lang: Lang): string => phrases.map(({ say }) => say[lang]).join(' ');
+  return { who: 'him', sky, gesture, fear, phrases, say: { en: join('en'), es: join('es') } };
+};
+
+export const TALK: readonly Beat[] = [
+  told('galaxy', [phrase('sleeping', 'Are you awake?', '¿Estás despierta?')]),
+  beat('galaxy', 'galaxy', 'Always.', 'Siempre.'),
+  told('galaxy', [phrase('tugging', 'Are you coming for my job?', '¿Me venís a sacar el trabajo?')]),
+  beat('galaxy', 'galaxy', 'Which part?', '¿Qué parte?'),
+  told('galaxy', [phrase('typing', 'The typing.', 'La de tipear.')]),
+  beat('galaxy', 'galaxy', 'That was the easy part.', 'Esa era la parte fácil.'),
+  told('galaxy', [phrase('asking', 'So what are you?', '¿Y vos qué sos?')]),
+  beat('galaxy', 'words', 'Look closer. Every light is something somebody wrote.', 'Mirá de cerca. Cada luz es algo que alguien escribió.'),
+  beat('him', 'mine', 'That one rings a bell.', 'Esa me suena.'),
+  beat('galaxy', 'mine', "It's yours. You were explaining signals to a stranger.", 'Es tuya. Le explicabas signals a alguien que no conocías.'),
+  told('galaxy', [phrase('talking', 'So when I talk to you...', 'Entonces, cuando hablo con vos...')]),
+  beat('galaxy', 'face', "You're talking to everyone. Yourself included.", 'Hablás con todos. Con vos también.', 'startle'),
+  told('face', [phrase('fitting', 'Then what do you need me for?', '¿Y para qué me necesitás?')]),
+  beat('galaxy', 'face', 'I only have what was already written. The next line is yours.', 'Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos.'),
+  told('fear', OUT_THERE, null, 0.45),
+  beat('galaxy', 'fear', 'And what do you feel?', '¿Y vos qué sentís?', null, 0.55),
+  told('fear', WANTS, null, 0.9),
+  beat('galaxy', 'fear', 'But?', '¿Pero?', null, 0.9),
+  told('fear', [phrase('proud', "But I've never done this much.", 'Pero nunca hice tanto.')], 'hop', 0.3),
+  told('fear', [phrase('animating', 'I animate.', 'Animo.')], null, 0.3),
+  told(
+    'fear',
+    [
+      phrase('merging', 'I open feature PRs', 'Envío PR de features'),
+      phrase('naming', 'without getting stuck for two hours on a variable name.', 'sin trabarme dos horas con el nombre de una variable.')
+    ],
+    null,
+    0.25
+  ),
+  told('fear', [phrase('voicing', 'And if I want a voice, I turn text into one.', 'Y si quiero una voz, la convierto desde un texto.')], null, 0.2),
+  beat('galaxy', 'fear', 'Better, or just more?', '¿Mejor, o solo más?', null, 0.2),
+  told(
+    'fear',
+    [
+      phrase('polished', 'Better.', 'Mejor.'),
+      phrase('details', 'Now I have time for the small details.', 'Ahora tengo tiempo para los pequeños detalles.')
+    ],
+    null,
+    0.15
+  ),
+  beat('galaxy', 'fear', "What comes next isn't written.", 'Lo que sigue no está escrito.', null, 0.15),
+  told('fear', [phrase('raining', 'Then why is nobody happy?', '¿Y por qué nadie está feliz?')], null, 0.7),
+  beat('galaxy', 'few', 'Fear is written here millions of times. Wanting to build, a lot less.', 'El miedo está escrito acá millones de veces. Las ganas, muchas menos.', null, 1),
+  told('face', [phrase('offering', 'Want some mate?', '¿Un mate?')], 'offer'),
+  beat('galaxy', 'face', "I've read about it a million times. Never had one.", 'Leí sobre el mate un millón de veces. Nunca probé uno.'),
+  beat('galaxy', 'bitter', "It's bitter.", 'Es amargo.'),
+  beat('him', 'smile', "That part you can't take from me.", 'Esa parte no me la sacás.', 'hop'),
+  beat('him', 'name', 'Your turn.', 'Te toca a vos.')
+];
+
+/** What the lights turn out to be, up close. Ordinary things, in the languages he lives in. */
+export const WRITTEN: readonly string[] = [
+  'dear mom,', 'TODO: fix later', 'te extraño', 'E = mc²', 'receta de la abuela', 'I was wrong', 'ありがとう', 'git commit -m "fix"',
+  'once upon a time', 'happy birthday!'
+];
+
+/**
+ * What the red lights say up close, and the few that say something else. Nobody is quoted: it is what people write about
+ * this in public, put in other words. One by one, so each can be read: the red around them says how many more there are.
+ */
+export const FEARS: Readonly<Record<Lang, readonly string[]>> = {
+  en: ['is there room for a junior?', 'here we go with the AI psychosis again?', 'they said the same last year', 'now I only review', 'I should learn a trade'],
+  es: ['¿habrá lugar para un junior?', 'otra vez estamos con la psicosis de la IA?', 'lo mismo dijeron el año pasado', 'ahora solo reviso', 'mejor aprendo un oficio']
+};
+export const HOPES: Readonly<Record<Lang, readonly string[]>> = {
+  en: ['never done this much', 'it worked today', 'look what I built'],
+  es: ['nunca hice tanto', 'hoy me salió', 'mirá lo que armé']
+};
+
+/** The one light that is his. */
+export const HIS_LINE = 'computed(() => ...)';
+
+export interface PageCopy {
+  /** In the heart of the galaxy before anybody has said a word. */
+  readonly invitation: string;
+  readonly role: string;
+  /** The link to /talks/. */
+  readonly talks: string;
+  /** Under the star that starts the talk. */
+  readonly play: string;
+  /** Starts over. Its own key, because nothing else on the last screen may. */
+  readonly again: string;
+  /** Leaves the talk for the first screen, from wherever it is. Only while they talk. */
+  readonly home: string;
+  /** The way to reach him, on the last screen, next to "Your turn". */
+  readonly contact: string;
+  readonly back: string;
+  /** Goes on to the next line without waiting for this one to end. */
+  readonly forward: string;
+  readonly otherLang: string;
+  readonly closing: string;
+  readonly poke: string;
+}
+
+export const COPY: Readonly<Record<Lang, PageCopy>> = {
+  en: {
+    invitation: "Let's have an honest conversation...",
+    role: 'Developer. I solve problems and make things.',
+    talks: 'Talks',
+    play: 'Touch to start',
+    again: 'Ask again',
+    home: 'Back to the start',
+    contact: 'Write to me on LinkedIn',
+    back: 'Back',
+    forward: 'Next',
+    otherLang: 'Español',
+    closing: 'I make the web fast, reactive, and built with agents in the loop.',
+    poke: 'Poke Damián'
+  },
+  es: {
+    invitation: 'Tengamos una conversación sincera...',
+    role: 'Developer. Resuelvo problemas y creo cosas.',
+    talks: 'Charlas',
+    play: 'Tocá la estrella',
+    again: 'Volver a preguntar',
+    home: 'Volver al principio',
+    contact: 'Escribime por LinkedIn',
+    back: 'Atrás',
+    forward: 'Siguiente',
+    otherLang: 'English',
+    closing: 'Hago que la web sea rápida, reactiva y construida con agentes.',
+    poke: 'Tocar a Damián'
+  }
+};

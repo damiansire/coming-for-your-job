@@ -1,0 +1,544 @@
+---
+// The talk: him, on a small planet, talking with the galaxy about AI. One screen, no scroll.
+// The talk is in content/galaxy-talk.ts and the behaviour in scripts/galaxy/. Alone, this repo shows it as it is shared,
+// at damiansire.com/coming-for-your-job/. damiansire.com also renders it as its home page, with his name and the talks sign.
+import fontManifest from '../content/font-manifest.json';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/page.css';
+import '../styles/art.css';
+import Halftone from '../components/art/Halftone.astro';
+import Operator from '../components/art/Operator.astro';
+import Planet from '../components/art/Planet.astro';
+import { COMING_FOR_YOUR_JOB, type Address } from '../content/addresses';
+import { COPY, TALK } from '../content/galaxy-talk';
+import { LINKS } from '../content/strings';
+
+interface Props {
+  /** Where the talk is being read: the address made to be shared, unless damiansire.com says it is its home. */
+  readonly address?: Address;
+  /** Where the sign stuck in his planet leads, damiansire.com's /talks/. Without it there is no sign. */
+  readonly talks?: string;
+}
+
+const { address = COMING_FOR_YOUR_JOB, talks } = Astro.props;
+const copy = COPY.en;
+const firstPaintFonts = fontManifest.faces.filter((face) => face.preload);
+
+const SITE = 'https://damiansire.com/';
+const TITLE = address.title.en;
+const HERE = new URL(address.path, SITE).href;
+const DESCRIPTION = 'Damián Sire, developer, has an honest conversation with a galaxy about AI, work and fear. Every light in it is something somebody wrote.';
+const SHARE_IMAGE = new URL('og.png', SITE).href;
+const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in front of a galaxy that says: Let's have an honest conversation...";
+---
+
+<!doctype html>
+<html lang="en" data-press="running">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title data-en={address.title.en} data-es={address.title.es}>{TITLE}</title>
+    <meta name="description" content={DESCRIPTION} />
+    <meta property="og:title" content={TITLE} />
+    <meta property="og:description" content={DESCRIPTION} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={HERE} />
+    <meta property="og:image" content={SHARE_IMAGE} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={SHARE_IMAGE_ALT} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1F46C4" />
+    <link rel="canonical" href={HERE} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {firstPaintFonts.map(({ file }) => <link rel="preload" as="font" type="font/woff2" href={`/fonts/${file}`} crossorigin />)}
+  </head>
+  <body>
+    <Halftone />
+    <main class="stage" id="stage" data-sky="galaxy" data-shape="wide" data-at-once={address.isForSharing ? '' : undefined}>
+      <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+
+      <header class="who" data-aside data-quiet hidden={address.isForSharing}>
+        <h1>Damián Sire</h1>
+        <p id="role">{copy.role}</p>
+      </header>
+
+      <!-- Where the name was: while they talk it steps aside, and this takes its place. -->
+      <button class="quiet home js-flex js-only" id="home" type="button" data-quiet>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 3v4.6h4.6"></path></svg>
+        <span id="home-label">{copy.home}</span>
+      </button>
+
+      <div class="settings js-flex js-only" data-quiet>
+        <button class="quiet" id="lang" type="button" lang="es">{copy.otherLang}</button>
+      </div>
+
+      <p class="vh" id="heard" aria-live="polite"></p>
+      <div class="talk" aria-hidden="true">
+        <p class="galaxy-line" id="galaxy-line" data-quiet hidden></p>
+        <p class="his-line" id="his-line" data-quiet hidden></p>
+      </div>
+
+      <div class="world" id="world">
+        <svg class="planet" viewBox="-200 -200 400 400" aria-hidden="true" focusable="false">
+          <g class="planet-art"><Planet /></g>
+        </svg>
+        <div class="figure" data-quiet><Operator instance="cover" /></div>
+        <!-- Stuck in his planet. The page it goes to starts from this very picture and zooms in on the planet. -->
+        {talks !== undefined && (
+        <a class="sign" id="talks" href={talks} data-quiet>
+          <svg viewBox="0 0 200 224" aria-hidden="true" focusable="false">
+            <ellipse cx="103" cy="206" rx="34" ry="7" fill="url(#dotK2)"></ellipse>
+            <g transform="translate(2.5 -2)"><path class="ink-paper" d="M93 96 L107 96 L106 206 L95 206Z"></path></g>
+            <path class="ln" d="M93 96 L107 96 L106 206 L95 206Z"></path>
+            <g transform="translate(3 -2.5)"><path class="board" d="M8 18 L190 8 L194 92 L12 100Z"></path></g>
+            <path d="M12 82 L193 73 L194 92 L12 100Z" fill="url(#dotO2)"></path>
+            <path class="ln" d="M8 18 L190 8 L194 92 L12 100Z"></path>
+            <path class="ink-over" d="M100 13 a4 4 0 1 0 .1 0Z"></path>
+          </svg>
+          <span class="sign-label" id="talks-label">{copy.talks}</span>
+        </a>
+        )}
+      </div>
+
+      <div class="controls">
+        <p class="closing" id="closing" data-quiet>{copy.closing}</p>
+        <nav class="links" data-aside data-quiet aria-label="Damián Sire">
+          <a href={LINKS.linkedin} target="_blank" rel="noopener" hidden={address.isForSharing}>LinkedIn</a>
+          <a href={LINKS.github} target="_blank" rel="noopener">GitHub</a>
+          <a href={LINKS.youtube} target="_blank" rel="noopener" hidden={address.isForSharing}>YouTube</a>
+        </nav>
+      </div>
+
+      <div class="steps js-flex js-only" id="steps">
+        <button class="star" id="next" type="button">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d="M0 -46 C5 -15 15 -5 46 0 C15 5 5 15 0 46 C-5 15 -15 5 -46 0 C-15 -5 -5 -15 0 -46Z"></path><path class="mark" d="M-6 -11 L12 0 L-6 11Z"></path></svg>
+          <span id="next-label">{copy.play}</span>
+        </button>
+        <button class="star star--step" id="back" type="button" hidden>
+          <svg viewBox="-50 -38 100 76" aria-hidden="true" focusable="false"><path d="M44 -13 L0 -13 L0 -34 L-44 0 L0 34 L0 13 L44 13Z"></path></svg>
+          <span id="back-label">{copy.back}</span>
+        </button>
+        <button class="star star--step star--forward" id="forward" type="button" hidden>
+          <svg viewBox="-50 -38 100 76" aria-hidden="true" focusable="false"><path d="M-44 -13 L0 -13 L0 -34 L44 0 L0 34 L0 13 L-44 13Z"></path></svg>
+          <span id="forward-label">{copy.forward}</span>
+        </button>
+        <!-- His own hand, sleeve and all, showing what to do. Only while data-hint is on. -->
+        <svg class="hand" viewBox="-2 0 82 46" aria-hidden="true" focusable="false">
+          <path class="sleeve" d="M56 9 L78 6 L78 40 L56 36Z"></path>
+          <path class="ink-paper" d="M10 8 L34 8 L40 4 C54 3 61 11 61 23 C61 35 53 41 42 41 L32 41 C27 41 25 37 27 34 C23 33 22 28 25 27 C21 25 21 21 24 20 L10 20 C2 20 2 8 10 8Z"></path>
+          <path class="ln" d="M56 9 L78 6 L78 40 L56 36"></path>
+          <path class="ln" d="M10 8 L34 8 L40 4 C54 3 61 11 61 23 C61 35 53 41 42 41 L32 41 C27 41 25 37 27 34 C23 33 22 28 25 27 C21 25 21 21 24 20 L10 20 C2 20 2 8 10 8Z"></path>
+          <path class="ln ln-fine" d="M24 20 L35 20 M25 27 L36 27 M27 34 L36 34"></path>
+        </svg>
+      </div>
+
+      <!-- He has just said it is your turn, so this is what there is to do. -->
+      <div class="after" id="after" data-quiet hidden>
+        <a class="contact" href={LINKS.linkedin} target="_blank" rel="noopener">
+          <span id="contact-label">{copy.contact}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 18 18 6M8 6h10v10"></path></svg>
+        </a>
+        <button class="again" id="again" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v4.6h-4.6"></path></svg>
+          <span id="again-label">{copy.again}</span>
+        </button>
+      </div>
+
+      <noscript>
+        <ol class="transcript">
+          {TALK.map((beat) => <li class:list={[beat.who]}>{beat.say.en}</li>)}
+        </ol>
+      </noscript>
+    </main>
+    <script src="../scripts/galaxy/stage.ts"></script>
+  </body>
+</html>
+
+<style>
+  .stage {
+    --him: clamp(130px, 36svh, 520px);
+    --edge: clamp(16px, 2.6vw, 56px);
+    position: relative;
+    height: 100svh;
+    min-height: 340px;
+    overflow: hidden;
+    background: var(--blue);
+    color: var(--paper);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* The night closes in with the red, and opens again while he says what he wants. Reduced motion gets the darker sky at once. */
+  .stage:is([data-sky="fear"], [data-sky="few"]):is(:not([data-picture]), [data-picture="crowd"], [data-picture="vanishing"], [data-picture="dismissed"], [data-picture="stamping"], [data-picture="raining"]) { background: #152C80; }
+  @media (prefers-reduced-motion: no-preference) { .stage { transition: background-color .5s ease-out; } }
+  .stage :focus-visible { outline-color: var(--paper); }
+
+  .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .who { position: absolute; top: var(--edge); left: var(--edge); }
+  .who h1 { font: 700 clamp(20px, 1.5vw, 32px)/1.1 var(--f-sub); font-stretch: 87%; }
+  .who p { font-size: clamp(14px, 1vw, 20px); line-height: 1.35; }
+
+  /* Only while they talk, in the corner the name leaves free. */
+  .home {
+    position: absolute;
+    top: calc(var(--edge) - 8px);
+    left: var(--edge);
+    align-items: center;
+    gap: 7px;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .home svg { width: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .stage[data-talking] .home { opacity: 1; visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) { .home { transition: opacity .35s ease-out, visibility .35s; } }
+
+  .settings { position: absolute; top: calc(var(--edge) - 8px); right: var(--edge); gap: 20px; }
+  .quiet {
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 clamp(14px, .9vw, 18px)/1 var(--f-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .quiet:active { color: var(--over); }
+  @media (hover: hover) { .quiet:hover { text-decoration-thickness: 3px; } }
+
+  /* ---------- The two voices ---------- */
+
+  /* The galaxy has no balloon: the sky opens to let it be read (sky.ts, makeWay). Centred by a margin and
+     not by a transform, so its offsets are the box the sky has to clear. */
+  .galaxy-line {
+    --w: min(calc(var(--radius, 40vw) * 1.08), 88vw);
+    position: absolute;
+    left: calc(var(--heart-x, 42vw) - var(--w) / 2);
+    width: var(--w);
+    top: var(--heart-y, 42svh);
+    margin-top: var(--lift, 0px);
+    font-family: var(--f-sub);
+    font-stretch: 80%;
+    font-weight: 750;
+    font-size: clamp(27px, calc(var(--radius, 600px) * .088), 92px);
+    line-height: 1.06;
+    letter-spacing: -.01em;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+  }
+  /* While they talk there is only the talk. Who he is and where to find him wait for the last screen. */
+  [data-aside] { transition: opacity .35s ease-out, visibility .35s; }
+  .stage[data-talking] [data-aside] { opacity: 0; visibility: hidden; }
+
+  /* On the way to the talks only the sky, the planet and him stay: that page picks them up where they are. */
+  .stage[data-leaving] :is(.who, .home, .settings, .talk, .sign, .controls, .steps, .after) { opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
+
+  .stage :global(.word), .galaxy-line :global(.sentence) { display: inline-block; }
+  .stage :global(.word) { white-space: nowrap; }
+
+  .his-line {
+    position: absolute;
+    right: calc(var(--world-right) + var(--him) * .3);
+    bottom: calc(var(--feet) + var(--him) * 1.04);
+    max-width: min(var(--him), 480px);
+    padding: .55em .85em .6em;
+    border: 2.5px solid var(--over);
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--over);
+    font: 500 clamp(16px, calc(var(--him) * .06), 28px)/1.3 var(--f-mono);
+    text-wrap: balance;
+    pointer-events: none;
+  }
+  .his-line[data-long] { max-width: min(calc(var(--him) * 1.06), 500px); font-size: clamp(14px, calc(var(--him) * .051), 25px); }
+  /* The tail: a square turned on its corner, with only its two outer sides inked. */
+  .his-line::after {
+    content: "";
+    position: absolute;
+    right: 26px;
+    bottom: -10px;
+    width: 16px;
+    height: 16px;
+    border: solid var(--over);
+    border-width: 0 2.5px 2.5px 0;
+    background: var(--paper);
+    transform: rotate(45deg);
+  }
+
+  /* ---------- Him and his planet ---------- */
+
+  .stage {
+    --planet: calc(var(--him) * 1.9);
+    --world-right: calc(19vw - var(--him) * .36);
+    --feet: calc(var(--him) * .5);
+  }
+  .world {
+    position: absolute;
+    right: var(--world-right);
+    bottom: 0;
+    width: calc(var(--him) * .727);
+    height: calc(var(--him) + var(--feet));
+    pointer-events: none;
+  }
+  .planet {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--him) * .975);
+    width: var(--planet);
+    height: var(--planet);
+    max-width: none;
+    margin-left: calc(var(--planet) / -2);
+    margin-top: calc(var(--planet) * -.05);
+    overflow: visible;
+  }
+  .figure { position: absolute; inset: 0 0 auto; height: var(--him); }
+  .figure :global(.op-slot) { position: absolute; inset: 0; }
+
+  /* On his right, where there is only sky. When the edge would cut it there, it goes on his left. */
+  .sign {
+    --sign: max(calc(var(--him) * .44), 76px);
+    /* How far from him it is stuck, and how low the ground is there: his planet is round. */
+    --from-him: .49;
+    --ground: 1.13;
+    position: absolute;
+    left: calc(50% + var(--him) * var(--from-him) - var(--sign) / 2);
+    top: calc(var(--him) * var(--ground) - var(--sign) * 1.03);
+    width: var(--sign);
+    aspect-ratio: 200 / 224;
+    color: var(--over);
+    text-decoration: none;
+    rotate: 7deg;
+    transform-origin: 50% 92%;
+    pointer-events: auto;
+    transition: rotate .2s ease-out;
+  }
+  .sign svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sign .board { fill: var(--canary); transition: fill .15s ease-out; }
+  .sign-label {
+    position: absolute;
+    inset: 4% 3% 53% 5%;
+    display: grid;
+    place-items: center;
+    font: 750 calc(var(--sign) * .235)/1 var(--f-sub);
+    font-stretch: 84%;
+    rotate: -3deg;
+  }
+  .sign:active { background: none; color: var(--canary); }
+  .sign:active .board { fill: var(--over); transition: none; }
+  @media (hover: hover) { .sign:hover { rotate: 2deg; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .sign { animation: sway 4.6s ease-in-out infinite; }
+    .sign:hover { animation-play-state: paused; }
+  }
+  @keyframes sway { 50% { transform: rotate(-2.5deg); } }
+  @media (max-aspect-ratio: 8/5) {
+    .sign { --from-him: -.6; --ground: 1.22; rotate: -7deg; }
+    .sign:hover { rotate: -2deg; }
+  }
+
+  /* ---------- The star that moves the talk on ---------- */
+
+  /* stage.ts says where: in the heart of the galaxy, under its words, or under whatever the stars are showing. */
+  .steps {
+    position: absolute;
+    top: 0;
+    left: 0;
+    gap: 4px;
+    translate: calc(var(--star-x, 42vw) - 50%) calc(var(--star-y, 42svh) - 50%);
+  }
+  .star {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    min-width: 96px;
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: var(--paper);
+    font: 700 clamp(15px, 1vw, 21px)/1.15 var(--f-text);
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .star svg { width: clamp(54px, 4.2vw, 88px); overflow: visible; }
+  .star .mark { fill: var(--over); stroke: none; }
+  .star path:not(.mark) { fill: var(--canary); stroke: var(--over); stroke-width: 4; stroke-linejoin: round; transition: scale .2s ease-out; }
+  .star--step { min-width: 84px; min-height: 56px; font-weight: 600; font-size: clamp(14px, .95vw, 19px); }
+  .star--step svg { width: clamp(36px, 2.8vw, 58px); }
+  /* On the first line there is nothing to go back to, but the other arrow must not move because of it. */
+  .star--step:disabled { visibility: hidden; }
+  .star--step path:not(.mark) { fill: var(--paper); stroke-width: 6; }
+  .star--forward path:not(.mark) { fill: var(--canary); }
+  @media (hover: hover) { .star:hover path { scale: 1.16; } }
+  .star:active path { scale: .78; transition: none; }
+  /* Pressed, and waiting for the line to end. */
+  .steps[data-hurried] .star--forward path { scale: .84; }
+  @media (prefers-reduced-motion: no-preference) {
+    .steps { transition: translate .5s cubic-bezier(.3, 1.25, .5, 1); }
+    .star:not(.star--step) svg { animation: call 1.9s ease-in-out infinite; }
+    .steps[data-hurried] .star--forward svg { animation: waits .9s ease-in-out infinite; }
+  }
+  @keyframes waits { 50% { translate: 5px 0; } }
+  @keyframes call { 50% { scale: 1.14; } }
+
+  /* The hand points at the star from its right, level with it, clear of its name and of the star that goes back. */
+  .hand {
+    position: absolute;
+    top: calc(8px + clamp(54px, 4.2vw, 88px) / 2);
+    left: calc(50% + clamp(54px, 4.2vw, 88px) * .3);
+    width: clamp(58px, 4.6vw, 96px);
+    max-width: none;
+    margin-top: calc(clamp(58px, 4.6vw, 96px) * -.17);
+    overflow: visible;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease-out;
+  }
+  .steps[data-hint] .hand { opacity: 1; }
+  /* His own blue would be lost on this sky. */
+  .sleeve { fill: var(--on-blue-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .steps[data-hint] .hand { animation: tap 1.7s ease-in-out infinite; }
+    .steps[data-hint] .star:not(.star--step) svg { animation: tapped 1.7s ease-in-out infinite; }
+  }
+  @keyframes tap { 0%, 100% { translate: 26px 0; } 42%, 50% { translate: 0 0; } }
+  @keyframes tapped { 0%, 38%, 100% { scale: 1; } 46% { scale: .8; } 62% { scale: 1.22; } 80% { scale: 1; } }
+
+  /* ---------- The last screen ---------- */
+
+  .after { position: absolute; top: 56svh; left: 50%; display: grid; justify-items: center; gap: 14px; translate: -50% -50%; }
+  .contact {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+    min-height: 52px;
+    padding: .5em 1.15em;
+    border: 2.5px solid var(--over);
+    border-radius: 999px;
+    background: var(--canary);
+    color: var(--over);
+    font: 700 clamp(17px, 1.45vw, 32px)/1.1 var(--f-text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: scale .15s ease-out;
+  }
+  .contact svg { width: .8em; height: .8em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: translate .15s ease-out; }
+  .contact:active { background: var(--over); color: var(--canary); }
+  @media (hover: hover) {
+    .contact:hover { scale: 1.04; }
+    .contact:hover svg { translate: 2px -2px; }
+  }
+
+  /* Nothing here starts the talk over but this key. */
+  .again {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border: 2px solid var(--paper);
+    border-radius: 999px;
+    background: var(--blue);
+    color: var(--paper);
+    font: 600 clamp(15px, 1vw, 20px)/1 var(--f-text);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .again svg { width: 1.25em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .again:hover { background: var(--paper); color: var(--blue); } }
+  .again:active { background: var(--over); color: var(--paper); }
+  .stage[data-shape="tall"] .after { top: 50svh; left: var(--edge); justify-items: start; gap: 10px; translate: none; }
+  /* On a short phone his balloon passes between the two. */
+  .stage[data-squat] .after { top: 48svh; gap: 12svh; }
+  .stage[data-shape="tall"] .contact { min-height: 44px; font-size: clamp(15px, 2.4vw, 22px); }
+  .stage[data-shape="tall"] .again { padding: 0 14px 0 11px; font-size: 14px; }
+
+  /* ---------- Where to find him ---------- */
+
+  .controls { position: absolute; left: var(--edge); bottom: var(--edge); max-width: min(46vw, 900px); }
+  /* The links touch: there is no place between two of them that belongs to neither. Half of the space on each side is
+     padding, and the first one is pulled back so its text still lines up with the page's edge. */
+  .links { --gap: 13px; display: flex; flex-wrap: wrap; margin: 18px 0 0 calc(var(--gap) * -1); font-size: clamp(15px, 1vw, 20px); font-weight: 600; }
+  .links a { padding: 9px var(--gap); }
+  .closing {
+    display: none;
+    margin-bottom: 24px;
+    font-family: var(--f-sub);
+    font-stretch: 80%;
+    font-weight: 700;
+    font-size: clamp(24px, 3vw, 64px);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .stage[data-sky="name"] .closing { display: block; }
+
+  .transcript { position: absolute; left: 22vw; top: 14svh; width: 40vw; max-height: 62svh; overflow: auto; }
+  .transcript .him { font-family: var(--f-mono); }
+  .transcript .galaxy { font-weight: 700; margin-bottom: 8px; }
+
+  /* ---------- With the face up, the galaxy speaks from beside it ---------- */
+
+  .stage[data-shape="wide"]:is([data-sky="face"], [data-sky="bitter"]) .galaxy-line {
+    --w: calc(var(--face-left) - var(--edge) * 2);
+    left: var(--edge);
+    font-size: clamp(27px, calc(var(--w) * .1), 84px);
+    text-align: left;
+  }
+
+  /* A phone on its side: his longest line has to fit between his head and the top edge. */
+  @media (max-height: 499px) {
+    .stage[data-shape="wide"] .galaxy-line { font-size: 23px; }
+    .stage[data-shape="wide"] .his-line { max-width: 200px; font-size: 13px; }
+    .stage[data-shape="wide"] .closing { margin-bottom: 8px; font-size: 20px; }
+    .stage[data-shape="wide"] .after { top: 60svh; left: 55%; gap: 8px; }
+    .stage[data-shape="wide"] .contact { min-height: 42px; font-size: 15px; }
+    .stage[data-shape="wide"] .again { min-height: 38px; font-size: 14px; }
+    .stage[data-shape="wide"] .his-line[data-long] { width: 240px; max-width: 240px; font-size: 11.5px; }
+  }
+
+  /* ---------- Tall screens: he stands under the galaxy ---------- */
+
+  .stage[data-shape="tall"] {
+    --him: clamp(130px, 22svh, 340px);
+    --world-right: 7vw;
+    /* The bar with the links. He stands right behind it, so it costs the talk almost no height. */
+    --bar: calc(50px + env(safe-area-inset-bottom, 0px));
+    --feet: calc(var(--bar) + var(--him) * .16);
+  }
+  .stage[data-shape="tall"] .galaxy-line { --w: 84vw; font-size: clamp(25px, 7.2vw, 60px); }
+  .stage[data-shape="tall"]:is([data-sky="face"], [data-sky="bitter"]) .galaxy-line { top: 55svh; font-size: clamp(21px, 5.6vw, 48px); }
+  .stage[data-shape="tall"] .his-line { max-width: 62vw; }
+  .stage[data-shape="tall"] .his-line[data-long] { max-width: 70vw; font-size: clamp(13px, calc(var(--him) * .055), 22px); }
+  .stage[data-squat]:is([data-sky="face"], [data-sky="bitter"]) .galaxy-line { top: 48svh; }
+  .stage[data-squat] .his-line { max-width: 72vw; font-size: 14px; }
+  /* As wide as the screen lets it, so it stays low. It slides to the edge and its tail stays on him. */
+  .stage[data-squat] .his-line[data-long] { --slide: 14px; right: var(--slide); max-width: calc(100vw - var(--slide) * 2); font-size: 12px; }
+  .stage[data-squat] .his-line[data-long]::after { right: calc(var(--world-right) + var(--him) * .3 + 26px - var(--slide)); }
+  .stage[data-shape="tall"] .controls { left: 0; right: 0; bottom: 0; max-width: none; }
+  .stage[data-shape="tall"] .links {
+    flex-wrap: nowrap;
+    height: var(--bar);
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--over);
+    font-size: 16px;
+  }
+  .stage[data-shape="tall"] .links a { flex: 1; display: grid; place-items: center; padding: 0; }
+  .stage[data-shape="tall"] .links a:active { background: var(--paper); color: var(--over); }
+  .stage[data-shape="tall"] .closing { position: fixed; top: 40.5svh; left: var(--edge); width: calc(100vw - var(--edge) * 2); margin: 0; font-size: clamp(18px, 5.8vw, 52px); }
+  .stage[data-squat] .closing { top: 39svh; }
+  @media (min-width: 600px) {
+    .stage[data-shape="tall"] .closing { top: 44svh; }
+    .stage[data-shape="tall"] .after { top: 56svh; }
+  }
+</style>

@@ -1,0 +1,106 @@
+/* The drawing method, shared by the Operator and the cast: every part is a colour shape slipped off
+   register by (2.5, -2) with a line shape on top, so the misregistration is printed, not animated. */
+
+.ink-paper { fill: var(--paper); }
+.ink-blue { fill: var(--blue); }
+.ink-orange { fill: var(--orange); }
+.ink-over { fill: var(--over); }
+.ink-eye { fill: var(--eye); }
+
+.ln {
+  fill: none;
+  stroke: var(--over);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ln-fine { stroke-width: 2.2; }
+.ln-heavy { stroke-width: 5; }
+.ln-paper { stroke: var(--paper); }
+.ln-blue { stroke: var(--blue); }
+.ln-orange { stroke: var(--orange); }
+
+/* ---------- The Operator ---------- */
+
+.op-slot { display: block; }
+.op-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Tight on purpose: only the figure's own shape blocks scroll and selection, the page around it still
+   scrolls under a thumb. The rest of the slot lets every event through. touch-action alone is not enough
+   on SVG shapes in Chromium and Safari, so operator.ts also stops the gesture at touchstart. */
+.op-hit {
+  pointer-events: all;
+  fill: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.op-slot[data-grabbing] .op-hit { cursor: grabbing; }
+
+/* His hair and trousers are the same ink as the name, so carried over the letters they would vanish. Same
+   answer as the accent in flight: a paper edge, only while he is off the floor. */
+.op-edge {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 8;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+.op-slot[data-grabbing]:not([data-turned]) .op-front .op-edge,
+.op-slot[data-grabbing][data-turned] .op-back .op-edge,
+.op-slot[data-grabbing] .x-legs .op-edge { visibility: visible; }
+
+/* The ink that closes a sleeve where it was cut. It draws as the parts come apart, driven by parts/leaders.ts,
+   because on the assembled figure it would be a stray line across his shoulder. The dash leaves a full gap
+   past the end of the path, and the butt cap leaves no dot behind at rest. */
+.op-cut {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  stroke-linecap: butt;
+}
+
+/* The keyboard and assistive tech way in. The pointer goes to the drawn shapes, so a mouse never hits
+   this box and the button can sit over the whole slot to carry its focus ring. */
+.op-btn {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.op-word {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 19px;
+  fill: var(--over);
+  stroke: var(--paper);
+  stroke-width: 5px;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  text-anchor: middle;
+}
+
+/* At card size the small print turns to mud, so it goes and the lines get heavier. */
+.op-slot[data-pose="small"] .op-detail { display: none; }
+.op-slot[data-pose="small"] .ln { stroke-width: 4.6; }
+.op-slot[data-pose="small"] .ln-fine { stroke-width: 3.2; }
+
+/* The back view is always drawn but waits for heat 8. Only the side showing takes touches. */
+.op-back { visibility: hidden; }
+.op-back .op-hit { pointer-events: none; }
+.op-slot[data-turned] .op-back { visibility: visible; }
+.op-slot[data-turned] .op-back .op-hit { pointer-events: all; }
+.op-slot[data-turned] .op-front { visibility: hidden; }
+.op-slot[data-turned] .op-front .op-hit { pointer-events: none; }

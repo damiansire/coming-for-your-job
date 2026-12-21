@@ -1,0 +1,777 @@
+// The page. Holds the one piece of state there is, which beat is being said, and tells the sky, the words and
+// him what that beat asks for. One touch on the star starts it and from there it runs by itself, each line after the one
+// before. Going back, starting over and changing language all go through say().
+
+import { gsap, onMotionBranch } from '../core/motion';
+import { byId, find } from '../core/dom';
+import { leaveSight, onScreen, standing } from '../core/journey';
+import { firstLang } from '../core/lang';
+import { countMilestone, countVisit } from '../core/visits';
+import { giveMouth } from '../cast/mouth';
+import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHandle } from '../cast/operator';
+import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase } from '../../content/galaxy-talk';
+import { DISPLAY } from '../../content/strings';
+import { createSky, type Box, type Closeness, type Figure, type Geometry, type SkyHandle, type Writing } from './sky';
+import { printFace, printName, printScene, type Expression } from './print';
+import { SCENE, SCENES } from './scenes';
+import { beatMilestone, endMilestone, placeOf, playMilestone } from './milestones';
+import { createTurn } from './turn';
+import { letterTimes, SILENT_LETTER_MS, spread, type Pace } from './typing';
+import { clipOf, createVoice } from './voice';
+
+const stage = byId('stage', HTMLElement);
+const canvas = byId('sky', HTMLCanvasElement);
+const galaxyLine = byId('galaxy-line', HTMLElement);
+const hisLine = byId('his-line', HTMLElement);
+const heard = byId('heard', HTMLElement);
+const steps = byId('steps', HTMLElement);
+const nextKey = byId('next', HTMLButtonElement);
+const nextLabel = byId('next-label', HTMLElement);
+const backKey = byId('back', HTMLButtonElement);
+const forwardKey = byId('forward', HTMLButtonElement);
+const after = byId('after', HTMLElement);
+const againKey = byId('again', HTMLButtonElement);
+const againLabel = byId('again-label', HTMLElement);
+const homeKey = byId('home', HTMLButtonElement);
+const homeLabel = byId('home-label', HTMLElement);
+const backLabel = byId('back-label', HTMLElement);
+const forwardLabel = byId('forward-label', HTMLElement);
+const langKey = byId('lang', HTMLButtonElement);
+const world = byId('world', HTMLElement);
+const planet = find(world, '.planet-art', SVGGElement);
+/** The sign to the talks, stuck in his planet. Only where there are talks to go to: damiansire.com, not this repo alone. */
+const signFound = document.getElementById('talks');
+const talksSign = signFound instanceof HTMLAnchorElement ? signFound : null;
+/** In its own units, as Planet.astro draws it. */
+const PLANET_RADIUS = 180;
+
+const FACES: Readonly<Record<'face' | 'bitter' | 'smile', Expression>> = {
+  face: { eyes: 'open', mouth: null },
+  bitter: { eyes: 'shut', mouth: 'M-38 -178 C-33 -186 -28 -174 -23 -182 C-19 -187 -15 -178 -11 -182' },
+  smile: { eyes: 'open', mouth: 'M-41 -187 C-34 -174 -18 -172 -7 -185' }
+};
+/** Above this proportion he stands beside the galaxy, below it he stands under it. */
+const WIDE = 1.05;
+const SHORT = 500;
+/** An upright phone with the browser's bars on it. His balloon comes up to where the pictures end, so they move up. */
+const SQUAT = 740;
+/** Past this many letters his balloon would climb into the drawing on a phone, so it is set smaller. */
+const LONG_LINE = 112;
+const FAR_SHOULDER = '-36 -162';
+/** The mate takes this long to go up before the face can taste it. */
+const SIP_SECONDS = 1;
+/** A picture stands this long, formed and still, before the next one starts. The first bit is spent forming. */
+const LOOK_MS = 2900;
+/** And this long after a phrase with no picture of its own. */
+const BREATHE_MS = 1500;
+/** The last words of a story, said over a picture that is already there, come after a silence. */
+const PUNCHLINE_PAUSE_MS = 900;
+/** Before the first word there is only the sky, and the star that starts the talk. */
+const SILENCE = -1;
+/** The last line. The talk stops here until somebody asks for it again, on the key that says so. */
+const ENDING = TALK.length - 1;
+/** What the star and its name take up under the galaxy's words. */
+const STAR_ROOM = 112;
+/** The invitation comes once the sky has been seen, and slower than talk. */
+const INVITATION_DELAY_MS = 500;
+const INVITATION_LETTER_MS = 80;
+/** A line starts writing itself after this long even if its voice is still on the way. */
+const VOICE_PATIENCE_SECONDS = 0.7;
+/** The silence after a line, before somebody answers it. With no voice to have followed, there is more to finish reading. */
+const GAP_MS = { voiced: 750, silent: 1500 } as const;
+/** The lines that fill the sky with things to read stay up this much longer. */
+const READING_MS = 3000;
+/** However short the line, what the stars make of it has to form and be looked at. A galaxy that only answers needs less. */
+const SHORTEST_MS = { picture: 3000, galaxy: 1900, told: 11500 } as const;
+/** A double tap on the arrow asks for one line, not two. */
+const FORWARD_REST_MS = 600;
+/** Before going to the talks: what is written fades and the galaxy closes. If the stars were drawing, they go back first. */
+const LEAVING_MS = { galaxy: 420, picture: 1050 } as const;
+
+const closenessOf = (beat: Beat): Closeness => (beat.sky === 'words' || beat.sky === 'few' ? 'reading' : beat.sky === 'mine' ? 'his' : 'far');
+function figureOf(beat: Beat): Figure {
+  switch (beat.sky) {
+    case 'galaxy':
+    case 'words':
+    case 'mine':
+    case 'fear':
+    case 'few':
+      return 'galaxy';
+    case 'face':
+    case 'bitter':
+    case 'smile':
+    case 'name':
+      return beat.sky;
+    default: {
+      const unknown: never = beat.sky;
+      throw new Error(`No figure for ${String(unknown)}`);
+    }
+  }
+}
+
+let lang: Lang = firstLang();
+let at = SILENCE;
+/** Which address this is, for counting how far people get on each one. */
+const place = placeOf(location.pathname);
+let wentForwardAt = -Infinity;
+/** What the stars are showing, which a line told in pictures changes while it is being said. */
+let shown: Figure = 'galaxy';
+let still = false;
+let sky: SkyHandle | null = null;
+let him: OperatorHandle | null = null;
+let letGo: (() => void) | null = null;
+const openMouth = giveMouth(world);
+let stopTalking: (() => void) | null = null;
+let cues: gsap.core.Tween[] = [];
+/** The step to the next line, once this one is over. */
+let onward: gsap.core.Tween | null = null;
+const voice = createVoice();
+const turn = createTurn(
+  (ms) => {
+    onward?.kill();
+    onward = gsap.delayedCall(ms / 1000, () => say(at + 1));
+  },
+  () => (sky?.settlesIn() ?? 0) * 1000
+);
+
+/** From the tip of the arrow to his light, so its ring has room to open. */
+const ARROW_GAP = 46;
+
+/** One place decides where things are. The stylesheet reads the same numbers through custom properties. */
+function measure(): Geometry {
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  if (width / height > WIDE) {
+    const radius = Math.min(width * 0.4, height * 0.82);
+    const heart = { x: width * 0.42, y: height * 0.42 };
+    // On a phone on its side the two keys are right under it, so it goes up a little.
+    const his = { x: heart.x - radius * 0.2, y: heart.y + radius * (height < SHORT ? 0.3 : 0.42) };
+    return {
+      width,
+      height,
+      heart,
+      radius,
+      face: { at: { x: width * 0.465, y: height * 0.44 }, height: height * 0.72 },
+      // A phone on its side has no room above his balloon, so the name stays to the left of it.
+      name: height < SHORT ? { at: { x: width * 0.35, y: height * 0.27 }, width: width * 0.6 } : { at: { x: width * 0.5, y: height * 0.25 }, width: Math.min(width * 0.86, height * 1.75) },
+      scene: { at: { x: width * 0.34, y: height * (height < SHORT ? 0.48 : 0.45) }, height: Math.min(height * (height < SHORT ? 0.6 : 0.72), (width * 0.58 * SCENE.height) / SCENE.width) },
+      his,
+      arrow: { tip: { x: his.x - ARROW_GAP, y: his.y }, towards: { x: 1, y: 0 }, length: radius * 0.42 }
+    };
+  }
+  const isSquat = height < SQUAT;
+  const his = { x: width * 0.2, y: height * 0.55 };
+  return {
+    width,
+    height,
+    heart: { x: width * 0.5, y: height * 0.36 },
+    radius: Math.min(width * 0.64, height * 0.36),
+    face: { at: { x: width * 0.5, y: height * (isSquat ? 0.265 : 0.31) }, height: Math.min(height * (isSquat ? 0.3 : 0.34), width * 0.86) },
+    name: { at: { x: width * 0.5, y: height * 0.28 }, width: width * 0.86 },
+    scene: { at: { x: width * 0.5, y: height * (isSquat ? 0.285 : 0.33) }, height: Math.min(height * 0.4, (width * 0.92 * SCENE.height) / SCENE.width) },
+    his,
+    // His light is by the edge here, so the arrow comes down on it, from under what the galaxy says.
+    arrow: { tip: { x: his.x, y: his.y - ARROW_GAP * 0.7 }, towards: { x: 0, y: 1 }, length: height * 0.075 }
+  };
+}
+
+function lay(): void {
+  const geometry = measure();
+  const shape = geometry.width / geometry.height > WIDE ? 'wide' : 'tall';
+  const turned = stage.dataset['shape'] !== shape;
+  stage.dataset['shape'] = shape;
+  stage.toggleAttribute('data-squat', shape === 'tall' && geometry.height < SQUAT);
+  stage.style.setProperty('--heart-x', `${geometry.heart.x}px`);
+  stage.style.setProperty('--heart-y', `${geometry.heart.y}px`);
+  stage.style.setProperty('--radius', `${geometry.radius}px`);
+  stage.style.setProperty('--face-left', `${geometry.face.at.x - geometry.face.height * 0.46}px`);
+  sky?.resize(geometry);
+  if (turned && sky !== null) learnTheName(sky).catch((error: unknown) => console.error(error));
+  if (!hisLine.hidden) hug(hisLine);
+  makeRoom();
+}
+
+/**
+ * Before the talk the star waits in the heart of the galaxy, under the invitation. From then on it keeps one place, below
+ * everything the stars do, so nobody has to chase it from touch to touch.
+ */
+function starPlace({ width, height, heart }: Geometry): { readonly x: number; readonly y: number } {
+  if (at === SILENCE) return { x: heart.x, y: heart.y + galaxyLine.offsetHeight / 2 + 6 };
+  if (stage.dataset['shape'] === 'tall') return { x: width * 0.3, y: height * (height < SQUAT ? 0.725 : 0.745) };
+  // On its side a phone has the links where the star would go, so it waits between the figure and him.
+  if (height < SHORT) return { x: width * 0.58, y: height * 0.85 };
+  return { x: heart.x, y: height * 0.895 };
+}
+
+/** Keeps the stars off everything that has to be read. Offsets for the line, because they ignore words still moving in. */
+function makeRoom(): void {
+  const isInviting = at === SILENCE;
+  const room = isInviting ? STAR_ROOM : 0;
+  if (!galaxyLine.hidden) galaxyLine.style.setProperty('--lift', `${-(galaxyLine.offsetHeight + room) / 2}px`);
+  const star = starPlace(measure());
+  steps.style.setProperty('--star-x', `${star.x}px`);
+  steps.style.setProperty('--star-y', `${star.y}px`);
+  const from = stage.getBoundingClientRect();
+  const onStageBox = (box: DOMRect): Box => ({ left: box.left - from.left, top: box.top - from.top, width: box.width, height: box.height });
+  const printed = Array.from(stage.querySelectorAll(stage.hasAttribute('data-talking') ? '[data-quiet]:not([data-aside])' : '[data-quiet]:not(:disabled)'), (node) => node.getBoundingClientRect())
+    .filter((box) => box.width > 0)
+    .map(onStageBox);
+  // Where the star is going, not where it is: it may still be on its way.
+  const { offsetWidth: starWidth, offsetHeight: starHeight } = steps;
+  if (!isInviting && starWidth > 0) printed.push({ left: star.x - starWidth / 2, top: star.y - starHeight / 2, width: starWidth, height: starHeight });
+  sky?.keepQuiet(printed, onStageBox(planet.getBoundingClientRect()));
+  // Only the galaxy can open up. A face with a clearing in it would just look bitten.
+  if (galaxyLine.hidden || shown !== 'galaxy') {
+    sky?.clear(null);
+    return;
+  }
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = galaxyLine;
+  sky?.clear({ left: offsetLeft, top: offsetTop, width: offsetWidth, height: offsetHeight + room });
+}
+
+/** What can be read in the lights during this beat. */
+function writingNow(): Writing {
+  if (TALK[at]?.sky === 'few') return { common: FEARS[lang], rare: HOPES[lang], tone: 'fear' };
+  return { common: WRITTEN, rare: [], tone: 'plain' };
+}
+
+function turnInto(figure: Figure, closeness: Closeness): void {
+  shown = figure;
+  makeRoom();
+  sky?.show(figure, closeness, writingNow());
+}
+
+function wordsOf(sentence: string): readonly (HTMLElement | string)[] {
+  return sentence.split(' ').flatMap((word, index) => {
+    const span = document.createElement('span');
+    span.className = 'word';
+    span.append(
+      ...Array.from(word, (character) => {
+        const letter = document.createElement('span');
+        letter.className = 'letter';
+        letter.textContent = character;
+        return letter;
+      })
+    );
+    return index === 0 ? [span] : [' ', span];
+  });
+}
+
+/** One span per letter, so a line can write itself, inside one per word and per sentence, so it only breaks between them. */
+function write(line: HTMLElement, text: string): void {
+  line.toggleAttribute('data-long', text.length > LONG_LINE);
+  const sentences = text.split(/(?<=[.?]) /).map((sentence) => {
+    const span = document.createElement('span');
+    span.className = 'sentence';
+    span.append(...wordsOf(sentence));
+    return span;
+  });
+  line.replaceChildren(...sentences.flatMap((span, index) => (index === 0 ? [span] : [' ', span])));
+  line.hidden = false;
+}
+
+/** Balanced text leaves its box as wide as it was before balancing. This closes the balloon around the words. */
+function hug(line: HTMLElement): void {
+  line.style.width = '';
+  const range = document.createRange();
+  range.selectNodeContents(line);
+  const style = getComputedStyle(line);
+  const around = [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth].reduce((sum, value) => sum + parseFloat(value), 0);
+  line.style.width = `${Math.ceil(range.getBoundingClientRect().width + around) + 1}px`;
+}
+
+function show(line: HTMLElement, text: string | null): void {
+  if (text === null) {
+    line.hidden = true;
+    line.replaceChildren();
+    return;
+  }
+  if (line.textContent !== text) write(line, text);
+}
+
+const lettersOf = (line: HTMLElement): readonly HTMLElement[] => Array.from(line.querySelectorAll('.letter')).filter((letter) => letter instanceof HTMLElement);
+
+function reveal(letters: readonly HTMLElement[], visible: boolean): void {
+  for (const letter of letters) letter.style.visibility = visible ? '' : 'hidden';
+}
+
+/** Writes a piece of a line, letter by letter, over the time its voice takes. The letters keep their place from the start. */
+function typeOut(letters: readonly HTMLElement[], text: string, startMs: number, ms: number): void {
+  const times = letterTimes(text, ms).filter((_, index) => Array.from(text)[index] !== ' ');
+  const last = times.at(-1) ?? 0;
+  const pen = { at: 0 };
+  let written = 0;
+  const write = (): void => {
+    const before = written;
+    while (written < letters.length && (times[written] ?? 0) <= pen.at) {
+      const letter = letters[written];
+      if (letter !== undefined) letter.style.visibility = '';
+      written += 1;
+    }
+    if (written > before) voice.tick();
+  };
+  // A hair past the last letter: GSAP rounds, and landing just short of it would leave the line without its full stop.
+  cues.push(gsap.to(pen, { at: last + 1, duration: Math.max(0.01, last / 1000), delay: startMs / 1000, ease: 'none', onStart: write, onUpdate: write }));
+}
+
+function cancelCues(): void {
+  for (const cue of cues) cue.kill();
+  cues = [];
+}
+
+/** How a line is spaced: its voice sets the words and the pictures set the silences. With no voice, the writing does. */
+function paceOf(text: string, phrases: readonly Phrase[] | null): Pace {
+  const clip = clipOf(lang, text);
+  const parts = phrases ?? [];
+  const silent = (words: string): number => words.length * SILENT_LETTER_MS * 1.6;
+  if (parts.length < 2) {
+    const ms = clip?.ms ?? silent(text);
+    return { starts: [0], spoken: [ms], ms };
+  }
+  const looks = parts.map(({ picture }, index) => {
+    const isBeforePunchline = index === parts.length - 2 && parts.at(-1)?.picture === null;
+    return (picture === null ? BREATHE_MS : LOOK_MS) + (isBeforePunchline ? PUNCHLINE_PAUSE_MS : 0);
+  });
+  if (clip?.phrases !== undefined) return spread(clip.phrases, clip.ms, looks);
+  let clock = 0;
+  const starts = parts.map(({ say: said }) => {
+    const start = clock;
+    clock += silent(said[lang]);
+    return start;
+  });
+  return spread(starts, clock, looks);
+}
+
+/** A line told in pictures: each phrase brings its words and what the stars make of it. */
+function tell(phrases: readonly Phrase[], pace: Pace): void {
+  const letters = lettersOf(hisLine);
+  let used = 0;
+  phrases.forEach(({ picture, say: said }, index) => {
+    const words = said[lang];
+    const start = pace.starts[index] ?? 0;
+    const mine = letters.slice(used, (used += Array.from(words.replaceAll(' ', '')).length));
+    if (!still) typeOut(mine, words, start, pace.spoken[index] ?? 0);
+    // The first picture is already on its way: say() asked for it with the line.
+    if (picture === null || index === 0) return;
+    cues.push(
+      gsap.delayedCall(start / 1000, () => {
+        stage.dataset['picture'] = picture;
+        turnInto(picture, 'far');
+      })
+    );
+  });
+}
+
+/** What each side has on screen during a beat: the line being said and, under it, the one it answers. */
+function linesAt(index: number): Readonly<Record<'galaxy' | 'him', string | null>> {
+  const now = TALK[index];
+  if (now === undefined) return { galaxy: COPY[lang].invitation, him: null };
+  const before = TALK[index - 1];
+  // What she has just said about the lights stays up while one of them is pointed at.
+  if (now.who === 'him') return { galaxy: now.sky === 'mine' && before?.who === 'galaxy' ? before.say[lang] : null, him: now.say[lang] };
+  return { galaxy: now.say[lang], him: before?.who === 'him' ? before.say[lang] : null };
+}
+
+function paintCopy(): void {
+  const copy = COPY[lang];
+  document.documentElement.lang = lang;
+  // Each address has its own title, so it comes from the page and not from COPY.
+  document.title = find(document, 'title', HTMLTitleElement).dataset[lang] ?? document.title;
+  byId('role', HTMLElement).textContent = copy.role;
+  if (talksSign !== null) {
+    byId('talks-label', HTMLElement).textContent = copy.talks;
+    talksSign.search = `?lang=${lang}`;
+  }
+  byId('closing', HTMLElement).textContent = copy.closing;
+  nextLabel.textContent = copy.play;
+  backLabel.textContent = copy.back;
+  forwardLabel.textContent = copy.forward;
+  againLabel.textContent = copy.again;
+  homeLabel.textContent = copy.home;
+  byId('contact-label', HTMLElement).textContent = copy.contact;
+  langKey.textContent = copy.otherLang;
+  langKey.lang = lang === 'en' ? 'es' : 'en';
+  find(world, '.op-btn', HTMLButtonElement).setAttribute('aria-label', copy.poke);
+}
+
+function poseArm(x: number, y: number, rotation: number): void {
+  if (still) return;
+  const arm = find(world, '.g-armFar', SVGGElement);
+  gsap.to(arm, { x, y, rotation, svgOrigin: FAR_SHOULDER, duration: 0.35, ease: 'back.out(1.6)', overwrite: true });
+}
+
+function act(beat: Beat): void {
+  if (him === null) return;
+  const geometry = measure();
+  const box = stage.getBoundingClientRect();
+  const look = beat.sky === 'mine' ? geometry.his : shown === 'galaxy' ? geometry.heart : stage.dataset['picture'] === undefined ? geometry.face.at : geometry.scene.at;
+  if (beat.sky === 'name') him.lookAtViewer();
+  else him.lookAtClient(box.left + look.x, box.top + look.y);
+
+  if (beat.gesture === 'startle') him.kick({ sq: 2.6, rot: 90, head: 160, cap: 120, armFar: -160 });
+  if (beat.gesture === 'hop') him.hop(26);
+}
+
+/** From the offer until the galaxy has had its sip, he holds the mate out and his own sips wait. */
+function holdOutTheMate(index: number): void {
+  const offer = TALK.findIndex((beat) => beat.gesture === 'offer');
+  const sip = TALK.findIndex((beat) => beat.sky === 'bitter');
+  const offering = index >= offer && index <= sip;
+  if (offering === (letGo !== null) || him === null) return;
+  if (offering) {
+    him.alReposo();
+    letGo = him.hold();
+    poseArm(-16, -14, 16);
+  } else {
+    letGo?.();
+    letGo = null;
+    poseArm(0, 0, 0);
+  }
+}
+
+function sipTheMate(): void {
+  sky?.pour(() => {
+    const gourd = him?.anchorPoint('gourd') ?? null;
+    if (gourd === null) return null;
+    const box = stage.getBoundingClientRect();
+    return { x: gourd.x - box.left, y: gourd.y - box.top };
+  });
+  gsap.delayedCall(SIP_SECONDS, () => {
+    if (TALK[at]?.sky === 'bitter') sky?.shudder();
+  });
+}
+
+/** Goes on to the next line by itself, once this one has had its time. */
+function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
+  if (at === ENDING) return;
+  const isReading = beat.sky === 'words' || beat.sky === 'few';
+  const gap = (isVoiced ? GAP_MS.voiced : GAP_MS.silent) + (isReading ? READING_MS : 0);
+  const isAnswer = beat.who === 'galaxy' && shown === 'galaxy';
+  const shortest = beat.sky === 'few' ? SHORTEST_MS.told : isAnswer ? SHORTEST_MS.galaxy : SHORTEST_MS.picture;
+  turn.finish(Math.max(gap, shortest - toldMs));
+}
+
+/** Writes the line as its voice says it. When both are done the talk goes on. */
+function speak(line: HTMLElement, beat: Beat): void {
+  const { phrases } = beat;
+  const text = beat.say[lang];
+  const clip = clipOf(lang, text);
+  const pace = paceOf(text, phrases);
+  const letters = lettersOf(line);
+  if (!still) reveal(letters, false);
+
+  let begun = false;
+  let written = false;
+  let said = clip === null;
+  const startedAt = performance.now();
+  let patience: gsap.core.Tween | null = null;
+  const settleIfDone = (): void => {
+    if (written && said) goOn(beat, performance.now() - startedAt, clip !== null);
+  };
+  const begin = (): void => {
+    if (begun) return;
+    begun = true;
+    patience?.kill();
+    if (phrases !== null) tell(phrases, pace);
+    else if (!still) typeOut(letters, text, 0, pace.ms);
+    // With nothing being typed the line still needs the time it takes to read.
+    const writing = cues.reduce((latest, cue) => Math.max(latest, cue.delay() + cue.duration()), pace.ms / 1000);
+    cues.push(
+      gsap.delayedCall(writing, () => {
+        written = true;
+        settleIfDone();
+      })
+    );
+  };
+  if (clip === null) {
+    begin();
+    return;
+  }
+
+  if (letGo === null) him?.alReposo();
+  const release = him?.hold() ?? null;
+  stopTalking = () => {
+    stopTalking = null;
+    patience?.kill();
+    release?.();
+  };
+  // Apart from the cues: those are the line itself, and this only watches over its start. A voice that has not come by
+  // then may never come, and nobody should be left waiting for it.
+  patience = gsap.delayedCall(VOICE_PATIENCE_SECONDS, () => {
+    said = true;
+    begin();
+  });
+  voice.say(clip, pace, {
+    start: () => {
+      // It may come late, when the line was already given up for silent.
+      said = false;
+      onward?.kill();
+      turn.resume();
+      begin();
+    },
+    end: () => {
+      stopTalking?.();
+      said = true;
+      settleIfDone();
+    }
+  });
+}
+
+/** Fetches the next line's voice while this one is being read, so a tap answers at once. */
+function warmNext(): void {
+  const next = TALK[at + 1];
+  const clip = next === undefined ? null : clipOf(lang, next.say[lang]);
+  if (clip !== null) voice.warm(clip);
+}
+
+/** Nobody has spoken yet, or everybody has been asked to be quiet. */
+function settle(): void {
+  voice.hush();
+  stopTalking?.();
+  cancelCues();
+  onward?.kill();
+  turn.begin();
+  delete steps.dataset['hint'];
+  delete steps.dataset['hurried'];
+  delete stage.dataset['picture'];
+}
+
+/** Quiet restates a beat without acting it out: a new language, or the same beat after the motion setting changed. */
+function say(index: number, how: 'live' | 'quiet' = 'live'): void {
+  settle();
+  at = index;
+  const beat = TALK[index];
+  if (beat !== undefined) countMilestone(beatMilestone(place, index));
+  if (index === ENDING) countMilestone(endMilestone(place));
+  const lines = linesAt(index);
+  const isTalking = index !== SILENCE && index !== ENDING;
+  stage.toggleAttribute('data-talking', isTalking);
+  stage.dataset['sky'] = beat?.sky ?? 'galaxy';
+  show(galaxyLine, lines.galaxy);
+  show(hisLine, lines.him);
+  // The written lines come letter by letter, which a screen reader would spell. It gets them whole from here.
+  heard.textContent = beat?.say[lang] ?? '';
+  if (lines.him !== null) hug(hisLine);
+  nextKey.hidden = index !== SILENCE;
+  backKey.hidden = !isTalking;
+  backKey.disabled = index === 0;
+  forwardKey.hidden = !isTalking;
+  // Hidden by the stylesheet, so it fades. This keeps it out of reach of the keyboard meanwhile.
+  homeKey.disabled = !isTalking;
+  after.hidden = index !== ENDING;
+  paintCopy();
+  warmNext();
+  // Also on the first screen: whoever goes back to the start in the middle of the offer gets his arm back.
+  holdOutTheMate(index);
+  if (beat === undefined) {
+    steps.dataset['hint'] = '';
+    turnInto('galaxy', 'far');
+    heard.textContent = COPY[lang].invitation;
+    const letters = lettersOf(galaxyLine);
+    // The address made to be shared (content/addresses.ts) has it written from the start.
+    const isWritten = still || stage.hasAttribute('data-at-once');
+    reveal(letters, isWritten);
+    // No voice here: nothing may sound before the first touch.
+    if (!isWritten) typeOut(letters, COPY[lang].invitation, INVITATION_DELAY_MS, COPY[lang].invitation.length * INVITATION_LETTER_MS);
+    return;
+  }
+  const picture = (how === 'quiet' ? beat.phrases?.at(-1) : beat.phrases?.[0])?.picture ?? null;
+  if (picture !== null) stage.dataset['picture'] = picture;
+  turnInto(picture ?? figureOf(beat), closenessOf(beat));
+  sky?.frighten(beat.fear, beat.sky === 'few');
+  if (how === 'quiet') {
+    reveal([...lettersOf(galaxyLine), ...lettersOf(hisLine)], true);
+    return;
+  }
+  // Whoever answers does it over a line that is already written.
+  reveal(lettersOf(beat.who === 'galaxy' ? hisLine : galaxyLine), true);
+  if (beat.who === 'him' && !still) gsap.fromTo(hisLine, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, transformOrigin: '85% 100%', duration: 0.25, ease: 'back.out(1.7)' });
+  if (beat.who === 'galaxy') sky?.speak();
+  if (beat.sky === 'bitter') sipTheMate();
+  act(beat);
+  speak(beat.who === 'galaxy' ? galaxyLine : hisLine, beat);
+}
+
+/** The one touch the talk needs. It also is the one that lets the browser sound. */
+const play = (): void => {
+  if (at !== SILENCE) return;
+  countMilestone(playMilestone(place));
+  say(firstLine());
+};
+/** The talk takes over two minutes. While working on it, ?line=26 starts there. The build leaves this out. */
+function firstLine(): number {
+  const asked = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('line')) : 0;
+  return Number.isInteger(asked) && asked > 0 && asked <= ENDING ? asked : 0;
+}
+/** Says this line again, the way it is now. The ends stay quiet: nothing is being said there. */
+const restate = (): void => say(at, at === SILENCE || at === ENDING ? 'quiet' : 'live');
+const goBack = (): void => {
+  if (at > 0) say(at - 1);
+};
+/**
+ * The talk goes on by itself. This is for whoever does not want to wait: it starts a talk that has not started, and one
+ * that has goes on as soon as this line has been heard and drawn to its end. The arrow stays pressed until then.
+ */
+const goForward = (): void => {
+  const now = performance.now();
+  if (at === ENDING || now - wentForwardAt < FORWARD_REST_MS) return;
+  wentForwardAt = now;
+  if (at === SILENCE) {
+    play();
+    return;
+  }
+  steps.dataset['hurried'] = '';
+  turn.hurry();
+};
+
+/** Mouths and stars move with whatever is being heard. */
+function followTheVoice(): void {
+  const level = voice.level();
+  const isGalaxy = TALK[at]?.who === 'galaxy';
+  sky?.voice(isGalaxy ? level : 0);
+  openMouth(isGalaxy || still ? 0 : level);
+}
+
+async function learnTheName(handle: SkyHandle): Promise<void> {
+  await document.fonts.load('400 220px "Dela Gothic One"', DISPLAY.nameFirst);
+  const lines = stage.dataset['shape'] === 'wide' ? [`${DISPLAY.nameFirst} ${DISPLAY.nameLast}`] : [DISPLAY.nameFirst, DISPLAY.nameLast];
+  handle.learn('name', printName(lines, '"Dela Gothic One"', handle.dotsPerFigure()));
+}
+
+const isFaceName = (figure: Figure): figure is keyof typeof FACES => figure in FACES;
+
+/**
+ * Prints everything the stars will be asked for, in the order of the talk, so the first pictures are ready first. One at
+ * a time, with a breath between, or it would hold the first taps. Whatever is not ready yet just leaves the galaxy up.
+ */
+async function learnTheTalk(handle: SkyHandle): Promise<void> {
+  const head = find(world, '.g-head', SVGGElement);
+  const dots = handle.dotsPerFigure();
+  const known = new Set<Figure>();
+  for (const beat of TALK) {
+    const pictures = beat.phrases?.flatMap(({ picture }) => (picture === null ? [] : [picture])) ?? [];
+    for (const picture of pictures) {
+      if (known.has(picture)) continue;
+      known.add(picture);
+      handle.learn(picture, await printScene(SCENES[picture], dots));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    const figure = figureOf(beat);
+    if (!isFaceName(figure) || known.has(figure)) continue;
+    known.add(figure);
+    handle.learn(figure, await printFace(head, FACES[figure], dots));
+  }
+}
+
+/** Leaves written where everything is and goes. The talks page opens on this same picture and zooms in from it. */
+function goToTheTalks(): void {
+  if (talksSign === null) return;
+  const geometry = measure();
+  const ball = onScreen(planet);
+  const outline = parseFloat(getComputedStyle(find(planet, 'circle.ln', SVGCircleElement)).strokeWidth);
+  leaveSight({
+    width: innerWidth,
+    height: innerHeight,
+    planet: { at: ball.at, radius: PLANET_RADIUS * ball.unit, line: outline * ball.unit },
+    him: standing(find(world, '.figure', HTMLElement).getBoundingClientRect()),
+    galaxy: { heart: geometry.heart, radius: geometry.radius, spin: sky?.spin() ?? 0 }
+  });
+  location.assign(talksSign.href);
+}
+
+const putMateAway = (isAway: boolean): void => {
+  gsap.to(find(world, '.x-gourd', SVGGElement), { scale: isAway ? 0 : 1, svgOrigin: '-72 -104', duration: isAway ? 0.25 : 0, ease: 'power2.in' });
+};
+
+function leaveForTheTalks(event: MouseEvent): void {
+  // A new tab, or nobody who wants to see things move: the link does what links do.
+  if (still || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (stage.dataset['leaving'] !== undefined) return;
+  settle();
+  him?.alReposo();
+  const wait = shown === 'galaxy' ? LEAVING_MS.galaxy : LEAVING_MS.picture;
+  stage.dataset['leaving'] = '';
+  stage.dataset['sky'] = 'galaxy';
+  turnInto('galaxy', 'far');
+  sky?.frighten(0, false);
+  sky?.clear(null);
+  sky?.keepQuiet([], { left: 0, top: 0, width: 0, height: 0 });
+  putMateAway(true);
+  gsap.delayedCall(wait / 1000, goToTheTalks);
+}
+
+/** Fetched when somebody looks like going, so the zoom starts at once. The cover itself loads nothing for it. */
+function fetchTheTalks(): void {
+  if (talksSign === null) return;
+  if (document.head.querySelector('link[rel="prefetch"]') !== null) return;
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.href = talksSign.href;
+  document.head.append(link);
+}
+
+const isControl = (target: EventTarget | null): boolean => target instanceof Element && target.closest('a, button, .links, .op-hit') !== null;
+
+const onStage = (event: MouseEvent): { x: number; y: number } => {
+  const box = stage.getBoundingClientRect();
+  return { x: event.clientX - box.left, y: event.clientY - box.top };
+};
+
+onMotionBranch((branch) => {
+  still = branch.still;
+  attachAllOperators({ still: branch.still, fine: branch.fine });
+  him = operatorFor('cover');
+  const handle = createSky(canvas, { still: branch.still });
+  sky = handle;
+  lay();
+  restate();
+  Promise.all([learnTheName(handle), learnTheTalk(handle)]).catch((error: unknown) => console.error(error));
+  return () => {
+    settle();
+    letGo?.();
+    letGo = null;
+    handle.dispose();
+    sky = null;
+    him = null;
+    disposeAllOperators();
+  };
+});
+
+stage.addEventListener('click', (event) => {
+  if (isControl(event.target)) return;
+  const { x, y } = onStage(event);
+  sky?.push(x, y, 620);
+  play();
+});
+stage.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'mouse') sky?.pointAt(onStage(event));
+});
+stage.addEventListener('pointerleave', () => sky?.pointAt(null));
+nextKey.addEventListener('click', play);
+againKey.addEventListener('click', () => say(0));
+backKey.addEventListener('click', goBack);
+homeKey.addEventListener('click', () => say(SILENCE));
+talksSign?.addEventListener('click', leaveForTheTalks);
+for (const hint of ['pointerenter', 'pointerdown', 'focus']) talksSign?.addEventListener(hint, fetchTheTalks);
+// The browser may bring the page back just as it was left, with everything faded.
+addEventListener('pageshow', (event) => {
+  if (!event.persisted || stage.dataset['leaving'] === undefined) return;
+  delete stage.dataset['leaving'];
+  putMateAway(false);
+  say(SILENCE);
+});
+forwardKey.addEventListener('click', goForward);
+langKey.addEventListener('click', () => {
+  lang = lang === 'en' ? 'es' : 'en';
+  restate();
+});
+gsap.ticker.add(followTheVoice);
+addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowLeft') goBack();
+  if (event.key === 'ArrowRight' && !event.repeat) goForward();
+});
+countVisit();
+new ResizeObserver(lay).observe(stage);
+document.fonts.addEventListener('loadingdone', makeRoom);

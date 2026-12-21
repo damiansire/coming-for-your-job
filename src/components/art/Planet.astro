@@ -1,0 +1,17 @@
+---
+// His planet, 180 units in radius, centred on the origin. The cover stands him on it, and the talks page starts its zoom
+// from the same drawing, so both have to be this one.
+---
+
+<clipPath id="planet-edge"><circle r="180"></circle></clipPath>
+<g class="planet-slip" transform="translate(4 -3)"><circle class="ink-orange" r="180"></circle></g>
+<g class="planet-dots" clip-path="url(#planet-edge)">
+  <path d="M-200 -150 C-130 -60 60 -10 200 -110 L200 200 L-200 200Z" fill="url(#dotK1)"></path>
+  <path d="M-200 -70 C-100 20 90 50 200 -40 L200 200 L-200 200Z" fill="url(#dotK2)"></path>
+</g>
+<g class="ln ln-fine">
+  <ellipse cx="-104" cy="-92" rx="24" ry="11" transform="rotate(-38 -104 -92)"></ellipse>
+  <ellipse cx="96" cy="-88" rx="32" ry="13" transform="rotate(34 96 -88)"></ellipse>
+  <ellipse cx="-20" cy="-70" rx="15" ry="6"></ellipse>
+</g>
+<circle class="ln" r="180"></circle>

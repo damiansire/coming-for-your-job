@@ -1,0 +1,55 @@
+/* Two inks, one overprint and paper. No gradients, blend modes or filters: all tone on this page is dots, so it reads as
+   print and stays cheap to paint. Canary and the pale blue came in with the pictures the stars draw. */
+
+:root {
+  color-scheme: light;
+
+  --blue: #1F46C4;
+  --orange: #FF5A36;
+  --over: #1F192A;
+  --paper: #F3ECDD;
+  --canary: #F4DF7E;
+  --on-blue-2: #C9D3F7;
+  --eye: #FFFDF6;
+
+  --f-text: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
+  --f-sub: "Archivo", "Archivo Sub Fallback", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+
+/* The fonts load without blocking the first paint, so these faces are what a first visit sees first.
+   Measured at 1000px: Dela has capitals of 734, ascent 1160, descent 288. Arial Black has capitals of 719,
+   ascent 1101, descent 310. Sizing by the capitals (734 / 719 = 102.1%) keeps them inside Dela's .86 line
+   height: sizing by width took 122% and fused the two lines of the name. The overrides put the baseline
+   where Dela puts it, and they are scaled by size-adjust, so 116 / 1.021 and 28.8 / 1.021. The name is
+   about 16% narrower until Dela arrives. Nothing moves when it does, since the figure is placed in em. */
+@font-face {
+  font-family: "Dela Fallback";
+  src: local("Arial Black");
+  size-adjust: 102.1%;
+  ascent-override: 113.6%;
+  descent-override: 28.2%;
+  line-gap-override: 0%;
+}
+
+/* Same idea for the text. Archivo's ascent and descent are 878 and 210. Arial runs 2% wider than Archivo at
+   body width. The subheads are Archivo at 75% stretch, which Arial Bold can only match by being smaller: at its
+   own size it wraps the cover's subhead onto a third line, and the whole row below jumps when Archivo lands. */
+@font-face {
+  font-family: "Archivo Sub Fallback";
+  src: local("Arial Bold"), local("Arial");
+  font-weight: 700;
+  size-adjust: 77.4%;
+  ascent-override: 113.4%;
+  descent-override: 27.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial");
+  size-adjust: 98%;
+  ascent-override: 89.6%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}

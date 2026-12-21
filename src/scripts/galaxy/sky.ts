@@ -1,0 +1,866 @@
+// The sky: one canvas of printed dots that can be a galaxy, a face or a name. It knows nothing about the talk. It is
+// told which shape to take and where the words are, and it moves every star there without ever cutting.
+//
+// A star's place has two owners that never touch each other: the shape (a blend from wherever it was to wherever it
+// belongs, plus the clearing the words open) and the push (a spring the pointer and the taps add speed to).
+
+import { gsap, isPressRunning } from '../core/motion';
+import { hash, hashBetween } from '../core/seed';
+import { tokens } from '../core/tokens';
+import { HIS_LINE, type Picture } from '../../content/galaxy-talk';
+import { arrowDots, CLEARING_REACH, clearedDistance, easeInOut, isAfraid, orbitOf, seen, type Arrow, type Orbit, type Point } from './shapes';
+import type { Dot, Ink, Print } from './print';
+
+export type Figure = 'galaxy' | 'face' | 'bitter' | 'smile' | 'name' | Picture;
+export type Closeness = 'far' | 'reading' | 'his';
+
+export interface Geometry {
+  readonly width: number;
+  readonly height: number;
+  /** The heart of the galaxy on screen, and its radius. */
+  readonly heart: Point;
+  readonly radius: number;
+  readonly face: { readonly at: Point; readonly height: number };
+  readonly name: { readonly at: Point; readonly width: number };
+  readonly scene: { readonly at: Point; readonly height: number };
+  /** Where the one light that is his rests when the camera goes in on it. */
+  readonly his: Point;
+  /** What the lights around it line up into, so nobody has to look for it. */
+  readonly arrow: Arrow;
+}
+
+export interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** What the lights say when the camera is close enough to read them: large, far from each other and one after another. */
+export interface Writing {
+  readonly common: readonly string[];
+  /** The ones that stand out. Each is written once. */
+  readonly rare: readonly string[];
+  /** Plain ones are written next to the light they come from, like his. Fear takes the place of its light. */
+  readonly tone: 'plain' | 'fear';
+}
+
+export interface SkyHandle {
+  /** Where things go now. Cheap while the canvas keeps its size, so a zoom can call it on every frame. */
+  resize(geometry: Geometry): void;
+  /** How far the galaxy has turned. A sky made with it goes on from there. */
+  spin(): number;
+  /** How many dots a figure can be printed with. Known after the first resize. */
+  dotsPerFigure(): number;
+  /** Hands over a figure's dots once they are printed. */
+  learn(figure: Exclude<Figure, 'galaxy'>, print: Print): void;
+  show(figure: Figure, closeness: Closeness, writing: Writing): void;
+  /** How long until everything it was asked for is drawn and still, in seconds. */
+  settlesIn(): number;
+  /** Where the page prints its own text. Stars shrink to nothing there. Say it before show(), which lays words around it. */
+  keepQuiet(boxes: readonly Box[], solid: Box): void;
+  /** Turns this share of the galaxy red. With the few showing, the lights that never turn grow to be counted. */
+  frighten(fear: number, showTheFew: boolean): void;
+  /** Opens a clearing for words, or closes it with null. */
+  clear(box: Box | null): void;
+  /** How loud the galaxy is talking, 0 to 1. Its stars swell with it, and a face moves its mouth. */
+  voice(level: number): void;
+  /** A wave of bigger dots from the heart outwards: the galaxy is speaking. */
+  speak(): void;
+  /** A shudder through the whole figure. */
+  shudder(): void;
+  /** Dots that leave this point on screen and go up to the figure's mouth. */
+  pour(from: () => Point | null): void;
+  push(x: number, y: number, strength: number): void;
+  pointAt(point: Point | null): void;
+  dispose(): void;
+}
+
+interface Words {
+  readonly text: string;
+  readonly tone: 'plain' | 'fear' | 'hope';
+  readonly px: number;
+  /** When it comes in, in seconds from the moment the camera gets close. */
+  readonly from: number;
+}
+
+interface Star {
+  readonly key: number;
+  /** Far stars never join a figure: they are the sky behind it. */
+  readonly far: boolean;
+  readonly orbit: Orbit;
+  readonly delay: number;
+  readonly size: number;
+  readonly homeInk: Ink;
+  /** Where it set off from, in pixels, and how it looked. */
+  fromX: number;
+  fromY: number;
+  fromSize: number;
+  fromInk: Ink;
+  /** Where it was last drawn, before the push. */
+  x: number;
+  y: number;
+  drawnSize: number;
+  ink: Ink;
+  /** Part of something that moves over the rest of its drawing, so it is printed after it. */
+  onTop: boolean;
+  pushX: number;
+  pushY: number;
+  speedX: number;
+  speedY: number;
+  words: Words | null;
+  /** Its place in the arrow that points at his light, for the ones that make it. */
+  arrow: Point | null;
+}
+
+interface Drop {
+  readonly key: number;
+  age: number;
+}
+
+const INKS: readonly Ink[] = ['red', 'paper', 'orange', 'over', 'pale', 'canary'];
+const PASSES = [false, true].flatMap((onTop) => INKS.map((ink) => ({ ink, onTop })));
+// Not one of the two inks on purpose: the orange is already the planet and the heart, and fear has to look like neither.
+const RED = '#FF2A3C';
+/** The lights fear never reaches. */
+const FEARLESS_SHARE = 0.012;
+const FEW_GROWTH = 5;
+const FAR_SHARE = 0.11;
+// The rest of the stars, less a margin: a screen never prints exactly the number of dots it was asked for.
+const FIGURE_SHARE = 0.83;
+// Enough for a face two hundred units tall to keep its smile.
+const STARS = { min: 4600, max: 9500, pixelsEach: 190 } as const;
+const SPIN_PER_SECOND = 0.022;
+const TRAVEL_SECONDS = 1.35;
+/** The wishes come one after another, so each one has to be standing before the next is named. */
+const PICTURE_TRAVEL_SECONDS = 0.85;
+const RISE_SECONDS = 1.7;
+const DELAY_SHARE = 0.45;
+const RISE_DELAY_SHARE = 0.75;
+const SWIRL = 0.16;
+const CLOSE_UP = 5.2;
+const PUSH = { stiffness: 46, damping: 8, pointerReach: 105, pointerForce: 900, tapReach: 340 } as const;
+const COMPANY_RADIUS = 0.14;
+const CANDIDATES = 40;
+/** The arrow to his light: how far apart its dots are, how big, how far it nudges and how often, in the galaxy's dot units. */
+const ARROW = { pitch: 7.4, dot: 2.9, nudge: 5, rate: 0.8, forms: 1.2, scatters: 0.5, delay: 0.45 } as const;
+const WORDS_PX = 14;
+/** The ones that are told are read one at a time, so they get a size to be read at. */
+const TOLD_PX = 22;
+const TOLD_PX_NARROW = 16;
+const PLAIN_PX = 17;
+const PLAIN_PX_NARROW = 14;
+/** The light a plain line comes from, in font sizes: how big, and how far from its words. */
+const LAMP = { radius: 0.36, gap: 0.6 } as const;
+/** On a phone any more room than this between told lines is room another one needs. */
+const ENOUGH_ROOM_NARROW = 9;
+/** A letter of the page's mono, in font sizes. */
+const MONO_ADVANCE = 0.6;
+/** From here on, Japanese among them, a letter takes a whole font size. */
+const FIRST_WIDE_LETTER = '\u2E80';
+/** Clear space around each line, in font sizes. Fear leaves less, because there is so much of it. */
+const WORDS_GAP = { x: 2.2, y: 1.9 } as const;
+/** Lines keep this far from the edge, so the slow turn of the sky does not carry them off. */
+const VIEW_EDGE = 22;
+const NARROW = 700;
+// The red of the dots cannot be read on this blue. This is as far from white as it goes and still reads at a glance.
+const FEAR_TEXT = '#FFC2BC';
+/** When the fears start coming in, how often, and the pause before whatever is not fear. */
+const TELLING = { start: 0.7, every: 0.85, everyPlain: 0.4, beforeHope: 0.7, fade: 0.4 } as const;
+/** With something to read among them the lights step back. Around plain lines they are only dust, or nobody would know which ones speak. */
+const TOLD_DOTS = { plain: 0.3, fear: 0.62 } as const;
+const HELD_SPEED = 0.5;
+const MAX_STEP = 0.034;
+const SPEAK_SECONDS = 1.1;
+const DROPS = 130;
+const DROP_SECONDS = 1.25;
+const MAX_DPR = 2;
+/** Dot radius in grid steps. Past a half the dots touch, which lets the ink win over the sky behind it. */
+const DOT_FILL = 0.57;
+/** How far from printed text the stars start to shrink. */
+const QUIET_EDGE = 14;
+const MONO = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
+/** The mouth of the printed face, from its middle, in face heights. */
+const MOUTH: Point = { x: 0.18, y: 0.34 };
+/** How far the jaw drops on the loudest word, how wide the mouth is and where the chin holds still, in face heights. */
+const JAW = { drop: 0.06, width: 0.12, chin: 0.5 } as const;
+const SWELL = 0.55;
+
+export function createSky(canvas: HTMLCanvasElement, options: { readonly still: boolean; readonly spin?: number }): SkyHandle {
+  const context = canvas.getContext('2d');
+  if (context === null) throw new Error('The sky needs a 2D canvas');
+  const token = tokens();
+  const colour: Readonly<Record<Ink, string>> = { paper: token.paper, orange: token.orange, over: token.over, pale: token['on-blue-2'], red: RED, canary: token.canary };
+
+  let geometry: Geometry | null = null;
+  let stars: readonly Star[] = [];
+  let hisStar: Star | null = null;
+  let figure: Figure = 'galaxy';
+  let closeness: Closeness = 'far';
+  let spin = options.spin ?? 0.4;
+  // The only clock. Everything that moves by itself derives from it, so stopping it stops the whole sky.
+  let clock = 0;
+  let travel = 1;
+  let dirty = true;
+  let ringing = false;
+  let loudness = 0;
+  let pointer: Point | null = null;
+  let drops: Drop[] = [];
+  let pourFrom: (() => Point | null) | null = null;
+  let quiet: readonly Box[] = [];
+  /** What stands in front of the sky. Stars may pass behind it, but nothing can be read there. */
+  let inFront: Box | null = null;
+  const prints = new Map<Figure, Print>();
+
+  // Everything GSAP eases lives here. The draw only reads it. A wave below zero is no wave.
+  const camera = { zoom: 0, words: 0, his: 0, arrow: 0, open: 0, wave: -1, shake: 0, fear: 0, few: 0, told: 0 };
+  const clearing = { x: 0, y: 0, rx: 1, ry: 1 };
+  /** Where the clearing is going, or null when it is closing. Words are laid out around it before it gets there. */
+  let clearingAhead: typeof clearing | null = null;
+  let writing: Writing = { common: [], rare: [], tone: 'plain' };
+
+  const populate = (count: number): void => {
+    stars = Array.from({ length: count }, (_, key): Star => {
+      const orbit = orbitOf(key);
+      const far = key < count * FAR_SHARE;
+      const roll = hash(key + 0.91);
+      const nearCore = Math.max(0, 1 - orbit.radius / 0.42);
+      const galaxyInk: Ink = hash(key + 0.97) < 0.07 + nearCore * 0.75 ? 'orange' : roll < 0.16 ? 'pale' : 'paper';
+      const homeInk: Ink = far ? (roll < 0.7 ? 'pale' : 'paper') : galaxyInk;
+      return {
+        key,
+        far,
+        orbit,
+        delay: hash(key + 0.19),
+        size: far ? hashBetween(key + 0.29, 0.5, 1.2) : 0.55 + Math.pow(roll, 3) * 2.2 + nearCore * 0.7,
+        homeInk,
+        fromX: 0,
+        fromY: 0,
+        fromSize: 0,
+        fromInk: homeInk,
+        x: 0,
+        y: 0,
+        drawnSize: 0,
+        ink: homeInk,
+        onTop: false,
+        pushX: 0,
+        pushY: 0,
+        speedX: 0,
+        speedY: 0,
+        words: null,
+        arrow: null
+      };
+    });
+    // His light: away from the middle, so the camera has somewhere to go, and in company, so there is something to
+    // read when it gets there.
+    const company = (star: Star): number => {
+      const here = seen(star.orbit, 0);
+      let near = 0;
+      for (const other of stars) {
+        if (other.far) continue;
+        const there = seen(other.orbit, 0);
+        if (Math.hypot(there.x - here.x, there.y - here.y) < COMPANY_RADIUS) near += 1;
+      }
+      return near;
+    };
+    const candidates = stars.filter((star) => !star.far && star.orbit.radius > 0.4 && star.orbit.radius < 0.6).slice(0, CANDIDATES);
+    let most = -1;
+    for (const star of candidates) {
+      const near = company(star);
+      if (near <= most) continue;
+      most = near;
+      hisStar = star;
+    }
+  };
+
+  /** Dot size follows the galaxy's, or a small phone gets moire and a wide screen gets dust. */
+  const unit = (g: Geometry): number => Math.max(0.85, Math.min(1.9, g.radius / 520));
+
+  const galaxyPlace = (star: Star, g: Geometry, zoom: number): Point => {
+    const p = seen(star.orbit, spin);
+    const x = g.heart.x + p.x * g.radius;
+    const y = g.heart.y + p.y * g.radius;
+    if (zoom === 0 || hisStar === null) return { x, y };
+    const focus = seen(hisStar.orbit, spin);
+    const focusX = g.heart.x + focus.x * g.radius;
+    const focusY = g.heart.y + focus.y * g.radius;
+    const scale = 1 + (CLOSE_UP - 1) * zoom;
+    return {
+      x: focusX + (g.his.x - focusX) * zoom + (x - focusX) * scale,
+      y: focusY + (g.his.y - focusY) * zoom + (y - focusY) * scale
+    };
+  };
+
+  // Reused for every star of every frame, so thousands of them do not allocate an object each.
+  const target: { x: number; y: number; size: number; ink: Ink; onTop: boolean } = { x: 0, y: 0, size: 0, ink: 'paper', onTop: false };
+
+  const aimAtTheFarSky = (star: Star, g: Geometry, size: number): void => {
+    target.x = hash(star.key + 0.07) * g.width;
+    target.y = hash(star.key + 0.13) * g.height;
+    target.size = size;
+    target.ink = star.homeInk;
+  };
+
+  const isFace = (): boolean => figure === 'face' || figure === 'bitter' || figure === 'smile';
+
+  const frameOf = (shown: Figure, print: Print, g: Geometry): { readonly at: Point; readonly height: number } => {
+    if (shown === 'name') return { at: g.name.at, height: g.name.width / print.aspect };
+    return isFace() ? g.face : g.scene;
+  };
+
+  /** What is under the mouth goes down with the voice, less and less until the chin, so it opens and the jaw stays on. */
+  const jawDrop = (dot: Dot): number => {
+    if (loudness === 0 || !isFace() || dot.y < MOUTH.y || dot.y > JAW.chin) return 0;
+    const aside = (dot.x - MOUTH.x) / JAW.width;
+    return loudness * JAW.drop * Math.exp(-aside * aside * 2) * (1 - (dot.y - MOUTH.y) / (JAW.chin - MOUTH.y));
+  };
+
+  /** When a star sets off, as a share of the waiting. What gets built starts from the ground. */
+  const delayOf = (star: Star, print: Print | undefined): number => {
+    if (print === undefined || !print.rises) return star.delay * DELAY_SHARE;
+    const dot = print.dots[star.key - Math.ceil(stars.length * FAR_SHARE)];
+    return dot === undefined ? 0 : Math.min(1, Math.max(0, 0.5 - dot.y)) * RISE_DELAY_SHARE;
+  };
+
+  /** How far into the arrow this star is, 0 to 1. They do not all set off at once. */
+  const inArrow = (star: Star): number =>
+    star.arrow === null || camera.arrow === 0 ? 0 : easeInOut(Math.min(1, Math.max(0, (camera.arrow - star.delay * ARROW.delay) / (1 - ARROW.delay))));
+
+  /** Takes target from the star's place in the galaxy to its place in the arrow. */
+  const lineUp = (star: Star, g: Geometry, scale: number): void => {
+    const share = inArrow(star);
+    if (share === 0 || star.arrow === null) return;
+    const nudge = Math.sin(clock * Math.PI * 2 * ARROW.rate) * ARROW.nudge * scale;
+    target.x += (star.arrow.x + g.arrow.towards.x * nudge - target.x) * share;
+    target.y += (star.arrow.y + g.arrow.towards.y * nudge - target.y) * share;
+    target.size += (ARROW.dot * scale - target.size) * share;
+    if (share > 0.5) target.ink = 'orange';
+  };
+
+  /** Fills target with where this star belongs right now. */
+  const aim = (star: Star, g: Geometry): void => {
+    const scale = unit(g);
+    target.onTop = false;
+    if (star.far) {
+      aimAtTheFarSky(star, g, star.size * scale);
+      return;
+    }
+    const print = figure === 'galaxy' ? undefined : prints.get(figure);
+    if (print === undefined) {
+      const place = galaxyPlace(star, g, camera.zoom);
+      target.x = place.x;
+      target.y = place.y;
+      target.size = star.size * scale * (1 + camera.zoom * 1.5);
+      target.ink = star.homeInk;
+      lineUp(star, g, scale);
+      if (camera.fear === 0) return;
+      if (hash(star.key + 0.67) < FEARLESS_SHARE) {
+        target.ink = 'paper';
+        target.size += camera.few * FEW_GROWTH * scale;
+      } else if (isAfraid(star.orbit, star.key, camera.fear)) {
+        target.ink = 'red';
+      }
+      return;
+    }
+    const dot = print.dots[star.key - Math.ceil(stars.length * FAR_SHARE)];
+    if (dot === undefined) {
+      // Left over once the figure is full: it waits out in the sky.
+      aimAtTheFarSky(star, g, star.size * scale * 0.7);
+      return;
+    }
+    const { at, height } = frameOf(figure, print, g);
+    const breath = figure === 'name' ? 0 : Math.sin(clock * 0.8) * 0.007;
+    const turn = dot.sway === null ? 0 : Math.sin(clock * Math.PI * 2 * dot.sway.rate);
+    const shake = camera.shake * Math.sin(clock * 57 + dot.y * 7) * 0.022;
+    target.x = at.x + (dot.x + shake + dot.y * breath + (dot.sway?.x ?? 0) * turn) * height;
+    target.y = at.y + (dot.y * (1 + breath) + (dot.sway?.y ?? 0) * turn + jawDrop(dot)) * height;
+    target.size = print.pitch * height * DOT_FILL;
+    target.ink = dot.ink;
+    target.onTop = dot.sway !== null;
+  };
+
+  /** Where a point ends up once the clearing has made its room. */
+  const outOf = (room: typeof clearing, open: number, x: number, y: number, seed: number): Point => {
+    const dx = (x - room.x) / room.rx;
+    const dy = (y - room.y) / room.ry;
+    const distance = Math.hypot(dx, dy);
+    if (distance >= CLEARING_REACH) return { x, y };
+    const to = clearedDistance(distance, open);
+    // Dead centre has no way out of its own, so it takes one from the star's seed.
+    const angle = distance < 0.001 ? seed * Math.PI * 2 : Math.atan2(dy, dx);
+    return { x: room.x + Math.cos(angle) * to * room.rx, y: room.y + Math.sin(angle) * to * room.ry };
+  };
+
+  /** Moves a star out of the clearing, in place. */
+  const makeWay = (star: Star): void => {
+    if (camera.open === 0) return;
+    const place = outOf(clearing, camera.open * (1 - inArrow(star)), star.x, star.y, star.delay);
+    star.x = place.x;
+    star.y = place.y;
+  };
+
+  const placeStars = (g: Geometry): void => {
+    const print = prints.get(figure);
+    const waiting = print?.rises === true ? RISE_DELAY_SHARE : DELAY_SHARE;
+    for (const star of stars) {
+      aim(star, g);
+      star.onTop = target.onTop;
+      const t = travel >= 1 ? 1 : easeInOut(Math.min(1, Math.max(0, (travel - delayOf(star, print)) / (1 - waiting))));
+      if (t >= 1) {
+        star.x = target.x;
+        star.y = target.y;
+        star.drawnSize = target.size;
+        star.ink = target.ink;
+      } else {
+        const dx = target.x - star.fromX;
+        const dy = target.y - star.fromY;
+        const bow = Math.sin(t * Math.PI) * SWIRL;
+        star.x = star.fromX + dx * t - dy * bow;
+        star.y = star.fromY + dy * t + dx * bow;
+        star.drawnSize = star.fromSize + (target.size - star.fromSize) * t;
+        star.ink = t < 0.5 ? star.fromInk : target.ink;
+      }
+      makeWay(star);
+    }
+  };
+
+  const stepPushes = (dt: number): void => {
+    ringing = false;
+    for (const star of stars) {
+      let held = false;
+      if (pointer !== null) {
+        const dx = star.x + star.pushX - pointer.x;
+        const dy = star.y + star.pushY - pointer.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < PUSH.pointerReach && distance > 0.5) {
+          held = true;
+          const force = (1 - distance / PUSH.pointerReach) * PUSH.pointerForce * dt;
+          star.speedX += (dx / distance) * force;
+          star.speedY += (dy / distance) * force;
+        }
+      }
+      if (star.pushX === 0 && star.pushY === 0 && star.speedX === 0 && star.speedY === 0) continue;
+      star.speedX += (-PUSH.stiffness * star.pushX - PUSH.damping * star.speedX) * dt;
+      star.speedY += (-PUSH.stiffness * star.pushY - PUSH.damping * star.speedY) * dt;
+      star.pushX += star.speedX * dt;
+      star.pushY += star.speedY * dt;
+      // A star the pointer still holds must keep its small push, or it would drop it and take it back on every frame.
+      if (!held && Math.abs(star.pushX) + Math.abs(star.pushY) + Math.abs(star.speedX) + Math.abs(star.speedY) < 0.05) {
+        star.pushX = star.pushY = star.speedX = star.speedY = 0;
+      } else if (!held || Math.abs(star.speedX) + Math.abs(star.speedY) > HELD_SPEED) {
+        // A star leaning on a resting pointer is not going anywhere, so it is no reason to keep drawing.
+        ringing = true;
+      }
+    }
+  };
+
+  const wordsBox = ({ text, px, tone }: Words, x: number, y: number): Box => {
+    const width = Array.from(text).reduce((sum, letter) => sum + (letter >= FIRST_WIDE_LETTER ? 1 : MONO_ADVANCE), 0) * px;
+    if (tone === 'plain') return { left: x - LAMP.radius * px, top: y - px / 2, width: (LAMP.radius * 2 + LAMP.gap) * px + width, height: px };
+    return { left: x - width / 2, top: y - px / 2, width, height: px };
+  };
+
+  const touch = (a: Box, b: Box, gapX: number, gapY: number): boolean =>
+    a.left < b.left + b.width + gapX && b.left < a.left + a.width + gapX && a.top < b.top + b.height + gapY && b.top < a.top + a.height + gapY;
+
+  /** The clear space between two boxes, in pixels. */
+  const between = (a: Box, b: Box): number =>
+    Math.hypot(Math.max(0, b.left - a.left - a.width, a.left - b.left - b.width), Math.max(0, b.top - a.top - a.height, a.top - b.top - b.height));
+
+  const arrowBox = ({ arrow: { tip, towards, length } }: Geometry): Box => {
+    const tail = { x: tip.x - towards.x * length, y: tip.y - towards.y * length };
+    const half = length / 4;
+    const left = Math.min(tip.x, tail.x) - Math.abs(towards.y) * half;
+    const top = Math.min(tip.y, tail.y) - Math.abs(towards.x) * half;
+    return { left, top, width: Math.abs(towards.x) * length + Math.abs(towards.y) * half * 2, height: Math.abs(towards.y) * length + Math.abs(towards.x) * half * 2 };
+  };
+
+  /** The arrow takes the lights nearest to it, which also leaves the sky around it empty. None that has a line to carry. */
+  const handOutArrow = (g: Geometry): void => {
+    for (const star of stars) star.arrow = null;
+    const dots = arrowDots(g.arrow, ARROW.pitch * unit(g));
+    const { left, top, width, height } = arrowBox(g);
+    const middle = { x: left + width / 2, y: top + height / 2 };
+    const away = new Map<Star, number>();
+    for (const star of stars) {
+      if (star.far || star === hisStar || star.words !== null) continue;
+      const place = galaxyPlace(star, g, 1);
+      away.set(star, Math.hypot(place.x - middle.x, place.y - middle.y));
+    }
+    const nearest = [...away].sort(([, one], [, other]) => one - other);
+    dots.forEach((dot, index) => {
+      const star = nearest[index]?.[0];
+      if (star !== undefined) star.arrow = dot;
+    });
+  };
+
+  /** Gives lines to the lights that can carry one without touching another, the page's own text or his light. */
+  const handOutWords = (g: Geometry): void => {
+    for (const star of stars) star.words = null;
+    const lights = stars.filter((star) => !star.far && star !== hisStar);
+    const places = lights.map((star) => {
+      const place = galaxyPlace(star, g, 1);
+      return { star, at: clearingAhead === null ? place : outOf(clearingAhead, 1, place.x, place.y, star.delay) };
+    });
+    const size = WORDS_PX * unit(g);
+    const gapX = WORDS_GAP.x * size;
+    const isPlain = writing.tone === 'plain';
+    const gapY = g.width < NARROW ? size * 0.8 : WORDS_GAP.y * size;
+    const taken: Box[] = !isPlain ? [] : [{ left: g.his.x - 40, top: g.his.y - size, width: 400, height: size * 2 }, arrowBox(g)];
+    const fits = (box: Box): boolean => {
+      if (box.left < VIEW_EDGE || box.left + box.width > g.width - VIEW_EDGE || box.top < VIEW_EDGE || box.top + box.height > g.height - VIEW_EDGE) return false;
+      if (inFront !== null && touch(box, inFront, 4, 4)) return false;
+      return !quiet.some((printed) => touch(box, printed, 14, 10)) && !taken.some((other) => touch(box, other, gapX, gapY));
+    };
+    const enough = g.width < NARROW ? ENOUGH_ROOM_NARROW : Infinity;
+    const write = (words: Words): void => {
+      let best: { readonly star: Star; readonly box: Box } | null = null;
+      let mostRoom = -1;
+      for (const { star, at } of places) {
+        if (star.words !== null) continue;
+        const box = wordsBox(words, at.x, at.y);
+        if (!fits(box)) continue;
+        // Told lines go as far as they can from each other and from the page's text, so the eye takes them one by one.
+        const room = Math.min(enough, ...taken.map((other) => between(box, other)), ...quiet.map((printed) => between(box, printed) * 1.6));
+        if (room <= mostRoom) continue;
+        best = { star, box };
+        mostRoom = room;
+      }
+      if (best === null) return;
+      best.star.words = words;
+      taken.push(best.box);
+    };
+
+    // The longest first: they are the hardest to place, and on a phone the short ones would leave them no room.
+    const common = [...writing.common].sort((one, other) => other.length - one.length);
+    if (isPlain) {
+      const px = g.width < NARROW ? PLAIN_PX_NARROW : PLAIN_PX * unit(g);
+      for (const text of common) write({ text, tone: 'plain', px, from: TELLING.start + writing.common.indexOf(text) * TELLING.everyPlain });
+      return;
+    }
+    const widest = g.width - VIEW_EDGE * 2;
+    const pxFor = (text: string): number => Math.min(g.width < NARROW ? TOLD_PX_NARROW : TOLD_PX * unit(g), widest / ((text.length + 1) * MONO_ADVANCE));
+    const afterFear = TELLING.start + common.length * TELLING.every + TELLING.beforeHope;
+    const fears = common.map((text, index): Words => ({ text, tone: 'fear', px: pxFor(text), from: TELLING.start + index * TELLING.every }));
+    const hopes = writing.rare.map((text, index): Words => ({ text, tone: 'hope', px: pxFor(text), from: afterFear + index * TELLING.every }));
+    // Where there is little room one hope takes its place early: it is few of them, not none.
+    const inOrder = g.width < NARROW ? [...fears.slice(0, 1), ...hopes.slice(0, 1), ...fears.slice(1)] : [...fears, ...hopes];
+    for (const words of inOrder) write(words);
+  };
+
+  /** How much of a line is in by now, 0 to 1. */
+  const isIn = ({ from }: Words): number => (from === 0 ? 1 : Math.min(1, Math.max(0, (camera.told - from) / TELLING.fade)));
+
+  /** 1 in open sky, 0 over text, and a short ramp between so nothing pops as the sky turns. */
+  const roomAt = (x: number, y: number, boxes: readonly Box[]): number => {
+    let level = 1;
+    for (const box of boxes) {
+      const outX = Math.max(box.left - x, 0, x - box.left - box.width);
+      const outY = Math.max(box.top - y, 0, y - box.top - box.height);
+      if (outX < QUIET_EDGE && outY < QUIET_EDGE) level = Math.min(level, Math.hypot(outX, outY) / QUIET_EDGE);
+    }
+    return level;
+  };
+
+  /** His line is drawn on the canvas, so the stars keep clear of it too while it shows. */
+  const quietBoxes = (g: Geometry): readonly Box[] => {
+    const boxes = [...quiet];
+    if (camera.his > 0.5) boxes.push({ left: g.his.x - 20, top: g.his.y - 20, width: hisWidth + 50, height: 40 });
+    if (camera.words < 0.3) return boxes;
+    for (const { words, x, y } of stars) if (words !== null) boxes.push(wordsBox(words, x, y));
+    return boxes;
+  };
+  let hisWidth = 0;
+
+  const drawDots = (g: Geometry): void => {
+    const boxes = quietBoxes(g);
+    const middle = figure === 'galaxy' ? g.heart : figure === 'name' ? g.name.at : isFace() ? g.face.at : g.scene.at;
+    // Two passes of every ink, the second one for what moves in front.
+    for (const pass of PASSES) {
+      context.fillStyle = colour[pass.ink];
+      context.beginPath();
+      for (const star of stars) {
+        if (star.ink !== pass.ink || star.onTop !== pass.onTop || star === hisStar) continue;
+        const x = star.x + star.pushX;
+        const y = star.y + star.pushY;
+        if (x < -8 || y < -8 || x > g.width + 8 || y > g.height + 8) continue;
+        let size = star.drawnSize * roomAt(x, y, boxes);
+        if (star.words !== null) size *= 1 - camera.words;
+        else size *= 1 - camera.words * (1 - TOLD_DOTS[writing.tone]) * (1 - inArrow(star));
+        if (camera.wave >= 0 && !star.far) {
+          const away = Math.hypot(x - middle.x, (y - middle.y) * 1.4) / g.radius - camera.wave * 1.5;
+          size *= 1 + 0.75 * Math.exp(-away * away * 40) * (1 - camera.wave);
+        }
+        if (loudness > 0 && !star.far && figure === 'galaxy') size *= 1 + loudness * SWELL;
+        if (size < 0.15) continue;
+        context.moveTo(x + size, y);
+        context.arc(x, y, size, 0, Math.PI * 2);
+      }
+      context.fill();
+    }
+  };
+
+  const drawWords = (): void => {
+    if (camera.words < 0.02) return;
+    context.textBaseline = 'middle';
+    for (const star of stars) {
+      if (star.words === null) continue;
+      const { text, tone, px } = star.words;
+      context.globalAlpha = camera.words * (1 - camera.his * 0.5) * isIn(star.words);
+      context.font = `500 ${px.toFixed(1)}px ${MONO}`;
+      context.fillStyle = tone === 'fear' ? FEAR_TEXT : tone === 'hope' ? colour.canary : colour.paper;
+      const x = star.x + star.pushX;
+      const y = star.y + star.pushY;
+      if (tone !== 'plain') {
+        context.textAlign = 'center';
+        context.fillText(text, x, y);
+        continue;
+      }
+      context.textAlign = 'left';
+      context.fillText(text, x + (LAMP.radius + LAMP.gap) * px, y);
+      context.beginPath();
+      context.arc(x, y, LAMP.radius * px * isIn(star.words), 0, Math.PI * 2);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+  };
+
+  const drawHisLight = (g: Geometry): void => {
+    if (hisStar === null) return;
+    const x = hisStar.x + hisStar.pushX;
+    const y = hisStar.y + hisStar.pushY;
+    const size = hisStar.drawnSize + camera.his * 5;
+    context.fillStyle = camera.his > 0 ? colour.orange : colour[hisStar.ink];
+    context.beginPath();
+    context.arc(x, y, size, 0, Math.PI * 2);
+    context.fill();
+    if (camera.his < 0.02) return;
+    const ring = options.still ? 0.35 : (clock * 0.6) % 1;
+    context.strokeStyle = colour.orange;
+    context.lineWidth = 2;
+    context.globalAlpha = camera.his * (1 - ring);
+    context.beginPath();
+    context.arc(x, y, size + 4 + ring * 26, 0, Math.PI * 2);
+    context.stroke();
+    context.globalAlpha = camera.his;
+    context.fillStyle = colour.paper;
+    context.font = `500 ${Math.round(Math.min(26, 13 + g.radius * 0.013))}px ${MONO}`;
+    context.textAlign = 'left';
+    context.textBaseline = 'middle';
+    hisWidth = context.measureText(HIS_LINE).width;
+    context.fillText(HIS_LINE, x + size + 16, y);
+    context.globalAlpha = 1;
+  };
+
+  const drawDrops = (g: Geometry): void => {
+    const from = drops.length > 0 ? (pourFrom?.() ?? null) : null;
+    if (from === null) return;
+    const dx = g.face.at.x + MOUTH.x * g.face.height - from.x;
+    const dy = g.face.at.y + MOUTH.y * g.face.height - from.y;
+    context.fillStyle = colour.orange;
+    context.beginPath();
+    for (const drop of drops) {
+      if (drop.age <= 0) continue;
+      const t = easeInOut(drop.age);
+      const bend = Math.sin(t * Math.PI) * hashBetween(drop.key, 0.12, 0.2);
+      const x = from.x + dx * t + dy * bend;
+      const y = from.y + dy * t - dx * bend * 0.2;
+      const size = 1.4 + hash(drop.key + 0.5) * 2.4;
+      context.moveTo(x + size, y);
+      context.arc(x, y, size, 0, Math.PI * 2);
+    }
+    context.fill();
+  };
+
+  const draw = (g: Geometry): void => {
+    const scale = canvas.width / g.width;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.clearRect(0, 0, g.width, g.height);
+    drawDots(g);
+    drawWords();
+    drawHisLight(g);
+    drawDrops(g);
+  };
+
+  const isBusy = (): boolean =>
+    dirty || travel < 1 || ringing || drops.length > 0 || gsap.isTweening(camera) || gsap.isTweening(clearing);
+
+  const frame = (_time: number, deltaMs: number): void => {
+    if (geometry === null) return;
+    const dt = Math.min(MAX_STEP, deltaMs / 1000);
+    const alive = !options.still && isPressRunning();
+    if (!alive && !isBusy()) return;
+    dirty = false;
+    if (alive) {
+      clock += dt;
+      // Close up, the same turn would carry the words off the screen.
+      spin += dt * SPIN_PER_SECOND * (1 - camera.zoom * 0.96);
+    }
+    if (travel < 1) travel = Math.min(1, travel + dt / travelSeconds());
+    for (const drop of drops) drop.age += dt / DROP_SECONDS;
+    drops = drops.filter((drop) => drop.age < 1);
+    placeStars(geometry);
+    if (!options.still) stepPushes(dt);
+    draw(geometry);
+  };
+
+  const travelSeconds = (): number => {
+    if (figure === 'galaxy' || figure === 'name' || isFace()) return TRAVEL_SECONDS;
+    return prints.get(figure)?.rises === true ? RISE_SECONDS : PICTURE_TRAVEL_SECONDS;
+  };
+
+  const setOff = (): void => {
+    for (const star of stars) {
+      star.fromX = star.x;
+      star.fromY = star.y;
+      star.fromSize = star.drawnSize;
+      star.fromInk = star.ink;
+    }
+    travel = options.still ? 1 : 0;
+    dirty = true;
+  };
+
+  const easeCamera = (to: Partial<typeof camera>, duration: number, ease = 'power2.inOut'): void => {
+    dirty = true;
+    if (options.still) Object.assign(camera, to);
+    else gsap.to(camera, { ...to, duration, ease, overwrite: 'auto' });
+  };
+
+  /** Lets the told lines in, one after another. Whoever asked for less motion gets them all. */
+  const tellWords = (): void => {
+    const all = stars.reduce((latest, { words }) => Math.max(latest, words?.from ?? 0), 0) + TELLING.fade;
+    gsap.killTweensOf(camera, 'told');
+    camera.told = options.still ? all : 0;
+    if (!options.still) gsap.to(camera, { told: all, duration: all, ease: 'none' });
+  };
+
+  gsap.ticker.add(frame);
+
+  return {
+    resize(next) {
+      const isFirst = geometry === null;
+      geometry = next;
+      const dpr = Math.min(MAX_DPR, devicePixelRatio || 1);
+      const across = Math.round(next.width * dpr);
+      const down = Math.round(next.height * dpr);
+      // Setting the size wipes the canvas and asks for its memory again, even when it is the same.
+      if (canvas.width !== across) canvas.width = across;
+      if (canvas.height !== down) canvas.height = down;
+      if (isFirst) populate(Math.round(Math.min(STARS.max, Math.max(STARS.min, (next.width * next.height) / STARS.pixelsEach))));
+      if (closeness !== 'far') {
+        handOutWords(next);
+        handOutArrow(next);
+      }
+      travel = 1;
+      dirty = true;
+    },
+    spin: () => spin,
+    dotsPerFigure: () => Math.floor(stars.length * FIGURE_SHARE),
+    learn(name, print) {
+      prints.set(name, print);
+      if (figure === name) setOff();
+    },
+    show(nextFigure, nextCloseness, nextWriting) {
+      if (nextFigure !== figure) {
+        figure = nextFigure;
+        setOff();
+      }
+      if (nextCloseness === closeness) return;
+      if (closeness === 'far') {
+        writing = nextWriting;
+        if (geometry !== null) {
+          handOutWords(geometry);
+          handOutArrow(geometry);
+        }
+        // Once, on the way in. Going from all the lights to his, what is already written stays.
+        tellWords();
+      }
+      closeness = nextCloseness;
+      const close = nextCloseness === 'far' ? 0 : 1;
+      easeCamera({ zoom: close, words: close }, 1.1);
+      const isHis = nextCloseness === 'his';
+      easeCamera({ his: isHis ? 1 : 0 }, 0.5);
+      easeCamera({ arrow: isHis ? 1 : 0 }, isHis ? ARROW.forms : ARROW.scatters, 'none');
+    },
+    settlesIn() {
+      if (options.still) return 0;
+      const moving = gsap.getTweensOf(camera).map((tween) => tween.duration() - tween.time());
+      const pouring = drops.map((drop) => (1 - drop.age) * DROP_SECONDS);
+      return Math.max(0, (1 - travel) * travelSeconds(), ...moving, ...pouring);
+    },
+    frighten(fear, showTheFew) {
+      const few = showTheFew ? 1 : 0;
+      if (camera.fear === fear && camera.few === few) return;
+      easeCamera({ fear, few }, 1.2, 'power1.inOut');
+    },
+    keepQuiet(boxes, solid) {
+      quiet = boxes;
+      inFront = solid;
+      dirty = true;
+    },
+    clear(box) {
+      if (box === null) {
+        clearingAhead = null;
+        easeCamera({ open: 0 }, 0.45);
+        return;
+      }
+      const to = { x: box.left + box.width / 2, y: box.top + box.height / 2, rx: box.width / 2 + 46, ry: box.height / 2 + 34 };
+      clearingAhead = to;
+      if (camera.open < 0.05 || options.still) Object.assign(clearing, to);
+      else gsap.to(clearing, { ...to, duration: 0.4, ease: 'power2.inOut', overwrite: 'auto' });
+      easeCamera({ open: 1 }, 0.5, 'power3.out');
+    },
+    voice(level) {
+      if (options.still || level === loudness) return;
+      loudness = level;
+      dirty = true;
+    },
+    speak() {
+      if (options.still) return;
+      gsap.killTweensOf(camera, 'wave');
+      camera.wave = 0;
+      gsap.to(camera, {
+        wave: 1,
+        duration: SPEAK_SECONDS,
+        ease: 'none',
+        onComplete: () => {
+          camera.wave = -1;
+          dirty = true;
+        }
+      });
+    },
+    shudder() {
+      if (options.still || !isPressRunning()) return;
+      gsap.killTweensOf(camera, 'shake');
+      camera.shake = 1;
+      gsap.to(camera, { shake: 0, duration: 0.9, ease: 'power2.out' });
+    },
+    pour(from) {
+      if (options.still) return;
+      pourFrom = from;
+      drops = Array.from({ length: DROPS }, (_, key): Drop => ({ key, age: -hash(key + 0.3) * 0.9 }));
+    },
+    push(x, y, strength) {
+      if (options.still) return;
+      dirty = true;
+      for (const star of stars) {
+        const dx = star.x - x;
+        const dy = star.y - y;
+        const distance = Math.hypot(dx, dy);
+        if (distance > PUSH.tapReach || distance < 0.5) continue;
+        const speed = (1 - distance / PUSH.tapReach) ** 2 * strength;
+        star.speedX += (dx / distance) * speed;
+        star.speedY += (dy / distance) * speed;
+      }
+    },
+    pointAt(point) {
+      pointer = options.still ? null : point;
+      dirty = true;
+    },
+    dispose() {
+      gsap.ticker.remove(frame);
+      gsap.killTweensOf(camera);
+      gsap.killTweensOf(clearing);
+    }
+  };
+}
