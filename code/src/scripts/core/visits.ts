@@ -2,7 +2,16 @@
 // cookies. The talks in public/talks/ carry their own pixel: counting them from here would count them twice.
 
 const COUNTER = 'https://damiansire.goatcounter.com/count';
-const PUBLISHED = new Set(['damiansire.com', 'www.damiansire.com']);
+
+/**
+ * Where the talk is published, and what its paths start with in GoatCounter. GitHub Pages serves it under the same
+ * /coming-for-your-job/ as damiansire.com, so its visits and milestones carry their own prefix to be told apart.
+ */
+const PUBLISHED: ReadonlyMap<string, string> = new Map([
+  ['damiansire.com', ''],
+  ['www.damiansire.com', ''],
+  ['damiansire.github.io', 'github-pages/']
+]);
 
 export interface Visit {
   readonly host: string;
@@ -20,19 +29,25 @@ export interface Milestone {
   readonly title: string;
 }
 
-/** Whether a visit is one to count: the dev server, a preview and a test are not. */
-const counts = ({ host, isAutomated }: Pick<Visit, 'host' | 'isAutomated'>): boolean => PUBLISHED.has(host) && !isAutomated;
+/** The prefix of a visit's paths, or null when it does not count: the dev server, a preview and a test do not. */
+function prefixOf({ host, isAutomated }: Pick<Visit, 'host' | 'isAutomated'>): string | null {
+  if (isAutomated) return null;
+  return PUBLISHED.get(host) ?? null;
+}
 
 /** The pixel to ask for, or null when it does not count: the dev server, a preview, a test. */
 export function pixelFor(visit: Visit): string | null {
-  if (!counts(visit)) return null;
-  return `${COUNTER}?${new URLSearchParams({ p: visit.path, t: visit.title, r: visit.referrer }).toString()}`;
+  const prefix = prefixOf(visit);
+  if (prefix === null) return null;
+  const path = prefix === '' ? visit.path : `/${prefix}${visit.path.replace(/^\//, '')}`;
+  return `${COUNTER}?${new URLSearchParams({ p: path, t: visit.title, r: visit.referrer }).toString()}`;
 }
 
 /** The same pixel and the same rule as a visit, marked as an event so it is not counted as a page. */
 export function milestonePixelFor(visit: Pick<Visit, 'host' | 'isAutomated'>, milestone: Milestone): string | null {
-  if (!counts(visit)) return null;
-  return `${COUNTER}?${new URLSearchParams({ p: milestone.name, t: milestone.title, e: 'true' }).toString()}`;
+  const prefix = prefixOf(visit);
+  if (prefix === null) return null;
+  return `${COUNTER}?${new URLSearchParams({ p: `${prefix}${milestone.name}`, t: milestone.title, e: 'true' }).toString()}`;
 }
 
 /**

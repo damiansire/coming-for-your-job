@@ -12,7 +12,12 @@ describe('pixelFor', () => {
     }
   });
 
-  it.each(['localhost', 'preview.example.app', 'notdamiansire.com'])('leaves %s out', (host) => {
+  it('counts GitHub Pages apart, under its own prefix', () => {
+    const pixel = new URL(pixelFor({ ...VISIT, host: 'damiansire.github.io', path: '/coming-for-your-job/' }) ?? '');
+    expect(pixel.searchParams.get('p')).toBe('/github-pages/coming-for-your-job/');
+  });
+
+  it.each(['localhost', 'preview.example.app', 'notdamiansire.com', 'someone.github.io'])('leaves %s out', (host) => {
     expect(pixelFor({ ...VISIT, host })).toBeNull();
   });
 
@@ -28,6 +33,11 @@ describe('milestonePixelFor', () => {
     const pixel = new URL(milestonePixelFor(VISIT, BEAT_12) ?? '');
     expect(pixel.origin + pixel.pathname).toBe('https://damiansire.goatcounter.com/count');
     expect(Object.fromEntries(pixel.searchParams)).toEqual({ p: BEAT_12.name, t: BEAT_12.title, e: 'true' });
+  });
+
+  it('names the GitHub Pages milestones apart', () => {
+    const pixel = new URL(milestonePixelFor({ ...VISIT, host: 'damiansire.github.io' }, BEAT_12) ?? '');
+    expect(pixel.searchParams.get('p')).toBe('github-pages/coming-for-your-job/beat-12');
   });
 
   it('leaves out what a visit leaves out', () => {
