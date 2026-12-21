@@ -146,11 +146,17 @@ export const TALK: readonly Beat[] = [
   beat('him', 'name', 'Your turn.', 'Te toca a vos.')
 ];
 
-/** What the lights turn out to be, up close. Ordinary things, in the languages he lives in. */
-export const WRITTEN: readonly string[] = [
-  'dear mom,', 'TODO: fix later', 'te extraño', 'E = mc²', 'receta de la abuela', 'I was wrong', 'ありがとう', 'git commit -m "fix"',
-  'once upon a time', 'happy birthday!'
-];
+/** What the lights turn out to be, up close. Ordinary things in the page's language, and the Japanese he lives in. */
+export const WRITTEN: Readonly<Record<Lang, readonly string[]>> = {
+  en: [
+    'dear mom,', 'TODO: fix later', 'I miss you', 'E = mc²', "grandma's recipe", 'I was wrong', 'ありがとう', 'git commit -m "fix"',
+    'once upon a time', 'happy birthday!'
+  ],
+  es: [
+    'querida mamá,', 'TODO: arreglar después', 'te extraño', 'E = mc²', 'receta de la abuela', 'me equivoqué', 'ありがとう',
+    'git commit -m "fix"', 'había una vez', '¡feliz cumpleaños!'
+  ]
+};
 
 /**
  * What the red lights say up close, and the few that say something else. Nobody is quoted: it is what people write about

@@ -269,7 +269,7 @@ function makeRoom(): void {
 /** What can be read in the lights during this beat. */
 function writingNow(): Writing {
   if (TALK[at]?.sky === 'few') return { common: FEARS[lang], rare: HOPES[lang], tone: 'fear' };
-  return { common: WRITTEN, rare: [], tone: 'plain' };
+  return { common: WRITTEN[lang], rare: [], tone: 'plain' };
 }
 
 function turnInto(figure: Figure, closeness: Closeness): void {

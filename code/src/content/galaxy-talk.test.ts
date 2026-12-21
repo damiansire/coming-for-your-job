@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LANGS, TALK } from './galaxy-talk';
+import { LANGS, TALK, WRITTEN } from './galaxy-talk';
 import voices from './galaxy-voices.json';
 
 describe('the talk with the galaxy', () => {
@@ -34,6 +34,12 @@ describe('the talk with the galaxy', () => {
     expect(face).toBeGreaterThan(0);
     expect(offer).toBeGreaterThan(face);
     expect(sip).toBeGreaterThan(offer);
+  });
+
+  it("writes the lights in the page's language: nothing in one is a leftover of the other", () => {
+    expect(WRITTEN.en).toHaveLength(WRITTEN.es.length);
+    const shared = WRITTEN.en.filter((words) => WRITTEN.es.includes(words));
+    expect(shared).toEqual(['E = mc²', 'ありがとう', 'git commit -m "fix"']);
   });
 });
 
