@@ -24,6 +24,14 @@
       "file": "es-easy-part.mp3",
       "ms": 2387
     },
+    "Pero mientras tipeaba, pensaba.": {
+      "file": "es-58030012.mp3",
+      "ms": 2201
+    },
+    "Eso no te lo saco. Me lo podés dar, que es distinto.": {
+      "file": "es-b4ed716b.mp3",
+      "ms": 5104
+    },
     "¿Y cuál es la difícil?": {
       "file": "es-b53d7d0f.mp3",
       "ms": 1223
@@ -131,6 +139,22 @@
         2313
       ]
     },
+    "Lo que hago con vos, ¿es mío?": {
+      "file": "es-d32cab7b.mp3",
+      "ms": 2013
+    },
+    "Cuando sale mal, ¿de quién es?": {
+      "file": "es-48e67759.mp3",
+      "ms": 2975
+    },
+    "Mío.": {
+      "file": "es-494cf5f5.mp3",
+      "ms": 362
+    },
+    "Entonces cuando sale bien, también.": {
+      "file": "es-2c5c370b.mp3",
+      "ms": 4300
+    },
     "¿Y el día que yo no ande?": {
       "file": "es-f40f385f.mp3",
       "ms": 1790
@@ -142,6 +166,18 @@
     "Lo que no usás, se olvida. Elegí qué no querés olvidar.": {
       "file": "es-73000046.mp3",
       "ms": 6319
+    },
+    "¿Y el que recién arranca? Ese no tiene nada que olvidar.": {
+      "file": "es-82ad6fd3.mp3",
+      "ms": 3209
+    },
+    "Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.": {
+      "file": "es-366c7b46.mp3",
+      "ms": 5509
+    },
+    "Lo difícil se lo tiene que enseñar alguien. Como vos con signals.": {
+      "file": "es-cf65a4eb.mp3",
+      "ms": 5705
     },
     "Y si quiero una voz, la convierto desde un texto.": {
       "file": "es-647904a2.mp3",
@@ -215,6 +251,10 @@
       "file": "es-08fbee7a.mp3",
       "ms": 1380
     },
+    "Escribí las ganas. De eso tengo poco.": {
+      "file": "es-e2444f47.mp3",
+      "ms": 3533
+    },
     "Te toca a vos.": {
       "file": "es-208915b0.mp3",
       "ms": 510
@@ -244,6 +284,14 @@
     "That was the easy part.": {
       "file": "en-easy-part.mp3",
       "ms": 2440
+    },
+    "But I did my thinking while I typed.": {
+      "file": "en-85e0540c.mp3",
+      "ms": 2650
+    },
+    "That I don't take. You'd have to give it to me.": {
+      "file": "en-242b7f42.mp3",
+      "ms": 3980
     },
     "Then what's the hard part?": {
       "file": "en-bff58d86.mp3",
@@ -352,6 +400,22 @@
         1683
       ]
     },
+    "What I make with you, is it mine?": {
+      "file": "en-39a8458c.mp3",
+      "ms": 2554
+    },
+    "When it breaks, whose is it?": {
+      "file": "en-7714f4e7.mp3",
+      "ms": 2578
+    },
+    "Mine.": {
+      "file": "en-76877f3a.mp3",
+      "ms": 844
+    },
+    "Then it's yours when it works, too.": {
+      "file": "en-c1c9275c.mp3",
+      "ms": 2730
+    },
     "And the day I'm down?": {
       "file": "en-edff6014.mp3",
       "ms": 1740
@@ -363,6 +427,18 @@
     "What you don't use, you forget. Choose what you want to keep.": {
       "file": "en-08b79028.mp3",
       "ms": 5213
+    },
+    "And someone just starting out? They have nothing to forget.": {
+      "file": "en-2e078fae.mp3",
+      "ms": 3394
+    },
+    "They used to learn on the easy part. Now I do the easy part.": {
+      "file": "en-515fb1f9.mp3",
+      "ms": 5376
+    },
+    "So someone has to teach them the hard part. Like you did with signals.": {
+      "file": "en-e1170f13.mp3",
+      "ms": 5596
     },
     "And if I want a voice, I turn text into one.": {
       "file": "en-a0729412.mp3",
@@ -435,6 +511,10 @@
     "That part you can't take from me.": {
       "file": "en-e16dfa07.mp3",
       "ms": 2090
+    },
+    "Write down what you want to build. I'm short on that.": {
+      "file": "en-84a56c5b.mp3",
+      "ms": 4438
     },
     "Your turn.": {
       "file": "en-3f3a4f0c.mp3",

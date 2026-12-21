@@ -657,6 +657,102 @@ const turning = scene(
   moving(balloon(262, 20, 136, 112, 372) + put(asks(OVER), 330, 80, 0.26), 0, 8, 0.5)
 );
 
+// While he typed, he thought: his fingers on the keys, and over them an idea coming together letter by letter.
+const typingHand = (x: number, side: 1 | -1): string =>
+  line(PALE, 40, `M${x - side * 40} 452 L${x} 384`) +
+  disc(PAPER, x, 374, 27) +
+  line(PAPER, 13, `M${x - 18} 356 L${x - 22} 340 M${x} 350 L${x} 332 M${x + 18} 356 L${x + 22} 340`);
+
+const thinking = scene(
+  still(
+    slab(OVER, 84, 338, 492, 84, 16) +
+      Array.from({ length: 16 }, (_, n) => slab(ORANGE, 104 + (n % 8) * 57, 352 + Math.floor(n / 8) * 30, 44, 22, 6)).join('') +
+      slab(ORANGE, 218, 412, 224, 8, 4) +
+      word('i', 210, 236, 140, PAPER)
+  ),
+  moving(word('d', 292, 236, 140, PAPER), 0, 3, 0.5),
+  moving(word('e', 374, 244, 140, PAPER), 0, 7, 0.55),
+  moving(word('a', 456, 276, 140, CANARY), 0, 24, 0.6),
+  moving(twinkle(330, 66, 0.9, CANARY), 0, 6, 0.4),
+  moving(typingHand(214, 1) + typingHand(446, -1), 0, 7, 2.3)
+);
+
+/** A pencil standing on its point at x, y, leaning up and to the right. */
+const PENCIL_TILT = -50;
+const pencil = (x: number, y: number, size = 1): string =>
+  `<g transform="translate(${x} ${y}) rotate(${PENCIL_TILT}) scale(${size})">` +
+  fill(PALE, 'M0 0 L56 -24 L56 24Z') +
+  fill(OVER, 'M0 0 L22 -9 L22 9Z') +
+  slab(CANARY, 56, -24, 210, 48, 4) +
+  slab(PALE, 262, -26, 22, 52, 4) +
+  slab(RED, 282, -24, 40, 48, 14) +
+  '</g>';
+/** Where a hand holds a pencil whose point is at x, y: this far up it from the point. */
+const upPencil = (x: number, y: number, far: number): readonly [number, number] => {
+  const turn = (PENCIL_TILT * Math.PI) / 180;
+  return [x + Math.cos(turn) * far, y + Math.sin(turn) * far];
+};
+
+const SHEET = slab(PAPER, 180, 40, 300, 360, 14);
+/** What is on the sheet so far: a house and the sun. */
+const SKETCH = disc(ORANGE, 420, 100, 28) + line(ORANGE, 12, 'M212 262 L212 204 L260 162 L308 204 L308 262 M246 262 L246 230 L272 230 L272 262');
+
+// Is it mine? Two hands on the same pencil: his, nearer the point, and the robot's.
+const [HIS_GRIP_X, HIS_GRIP_Y] = upPencil(430, 330, 70);
+const [ITS_GRIP_X, ITS_GRIP_Y] = upPencil(430, 330, 220);
+const sharing = scene(
+  still(SHEET + SKETCH + line(ORANGE, 12, 'M196 264 L330 264 C376 264 408 296 430 330') + put(seated({ ...HIM, eyes: OPEN_EYES }, PALE, ''), 96, 486, 1.0, 'right') + put(ROBOT, 626, 524, 0.96)),
+  moving(
+    pencil(430, 330) +
+      line(PALE, 30, `M150 340 L${HIS_GRIP_X - 8} ${HIS_GRIP_Y + 8}`) +
+      disc(PAPER, HIS_GRIP_X, HIS_GRIP_Y, 26) +
+      line(PALE, 26, `M578 404 L496 350 L${ITS_GRIP_X} ${ITS_GRIP_Y}`) +
+      disc(OVER, 496, 350, 11) +
+      disc(PALE, ITS_GRIP_X, ITS_GRIP_Y, 26) +
+      disc(OVER, ITS_GRIP_X, ITS_GRIP_Y, 10),
+    8,
+    5,
+    0.45
+  )
+);
+
+// Mine: the same drawing, and he signs under it, alone.
+const SIGNATURE = 'M214 352 C226 318 244 384 262 344 C278 310 292 378 310 350 C326 326 344 372 362 350 C374 336 386 352 398 350';
+const [SIGN_GRIP_X, SIGN_GRIP_Y] = upPencil(410, 348, 100);
+const signing = scene(
+  still(
+    SHEET +
+      SKETCH +
+      line(ORANGE, 12, 'M196 264 L464 264') +
+      line(OVER, 11, SIGNATURE) +
+      line(OVER, 8, 'M206 382 L420 382') +
+      put(seated({ ...HIM, mouth: line(OVER, 8, 'M-38 -184 L-8 -184'), eyes: OPEN_EYES }, PALE, ''), 600, 486, 1.0)
+  ),
+  moving(pencil(410, 348) + line(PALE, 30, `M560 350 L${SIGN_GRIP_X + 10} ${SIGN_GRIP_Y + 6}`) + disc(PAPER, SIGN_GRIP_X, SIGN_GRIP_Y, 26), 10, 2, 1.1)
+);
+
+// Someone just starting: the ladder is there, but its first rungs are gone.
+const BEGINNER: Look = { hair: 'tuft', hairInk: ORANGE, weight: 9, mouth: WORRIED, eyes: OPEN_EYES };
+const climbing = scene(
+  still(
+    slab(OVER, 30, 430, 600, 10, 5) +
+      slab(PALE, 470, 74, 180, 26, 8) +
+      line(PALE, 16, 'M390 430 L390 56 M470 430 L470 56') +
+      line(CANARY, 14, 'M390 96 L470 96 M390 146 L470 146 M390 196 L470 196') +
+      // The rungs that are missing, on the ground.
+      slab(CANARY, 506, 412, 90, 16, 7) +
+      slab(CANARY, 516, 394, 90, 16, 7) +
+      slab(CANARY, 500, 376, 90, 16, 7)
+  ),
+  moving(twinkle(572, 40, 0.7, CANARY), 0, 6, 0.4),
+  moving(
+    put(standing(BEGINNER, CANARY, arm(CANARY, 'M-34 -146 L-80 -236', -86, -250) + arm(CANARY, 'M38 -146 L62 -84', 64, -74)), 262, 430, 0.86, 'right'),
+    0,
+    8,
+    0.9
+  )
+);
+
 export const SCENES: Readonly<Record<Picture, Scene>> = {
   sleeping,
   tugging,
@@ -688,5 +784,9 @@ export const SCENES: Readonly<Record<Picture, Scene>> = {
   wobbling,
   studio,
   running,
-  turning
+  turning,
+  thinking,
+  sharing,
+  signing,
+  climbing
 };

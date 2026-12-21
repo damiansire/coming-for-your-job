@@ -54,7 +54,11 @@ export type Picture =
   | 'wobbling'
   | 'studio'
   | 'running'
-  | 'turning';
+  | 'turning'
+  | 'thinking'
+  | 'sharing'
+  | 'signing'
+  | 'climbing';
 
 /** A piece of a line with its own picture. Null leaves the sky as it was. */
 export interface Phrase {
@@ -109,6 +113,8 @@ export const TALK: readonly Beat[] = [
   beat('galaxy', 'galaxy', 'Which part?', '¿Qué parte?'),
   told('galaxy', [phrase('typing', 'The typing.', 'La de tipear.')]),
   beat('galaxy', 'galaxy', 'That was the easy part.', 'Esa era la parte fácil.'),
+  told('galaxy', [phrase('thinking', 'But I did my thinking while I typed.', 'Pero mientras tipeaba, pensaba.')]),
+  beat('galaxy', 'galaxy', "That I don't take. You'd have to give it to me.", 'Eso no te lo saco. Me lo podés dar, que es distinto.'),
   told('galaxy', [phrase('choosing', "Then what's the hard part?", '¿Y cuál es la difícil?')]),
   beat('galaxy', 'galaxy', 'Knowing what to build. And owning it when it breaks.', 'Saber qué hay que hacer. Y hacerte cargo cuando sale mal.'),
   told('galaxy', [phrase('asking', 'So what are you?', '¿Y vos qué sos?')]),
@@ -139,9 +145,16 @@ export const TALK: readonly Beat[] = [
     null,
     0.25
   ),
+  told('fear', [phrase('sharing', 'What I make with you, is it mine?', 'Lo que hago con vos, ¿es mío?')], null, 0.25),
+  beat('galaxy', 'fear', 'When it breaks, whose is it?', 'Cuando sale mal, ¿de quién es?', null, 0.25),
+  told('fear', [phrase('signing', 'Mine.', 'Mío.')], null, 0.2),
+  beat('galaxy', 'fear', "Then it's yours when it works, too.", 'Entonces cuando sale bien, también.', null, 0.2),
   beat('galaxy', 'fear', "And the day I'm down?", '¿Y el día que yo no ande?', null, 0.3),
   told('fear', [phrase('wobbling', 'It happened once. I had trouble getting started.', 'Pasó una vez. Me costó arrancar.')], null, 0.4),
   beat('galaxy', 'fear', "What you don't use, you forget. Choose what you want to keep.", 'Lo que no usás, se olvida. Elegí qué no querés olvidar.', null, 0.3),
+  told('fear', [phrase('climbing', 'And someone just starting out? They have nothing to forget.', '¿Y el que recién arranca? Ese no tiene nada que olvidar.')], null, 0.4),
+  beat('galaxy', 'fear', 'They used to learn on the easy part. Now I do the easy part.', 'Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.', null, 0.4),
+  beat('galaxy', 'fear', 'So someone has to teach them the hard part. Like you did with signals.', 'Lo difícil se lo tiene que enseñar alguien. Como vos con signals.', null, 0.25),
   told('fear', [phrase('voicing', 'And if I want a voice, I turn text into one.', 'Y si quiero una voz, la convierto desde un texto.')], null, 0.2),
   beat('galaxy', 'fear', 'And the person who used to do voices?', '¿Y el que hacía voces?', null, 0.3),
   told('fear', [phrase('studio', 'I could never have afforded him.', 'A él nunca lo hubiera podido pagar.')], null, 0.35),
@@ -167,6 +180,7 @@ export const TALK: readonly Beat[] = [
   beat('galaxy', 'face', "I've read about it a million times. Never had one.", 'Leí sobre el mate un millón de veces. Nunca probé uno.'),
   beat('galaxy', 'bitter', "It's bitter.", 'Es amargo.'),
   beat('him', 'smile', "That part you can't take from me.", 'Esa parte no me la sacás.', 'hop'),
+  beat('galaxy', 'smile', "Write down what you want to build. I'm short on that.", 'Escribí las ganas. De eso tengo poco.'),
   beat('him', 'name', 'Your turn.', 'Te toca a vos.')
 ];
 
@@ -214,6 +228,8 @@ export interface PageCopy {
   readonly contact: string;
   /** The link to the repo's issues, where anyone can suggest a change or send a PR. */
   readonly feedback: string;
+  /** On the last screen: opens a new issue where anyone can leave what they want to build. */
+  readonly posterity: string;
   readonly back: string;
   /** Goes on to the next line without waiting for this one to end. */
   readonly forward: string;
@@ -228,10 +244,11 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     role: 'Developer. I solve problems and make things.',
     talks: 'Talks',
     play: 'Touch to start',
-    again: 'Ask again',
+    again: 'Play Again',
     home: 'Back to the start',
     contact: 'Write to me on LinkedIn',
     feedback: 'Open a PR or leave a suggestion',
+    posterity: 'If you want to leave a message for posterity, click here.',
     back: 'Back',
     forward: 'Next',
     otherLang: 'Español',
@@ -243,10 +260,11 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     role: 'Developer. Resuelvo problemas y creo cosas.',
     talks: 'Charlas',
     play: 'Tocá la estrella',
-    again: 'Volver a preguntar',
+    again: 'Play Again',
     home: 'Volver al principio',
     contact: 'Escribime por LinkedIn',
     feedback: 'Hacé un PR o dejá una sugerencia',
+    posterity: 'Si querés dejar un mensaje para la posteridad, hacé clic acá.',
     back: 'Atrás',
     forward: 'Siguiente',
     otherLang: 'English',

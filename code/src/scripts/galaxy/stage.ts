@@ -11,7 +11,7 @@ import { countMilestone, countVisit } from '../core/visits';
 import { giveMouth } from '../cast/mouth';
 import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHandle } from '../cast/operator';
 import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase } from '../../content/galaxy-talk';
-import { DISPLAY } from '../../content/strings';
+import { DISPLAY, LINKS } from '../../content/strings';
 import { createSky, type Box, type Closeness, type Figure, type Geometry, type SkyHandle, type Writing } from './sky';
 import { printFace, printName, printScene, type Expression, type Print } from './print';
 import { extentOf, fitBeside } from './room';
@@ -427,6 +427,9 @@ function paintCopy(): void {
   homeLabel.textContent = copy.home;
   byId('contact-label', HTMLElement).textContent = copy.contact;
   byId('feedback-link', HTMLElement).textContent = copy.feedback;
+  const posterity = byId('posterity', HTMLAnchorElement);
+  posterity.textContent = copy.posterity;
+  posterity.href = LINKS.posterity[lang];
   langKey.textContent = copy.otherLang;
   langKey.lang = lang === 'en' ? 'es' : 'en';
   find(world, '.op-btn', HTMLButtonElement).setAttribute('aria-label', copy.poke);

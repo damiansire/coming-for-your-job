@@ -59,7 +59,11 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   wobbling: { en: 'A bike with no training wheels, wobbling', es: 'Una bici sin rueditas que se tambalea' },
   studio: { en: 'A microphone alone in an empty studio', es: 'Un micrófono solo en un estudio vacío' },
   running: { en: 'A treadmill that keeps speeding up', es: 'Una cinta de correr que acelera' },
-  turning: { en: 'Two at their desks: one turns around to ask the other', es: 'Dos en sus escritorios: uno se da vuelta para preguntarle al otro' }
+  turning: { en: 'Two at their desks: one turns around to ask the other', es: 'Dos en sus escritorios: uno se da vuelta para preguntarle al otro' },
+  thinking: { en: 'Fingers on the keyboard and, above them, an idea coming together letter by letter', es: 'Dedos en el teclado y, arriba, una idea que se arma letra por letra' },
+  sharing: { en: 'Two hands on the same pencil', es: 'Dos manos sobre el mismo lápiz' },
+  signing: { en: 'He signs under the drawing', es: 'Él firma abajo del dibujo' },
+  climbing: { en: 'A ladder missing its first rungs', es: 'Una escalera a la que le faltan los primeros escalones' }
 };
 
 const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string }>> = {
