@@ -25,6 +25,8 @@ const { address = COMING_FOR_YOUR_JOB, talks } = Astro.props;
 const copy = COPY.en;
 const firstPaintFonts = fontManifest.faces.filter((face) => face.preload);
 
+// Where this build is served from: '/' on damiansire.com, the repo's folder on GitHub Pages.
+const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const SITE = 'https://damiansire.com/';
 const TITLE = address.title.en;
 const HERE = new URL(address.path, SITE).href;
@@ -52,11 +54,11 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#1F46C4" />
     <link rel="canonical" href={HERE} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${BASE}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${BASE}apple-touch-icon.png`} />
     <script is:inline>document.documentElement.classList.add('js');</script>
-    {firstPaintFonts.map(({ file }) => <link rel="preload" as="font" type="font/woff2" href={`/fonts/${file}`} crossorigin />)}
+    {firstPaintFonts.map(({ file }) => <link rel="preload" as="font" type="font/woff2" href={`${BASE}fonts/${file}`} crossorigin />)}
   </head>
   <body>
     <Halftone />

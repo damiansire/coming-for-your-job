@@ -30,6 +30,8 @@ export interface Voice {
   level(): number;
 }
 
+/** The folder of the clips, under wherever the page is served from ('/' or the repo's folder on GitHub Pages). */
+const VOICES = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}voices/`;
 const FADE_SECONDS = 0.06;
 /** A phrase is cut this much before its first word, inside the breath, so the word keeps its attack. */
 const LEAD_SECONDS = 0.04;
@@ -83,7 +85,7 @@ export function createVoice(): Voice {
   const fetched = (clip: Clip): Promise<ArrayBuffer> => {
     const known = files.get(clip.file);
     if (known !== undefined) return known;
-    const bytes = fetch(`/voices/${clip.file}`).then((response) => {
+    const bytes = fetch(`${VOICES}${clip.file}`).then((response) => {
       if (!response.ok) throw new Error(`Voice ${clip.file} answered ${response.status}`);
       return response.arrayBuffer();
     });
