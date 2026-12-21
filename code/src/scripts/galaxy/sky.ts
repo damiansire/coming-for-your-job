@@ -48,6 +48,8 @@ export interface Writing {
 export interface SkyHandle {
   /** Where things go now. Cheap while the canvas keeps its size, so a zoom can call it on every frame. */
   resize(geometry: Geometry): void;
+  /** The same screen with the drawings somewhere else. The stars travel there instead of jumping. */
+  move(geometry: Geometry): void;
   /** How far the galaxy has turned. A sky made with it goes on from there. */
   spin(): number;
   /** How many dots a figure can be printed with. Known after the first resize. */
@@ -753,6 +755,11 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       }
       travel = 1;
       dirty = true;
+    },
+    move(next) {
+      if (geometry === null) return;
+      geometry = next;
+      setOff();
     },
     spin: () => spin,
     dotsPerFigure: () => Math.floor(stars.length * FIGURE_SHARE),

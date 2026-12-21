@@ -1,0 +1,54 @@
+// What the stars draw has to leave his balloon alone. Plain math on boxes, in whatever units it is handed.
+
+import type { Point } from './shapes';
+import type { Box } from './sky';
+
+/** A drawing: where its middle goes and how tall it is. */
+export interface Frame {
+  readonly at: Point;
+  readonly height: number;
+}
+
+/** Where a drawing has ink on screen. Its extent is measured from its middle, in heights of the drawing. */
+export const boxOf = ({ at, height }: Frame, extent: Box): Box => ({
+  left: at.x + extent.left * height,
+  top: at.y + extent.top * height,
+  width: extent.width * height,
+  height: extent.height * height
+});
+
+/** The extent of dots printed around a middle, in the same units as the dots. */
+export function extentOf(dots: readonly Point[]): Box {
+  const xs = dots.map(({ x }) => x);
+  const ys = dots.map(({ y }) => y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+}
+
+const overlaps = (a: Box, b: Box): boolean => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
+
+/**
+ * The same drawing, made smaller until its ink keeps this far from what is in the way. It shrinks towards its side away
+ * from it, so the ink on that side stays where it was, and it takes whichever way leaves it biggest.
+ */
+export function fitBeside(frame: Frame, extent: Box, inTheWay: Box, gap: number): Frame {
+  const drawn = boxOf(frame, extent);
+  const keepOff: Box = { left: inTheWay.left - gap, top: inTheWay.top - gap, width: inTheWay.width + gap * 2, height: inTheWay.height + gap * 2 };
+  if (!overlaps(drawn, keepOff)) return frame;
+  const right = drawn.left + drawn.width;
+  const bottom = drawn.top + drawn.height;
+  const middle = { x: drawn.left + drawn.width / 2, y: drawn.top + drawn.height / 2 };
+  const ways: readonly { readonly share: number; readonly toward: Point }[] = [
+    { share: (keepOff.left - drawn.left) / drawn.width, toward: { x: drawn.left, y: middle.y } },
+    { share: (right - (keepOff.left + keepOff.width)) / drawn.width, toward: { x: right, y: middle.y } },
+    { share: (keepOff.top - drawn.top) / drawn.height, toward: { x: middle.x, y: drawn.top } },
+    { share: (bottom - (keepOff.top + keepOff.height)) / drawn.height, toward: { x: middle.x, y: bottom } }
+  ];
+  const best = ways.reduce((most, way) => (way.share > most.share ? way : most));
+  const share = Math.max(0, Math.min(1, best.share));
+  return {
+    at: { x: best.toward.x + (frame.at.x - best.toward.x) * share, y: best.toward.y + (frame.at.y - best.toward.y) * share },
+    height: frame.height * share
+  };
+}

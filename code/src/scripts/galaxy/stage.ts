@@ -13,7 +13,8 @@ import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHand
 import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase } from '../../content/galaxy-talk';
 import { DISPLAY } from '../../content/strings';
 import { createSky, type Box, type Closeness, type Figure, type Geometry, type SkyHandle, type Writing } from './sky';
-import { printFace, printName, printScene, type Expression } from './print';
+import { printFace, printName, printScene, type Expression, type Print } from './print';
+import { extentOf, fitBeside } from './room';
 import { SCENE, SCENES } from './scenes';
 import { beatMilestone, endMilestone, placeOf, playMilestone } from './milestones';
 import { createTurn } from './turn';
@@ -139,9 +140,26 @@ const turn = createTurn(
 
 /** From the tip of the arrow to his light, so its ring has room to open. */
 const ARROW_GAP = 46;
+/** Where the printed face has ink, from its middle, in face heights. Until it is printed, the whole head. */
+let faceInk: Box = { left: -0.46, top: -0.5, width: 0.92, height: 1 };
+/** What the face keeps between itself and his balloon, tail included. */
+const BALLOON_GAP = 24;
+
+/** His balloon where the stylesheet puts it, before any entrance scales it. */
+function balloon(): Box | null {
+  if (hisLine.hidden) return null;
+  return { left: hisLine.offsetLeft, top: hisLine.offsetTop, width: hisLine.offsetWidth, height: hisLine.offsetHeight };
+}
 
 /** One place decides where things are. The stylesheet reads the same numbers through custom properties. */
 function measure(): Geometry {
+  const geometry = layout();
+  const inTheWay = balloon();
+  // The face never goes under what he says: it gets smaller, from its side away from him, until it clears it.
+  return inTheWay === null ? geometry : { ...geometry, face: fitBeside(geometry.face, faceInk, inTheWay, BALLOON_GAP) };
+}
+
+function layout(): Geometry {
   const width = stage.clientWidth;
   const height = stage.clientHeight;
   if (width / height > WIDE) {
@@ -179,6 +197,8 @@ function measure(): Geometry {
 }
 
 function lay(): void {
+  // His balloon first: where the face goes depends on how wide it is.
+  if (!hisLine.hidden) hug(hisLine);
   const geometry = measure();
   const shape = geometry.width / geometry.height > WIDE ? 'wide' : 'tall';
   const turned = stage.dataset['shape'] !== shape;
@@ -187,11 +207,25 @@ function lay(): void {
   stage.style.setProperty('--heart-x', `${geometry.heart.x}px`);
   stage.style.setProperty('--heart-y', `${geometry.heart.y}px`);
   stage.style.setProperty('--radius', `${geometry.radius}px`);
-  stage.style.setProperty('--face-left', `${geometry.face.at.x - geometry.face.height * 0.46}px`);
+  const { face } = layout();
+  // From where the face would be with nothing in its way, so the galaxy's words keep their width from line to line.
+  stage.style.setProperty('--face-left', `${face.at.x - face.height * 0.46}px`);
+  placedFace = faceKey(geometry);
   sky?.resize(geometry);
   if (turned && sky !== null) learnTheName(sky).catch((error: unknown) => console.error(error));
-  if (!hisLine.hidden) hug(hisLine);
   makeRoom();
+}
+
+const faceKey = ({ face }: Geometry): string => `${face.at.x} ${face.at.y} ${face.height}`;
+let placedFace = '';
+
+/** A new line may come with a balloon of another width. If the face has to make room for it, the stars go there. */
+function reframe(figure: Figure): void {
+  if (!isFaceName(figure)) return;
+  const geometry = measure();
+  if (faceKey(geometry) === placedFace) return;
+  placedFace = faceKey(geometry);
+  sky?.move(geometry);
 }
 
 /**
@@ -592,6 +626,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   }
   const picture = (how === 'quiet' ? beat.phrases?.at(-1) : beat.phrases?.[0])?.picture ?? null;
   if (picture !== null) stage.dataset['picture'] = picture;
+  reframe(picture ?? figureOf(beat));
   turnInto(picture ?? figureOf(beat), closenessOf(beat));
   sky?.frighten(beat.fear, beat.sky === 'few');
   if (how === 'quiet') {
@@ -653,6 +688,12 @@ async function learnTheName(handle: SkyHandle): Promise<void> {
   handle.learn('name', printName(lines, '"Dela Gothic One"', handle.dotsPerFigure()));
 }
 
+/** Where a printed face has ink, with half a dot around it. */
+function inkOf({ dots, pitch }: Print): Box {
+  const ink = extentOf(dots);
+  return { left: ink.left - pitch / 2, top: ink.top - pitch / 2, width: ink.width + pitch, height: ink.height + pitch };
+}
+
 const isFaceName = (figure: Figure): figure is keyof typeof FACES => figure in FACES;
 
 /**
@@ -674,7 +715,12 @@ async function learnTheTalk(handle: SkyHandle): Promise<void> {
     const figure = figureOf(beat);
     if (!isFaceName(figure) || known.has(figure)) continue;
     known.add(figure);
-    handle.learn(figure, await printFace(head, FACES[figure], dots));
+    const print = await printFace(head, FACES[figure], dots);
+    handle.learn(figure, print);
+    if (figure !== 'face') continue;
+    faceInk = inkOf(print);
+    // A face already up was placed by the whole head. Now it knows where its ink is.
+    if (isFaceName(shown)) reframe(shown);
   }
 }
 
