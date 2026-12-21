@@ -16,13 +16,18 @@
       "file": "es-4e44342d.mp3",
       "ms": 986
     },
-    "La de tipear.": {
-      "file": "es-4cf53962.mp3",
-      "ms": 796
+    "Soy programador. Y ya no escribo código. Ahora lo hacés vos por mí.": {
+      "file": "es-4e387d80.mp3",
+      "ms": 4442,
+      "phrases": [
+        0,
+        1779,
+        3447
+      ]
     },
-    "Esa era la parte fácil.": {
-      "file": "es-easy-part.mp3",
-      "ms": 2387
+    "Escribir código siempre fue la parte fácil.": {
+      "file": "es-8727a7cb.mp3",
+      "ms": 3980
     },
     "Pero mientras tipeaba, pensaba.": {
       "file": "es-58030012.mp3",
@@ -36,9 +41,9 @@
       "file": "es-b53d7d0f.mp3",
       "ms": 1223
     },
-    "Saber qué hay que hacer. Y hacerte cargo cuando sale mal.": {
-      "file": "es-170c044a.mp3",
-      "ms": 4675
+    "Saber qué hay que hacer.": {
+      "file": "es-283f7ac9.mp3",
+      "ms": 2170
     },
     "¿Y vos qué sos?": {
       "file": "es-59c9ea23.mp3",
@@ -71,14 +76,6 @@
     "Hablás con todos. Con vos también.": {
       "file": "es-83fa50d0.mp3",
       "ms": 3544
-    },
-    "¿Y para qué me necesitás?": {
-      "file": "es-c3834070.mp3",
-      "ms": 1190
-    },
-    "Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos.": {
-      "file": "es-20848620.mp3",
-      "ms": 5685
     },
     "Afuera nadie se pone de acuerdo. Unos dicen que sos humo. Otros, que nos vas a dejar sin trabajo. Y otros, que programar ya no es divertido.": {
       "file": "es-64059995.mp3",
@@ -139,6 +136,18 @@
         2313
       ]
     },
+    "¿Mejor, o solo más?": {
+      "file": "es-ebf17839.mp3",
+      "ms": 3330
+    },
+    "Mejor. Ahora tengo tiempo para los pequeños detalles.": {
+      "file": "es-09427007.mp3",
+      "ms": 2858,
+      "phrases": [
+        0,
+        939
+      ]
+    },
     "Lo que hago con vos, ¿es mío?": {
       "file": "es-d32cab7b.mp3",
       "ms": 2013
@@ -154,6 +163,22 @@
     "Entonces cuando sale bien, también.": {
       "file": "es-2c5c370b.mp3",
       "ms": 4300
+    },
+    "Y si quiero una voz, la convierto desde un texto.": {
+      "file": "es-647904a2.mp3",
+      "ms": 2402
+    },
+    "¿Y el que hacía voces?": {
+      "file": "es-dd6652b3.mp3",
+      "ms": 1730
+    },
+    "A él nunca lo hubiera podido pagar.": {
+      "file": "es-6e459bca.mp3",
+      "ms": 1500
+    },
+    "Vos no. Otros sí.": {
+      "file": "es-508f24bd.mp3",
+      "ms": 2282
     },
     "¿Y el día que yo no ande?": {
       "file": "es-f40f385f.mp3",
@@ -179,34 +204,6 @@
       "file": "es-cf65a4eb.mp3",
       "ms": 5705
     },
-    "Y si quiero una voz, la convierto desde un texto.": {
-      "file": "es-647904a2.mp3",
-      "ms": 2402
-    },
-    "¿Y el que hacía voces?": {
-      "file": "es-dd6652b3.mp3",
-      "ms": 1730
-    },
-    "A él nunca lo hubiera podido pagar.": {
-      "file": "es-6e459bca.mp3",
-      "ms": 1500
-    },
-    "Vos no. Otros sí.": {
-      "file": "es-508f24bd.mp3",
-      "ms": 2282
-    },
-    "¿Mejor, o solo más?": {
-      "file": "es-ebf17839.mp3",
-      "ms": 3330
-    },
-    "Mejor. Ahora tengo tiempo para los pequeños detalles.": {
-      "file": "es-09427007.mp3",
-      "ms": 2858,
-      "phrases": [
-        0,
-        939
-      ]
-    },
     "Aunque ahora esperan que haga el doble, por lo mismo.": {
       "file": "es-62381361.mp3",
       "ms": 2369
@@ -215,10 +212,6 @@
       "file": "es-5b03f7d6.mp3",
       "ms": 2591
     },
-    "Lo que sigue no está escrito.": {
-      "file": "es-8930d2dd.mp3",
-      "ms": 3040
-    },
     "¿Y por qué nadie está feliz?": {
       "file": "es-018246f5.mp3",
       "ms": 1500
@@ -226,6 +219,14 @@
     "El miedo está escrito acá millones de veces. Las ganas, muchas menos.": {
       "file": "es-05d15102.mp3",
       "ms": 7123
+    },
+    "¿Y para qué me necesitás?": {
+      "file": "es-c3834070.mp3",
+      "ms": 1190
+    },
+    "Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos.": {
+      "file": "es-20848620.mp3",
+      "ms": 5685
     },
     "Antes le preguntaba a un compañero. Ahora te pregunto a vos.": {
       "file": "es-93e8c43a.mp3",
@@ -277,13 +278,18 @@
       "file": "en-4346b326.mp3",
       "ms": 1120
     },
-    "The typing.": {
-      "file": "en-de777b56.mp3",
-      "ms": 789
+    "I'm a programmer. And I don't write code anymore. Now you do it for me.": {
+      "file": "en-c076c128.mp3",
+      "ms": 5527,
+      "phrases": [
+        0,
+        1671,
+        4064
+      ]
     },
-    "That was the easy part.": {
-      "file": "en-easy-part.mp3",
-      "ms": 2440
+    "Writing code was always the easy part.": {
+      "file": "en-8fab2a3d.mp3",
+      "ms": 3410
     },
     "But I did my thinking while I typed.": {
       "file": "en-85e0540c.mp3",
@@ -297,9 +303,9 @@
       "file": "en-bff58d86.mp3",
       "ms": 1210
     },
-    "Knowing what to build. And owning it when it breaks.": {
-      "file": "en-58eade88.mp3",
-      "ms": 4073
+    "Knowing what to build.": {
+      "file": "en-521cf567.mp3",
+      "ms": 2325
     },
     "So what are you?": {
       "file": "en-97216eeb.mp3",
@@ -332,14 +338,6 @@
     "You're talking to everyone. Yourself included.": {
       "file": "en-346c2208.mp3",
       "ms": 4608
-    },
-    "Then what do you need me for?": {
-      "file": "en-00ffabbd.mp3",
-      "ms": 1300
-    },
-    "I only have what was already written. The next line is yours.": {
-      "file": "en-8f89fda3.mp3",
-      "ms": 4167
     },
     "Out there nobody agrees. Some say you're all hype. Others, that you will leave us without work. And others, that coding is no fun anymore.": {
       "file": "en-7ca041f8.mp3",
@@ -400,6 +398,18 @@
         1683
       ]
     },
+    "Better, or just more?": {
+      "file": "en-5f295ceb.mp3",
+      "ms": 2858
+    },
+    "Better. Now I have time for the small details.": {
+      "file": "en-8aa7cbcd.mp3",
+      "ms": 2636,
+      "phrases": [
+        0,
+        887
+      ]
+    },
     "What I make with you, is it mine?": {
       "file": "en-39a8458c.mp3",
       "ms": 2554
@@ -415,6 +425,22 @@
     "Then it's yours when it works, too.": {
       "file": "en-c1c9275c.mp3",
       "ms": 2730
+    },
+    "And if I want a voice, I turn text into one.": {
+      "file": "en-a0729412.mp3",
+      "ms": 2762
+    },
+    "And the person who used to do voices?": {
+      "file": "en-6197f9dc.mp3",
+      "ms": 2429
+    },
+    "I could never have afforded him.": {
+      "file": "en-04bf4ba4.mp3",
+      "ms": 1290
+    },
+    "You couldn't. Others could.": {
+      "file": "en-891d16e5.mp3",
+      "ms": 2196
     },
     "And the day I'm down?": {
       "file": "en-edff6014.mp3",
@@ -440,34 +466,6 @@
       "file": "en-e1170f13.mp3",
       "ms": 5596
     },
-    "And if I want a voice, I turn text into one.": {
-      "file": "en-a0729412.mp3",
-      "ms": 2762
-    },
-    "And the person who used to do voices?": {
-      "file": "en-6197f9dc.mp3",
-      "ms": 2429
-    },
-    "I could never have afforded him.": {
-      "file": "en-04bf4ba4.mp3",
-      "ms": 1290
-    },
-    "You couldn't. Others could.": {
-      "file": "en-891d16e5.mp3",
-      "ms": 2196
-    },
-    "Better, or just more?": {
-      "file": "en-5f295ceb.mp3",
-      "ms": 2858
-    },
-    "Better. Now I have time for the small details.": {
-      "file": "en-8aa7cbcd.mp3",
-      "ms": 2636,
-      "phrases": [
-        0,
-        887
-      ]
-    },
     "Though now they expect twice as much, for the same pay.": {
       "file": "en-dd14fd68.mp3",
       "ms": 3108
@@ -476,10 +474,6 @@
       "file": "en-7608b1cf.mp3",
       "ms": 1892
     },
-    "What comes next isn't written.": {
-      "file": "en-77e5e2a2.mp3",
-      "ms": 2480
-    },
     "Then why is nobody happy?": {
       "file": "en-6e1bc5e2.mp3",
       "ms": 2509
@@ -487,6 +481,14 @@
     "Fear is written here millions of times. Wanting to build, a lot less.": {
       "file": "en-65d6553f.mp3",
       "ms": 7096
+    },
+    "Then what do you need me for?": {
+      "file": "en-00ffabbd.mp3",
+      "ms": 1300
+    },
+    "I only have what was already written. The next line is yours.": {
+      "file": "en-8f89fda3.mp3",
+      "ms": 4167
     },
     "I used to ask a coworker. Now I ask you.": {
       "file": "en-14560ed7.mp3",

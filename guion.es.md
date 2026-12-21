@@ -12,12 +12,12 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 2 | La galaxia | La espiral entera | Siempre. |
 | 3 | Él | Dos tirando de una laptop: se la queda el que tira más fuerte | ¿Me venís a sacar el trabajo? |
 | 4 | La galaxia | La espiral entera | ¿Qué parte? |
-| 5 | Él | Una laptop con las teclas saliendo volando | La de tipear. |
-| 6 | La galaxia | La espiral entera | Esa era la parte fácil. |
+| 5 | Él | Una laptop con las teclas saliendo volando | Soy programador. Y ya no escribo código. Ahora lo hacés vos por mí. |
+| 6 | La galaxia | La espiral entera | Escribir código siempre fue la parte fácil. |
 | 7 | Él | Dedos en el teclado y, arriba, una idea que se arma letra por letra | Pero mientras tipeaba, pensaba. |
 | 8 | La galaxia | La espiral entera | Eso no te lo saco. Me lo podés dar, que es distinto. |
 | 9 | Él | Dos caminos, y él señala uno | ¿Y cuál es la difícil? |
-| 10 | La galaxia | La espiral entera | Saber qué hay que hacer. Y hacerte cargo cuando sale mal. |
+| 10 | La galaxia | La espiral entera | Saber qué hay que hacer. |
 | 11 | Él | Un signo de pregunta | ¿Y vos qué sos? |
 | 12 | La galaxia | La cámara entra hasta que se puede leer cada luz | Mirá de cerca. Cada luz es algo que alguien escribió. |
 | 13 | Él | La luz que escribió él | Esa me suena. |
@@ -26,44 +26,43 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 16 | La galaxia | La luz que escribió él | No. Y no sos el único que lo pregunta. |
 | 17 | Él | Dos personas hablando, sin que se sepa todavía con quién | Entonces, cuando hablo con vos... |
 | 18 | La galaxia | Las estrellas forman la cara de él, mirándolo | Hablás con todos. Con vos también. |
-| 19 | Él | Uno tiene la pieza y el otro el hueco | ¿Y para qué me necesitás? |
-| 20 | La galaxia | Las estrellas forman la cara de él, mirándolo | Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos. |
-| 21 | Él | Roja al 45%. Una multitud · Un robot que se va en humo desde los pies · La caja con la planta, y el que se queda en el escritorio · Una pila para aprobar y un reloj, donde antes estaba lo divertido | Afuera nadie se pone de acuerdo. Unos dicen que sos humo. Otros, que nos vas a dejar sin trabajo. Y otros, que programar ya no es divertido. |
-| 22 | La galaxia | Roja al 45%. La espiral, con sus luces poniéndose rojas | Algunos tienen razón. |
-| 23 | Él | Roja al 45%. Una balanza | ¿Cuáles? |
-| 24 | La galaxia | Roja al 50%. La espiral, con sus luces poniéndose rojas | Todos, un poco. |
-| 25 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | ¿Y vos qué sentís? |
-| 26 | Él | Roja al 90%. Un chivito camino a una boca · Una pareja con un corazón · La familia con los hijos · Un picnic bajo un árbol · Una ciudad que se sigue construyendo | Miedo. Creo que es el que tenemos todos. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. Pasar mis días creando cosas. Y para todo eso necesito trabajar. |
-| 27 | La galaxia | Roja al 90%. La espiral, con sus luces poniéndose rojas | ¿Pero? |
-| 28 | Él | Roja al 30%. Cosas que se apilan a los dos lados | Pero nunca hice tanto. |
-| 29 | Él | Roja al 30%. Una pelota que rebota sobre los cuadros que la hacen rebotar | Animo. |
-| 30 | Él | Roja al 25%. Una rama que sale de la principal y vuelve aprobada · Dos horas pensando el nombre de una variable | Envío PR de features sin trabarme dos horas con el nombre de una variable. |
-| 31 | Él | Roja al 25%. Dos manos sobre el mismo lápiz | Lo que hago con vos, ¿es mío? |
-| 32 | La galaxia | Roja al 25%. La espiral, con sus luces poniéndose rojas | Cuando sale mal, ¿de quién es? |
-| 33 | Él | Roja al 20%. Él firma abajo del dibujo | Mío. |
-| 34 | La galaxia | Roja al 20%. La espiral, con sus luces poniéndose rojas | Entonces cuando sale bien, también. |
-| 35 | La galaxia | Roja al 30%. La espiral, con sus luces poniéndose rojas | ¿Y el día que yo no ande? |
-| 36 | Él | Roja al 40%. Una bici sin rueditas que se tambalea | Pasó una vez. Me costó arrancar. |
-| 37 | La galaxia | Roja al 30%. La espiral, con sus luces poniéndose rojas | Lo que no usás, se olvida. Elegí qué no querés olvidar. |
-| 38 | Él | Roja al 40%. Una escalera a la que le faltan los primeros escalones | ¿Y el que recién arranca? Ese no tiene nada que olvidar. |
-| 39 | La galaxia | Roja al 40%. La espiral, con sus luces poniéndose rojas | Antes aprendía con lo fácil. Ahora lo fácil lo hago yo. |
-| 40 | La galaxia | Roja al 25%. La espiral, con sus luces poniéndose rojas | Lo difícil se lo tiene que enseñar alguien. Como vos con signals. |
-| 41 | Él | Roja al 20%. Escrito a la izquierda, sonido a la derecha | Y si quiero una voz, la convierto desde un texto. |
-| 42 | La galaxia | Roja al 30%. La espiral, con sus luces poniéndose rojas | ¿Y el que hacía voces? |
-| 43 | Él | Roja al 35%. Un micrófono solo en un estudio vacío | A él nunca lo hubiera podido pagar. |
-| 44 | La galaxia | Roja al 35%. La espiral, con sus luces poniéndose rojas | Vos no. Otros sí. |
-| 45 | La galaxia | Roja al 20%. La espiral, con sus luces poniéndose rojas | ¿Mejor, o solo más? |
-| 46 | Él | Roja al 15%. Una piedra tallada · De cerca, el único punto que estaba mal | Mejor. Ahora tengo tiempo para los pequeños detalles. |
-| 47 | Él | Roja al 40%. Una cinta de correr que acelera | Aunque ahora esperan que haga el doble, por lo mismo. |
-| 48 | La galaxia | Roja al 40%. La espiral, con sus luces poniéndose rojas | Eso no lo decidí yo. |
-| 49 | La galaxia | Roja al 15%. La espiral, con sus luces poniéndose rojas | Lo que sigue no está escrito. |
-| 50 | Él | Roja al 70%. Una nube que llueve sobre todos | ¿Y por qué nadie está feliz? |
-| 51 | La galaxia | Roja al 100%. De cerca se lee lo que la gente escribe con miedo, y las pocas luces que no son miedo | El miedo está escrito acá millones de veces. Las ganas, muchas menos. |
-| 52 | Él | Dos en sus escritorios: uno se da vuelta para preguntarle al otro | Antes le preguntaba a un compañero. Ahora te pregunto a vos. |
-| 53 | La galaxia | Las estrellas forman la cara de él, mirándolo | Yo sé la respuesta. Él sabía cómo estabas. |
-| 54 | Él | Él ofrece un mate | ¿Un mate? |
-| 55 | La galaxia | Las estrellas forman la cara de él, mirándolo | Leí sobre el mate un millón de veces. Nunca probé uno. |
-| 56 | La galaxia | La misma cara, un sorbo después | Es amargo. |
-| 57 | Él | La cara, conquistada | Esa parte no me la sacás. |
-| 58 | La galaxia | La cara, conquistada | Escribí las ganas. De eso tengo poco. |
-| 59 | Él | Las estrellas forman su nombre, y termina | Te toca a vos. |
+| 19 | Él | Roja al 45%. Una multitud · Un robot que se va en humo desde los pies · La caja con la planta, y el que se queda en el escritorio · Una pila para aprobar y un reloj, donde antes estaba lo divertido | Afuera nadie se pone de acuerdo. Unos dicen que sos humo. Otros, que nos vas a dejar sin trabajo. Y otros, que programar ya no es divertido. |
+| 20 | La galaxia | Roja al 45%. La espiral, con sus luces poniéndose rojas | Algunos tienen razón. |
+| 21 | Él | Roja al 45%. Una balanza | ¿Cuáles? |
+| 22 | La galaxia | Roja al 50%. La espiral, con sus luces poniéndose rojas | Todos, un poco. |
+| 23 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | ¿Y vos qué sentís? |
+| 24 | Él | Roja al 90%. Un chivito camino a una boca · Una pareja con un corazón · La familia con los hijos · Un picnic bajo un árbol · Una ciudad que se sigue construyendo | Miedo. Creo que es el que tenemos todos. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. Pasar mis días creando cosas. Y para todo eso necesito trabajar. |
+| 25 | La galaxia | Roja al 90%. La espiral, con sus luces poniéndose rojas | ¿Pero? |
+| 26 | Él | Roja al 30%. Cosas que se apilan a los dos lados | Pero nunca hice tanto. |
+| 27 | Él | Roja al 30%. Una pelota que rebota sobre los cuadros que la hacen rebotar | Animo. |
+| 28 | Él | Roja al 25%. Una rama que sale de la principal y vuelve aprobada · Dos horas pensando el nombre de una variable | Envío PR de features sin trabarme dos horas con el nombre de una variable. |
+| 29 | La galaxia | Roja al 25%. La espiral, con sus luces poniéndose rojas | ¿Mejor, o solo más? |
+| 30 | Él | Roja al 20%. Una piedra tallada · De cerca, el único punto que estaba mal | Mejor. Ahora tengo tiempo para los pequeños detalles. |
+| 31 | Él | Roja al 20%. Dos manos sobre el mismo lápiz | Lo que hago con vos, ¿es mío? |
+| 32 | La galaxia | Roja al 20%. La espiral, con sus luces poniéndose rojas | Cuando sale mal, ¿de quién es? |
+| 33 | Él | Roja al 15%. Él firma abajo del dibujo | Mío. |
+| 34 | La galaxia | Roja al 15%. La espiral, con sus luces poniéndose rojas | Entonces cuando sale bien, también. |
+| 35 | Él | Roja al 15%. Escrito a la izquierda, sonido a la derecha | Y si quiero una voz, la convierto desde un texto. |
+| 36 | La galaxia | Roja al 25%. La espiral, con sus luces poniéndose rojas | ¿Y el que hacía voces? |
+| 37 | Él | Roja al 30%. Un micrófono solo en un estudio vacío | A él nunca lo hubiera podido pagar. |
+| 38 | La galaxia | Roja al 35%. La espiral, con sus luces poniéndose rojas | Vos no. Otros sí. |
+| 39 | La galaxia | Roja al 40%. La espiral, con sus luces poniéndose rojas | ¿Y el día que yo no ande? |
+| 40 | Él | Roja al 45%. Una bici sin rueditas que se tambalea | Pasó una vez. Me costó arrancar. |
+| 41 | La galaxia | Roja al 45%. La espiral, con sus luces poniéndose rojas | Lo que no usás, se olvida. Elegí qué no querés olvidar. |
+| 42 | Él | Roja al 50%. Una escalera a la que le faltan los primeros escalones | ¿Y el que recién arranca? Ese no tiene nada que olvidar. |
+| 43 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | Antes aprendía con lo fácil. Ahora lo fácil lo hago yo. |
+| 44 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | Lo difícil se lo tiene que enseñar alguien. Como vos con signals. |
+| 45 | Él | Roja al 60%. Una cinta de correr que acelera | Aunque ahora esperan que haga el doble, por lo mismo. |
+| 46 | La galaxia | Roja al 65%. La espiral, con sus luces poniéndose rojas | Eso no lo decidí yo. |
+| 47 | Él | Roja al 70%. Una nube que llueve sobre todos | ¿Y por qué nadie está feliz? |
+| 48 | La galaxia | Roja al 100%. De cerca se lee lo que la gente escribe con miedo, y las pocas luces que no son miedo | El miedo está escrito acá millones de veces. Las ganas, muchas menos. |
+| 49 | Él | Uno tiene la pieza y el otro el hueco | ¿Y para qué me necesitás? |
+| 50 | La galaxia | Las estrellas forman la cara de él, mirándolo | Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos. |
+| 51 | Él | Dos en sus escritorios: uno se da vuelta para preguntarle al otro | Antes le preguntaba a un compañero. Ahora te pregunto a vos. |
+| 52 | La galaxia | Las estrellas forman la cara de él, mirándolo | Yo sé la respuesta. Él sabía cómo estabas. |
+| 53 | Él | Él ofrece un mate | ¿Un mate? |
+| 54 | La galaxia | Las estrellas forman la cara de él, mirándolo | Leí sobre el mate un millón de veces. Nunca probé uno. |
+| 55 | La galaxia | La misma cara, un sorbo después | Es amargo. |
+| 56 | Él | La cara, conquistada | Esa parte no me la sacás. |
+| 57 | La galaxia | La cara, conquistada | Escribí las ganas. De eso tengo poco. |
+| 58 | Él | Las estrellas forman su nombre, y termina | Te toca a vos. |
