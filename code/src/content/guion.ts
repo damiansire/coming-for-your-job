@@ -59,11 +59,11 @@ const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: stri
   en: {
     title: '# AI is coming for your job. Which part? The script',
     intro: [
-      'The whole talk, line by line, in English. The Spanish one is in [guion.es.md](guion.es.md).',
+      'The whole talk, line by line, in English. "Red" is how much of the galaxy has turned red.',
       '',
-      'To propose a change to a line, edit it here and open a pull request: Damián says yes or no to the exact text, and',
-      'moves it into the code himself. This file is generated from `code/src/content/galaxy-talk.ts`, so a check fails on',
-      'a pull request that edits it: that is expected. "Red" is how much of the galaxy has turned red.'
+      'If you think a line is worth changing, open an issue, or edit it here and open a pull request. Damián says yes or',
+      'no to the exact text and moves it into the code himself. This file is generated from',
+      '`code/src/content/galaxy-talk.ts`, so a check fails on a pull request that edits it: that is expected.'
     ].join('\n'),
     head: ['#', 'Who speaks', 'What the galaxy draws', 'Line'],
     red: (percent) => `${percent}% red`
@@ -71,11 +71,11 @@ const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: stri
   es: {
     title: '# AI is coming for your job. Which part? El guion',
     intro: [
-      'La charla entera, línea por línea, en español. La versión en inglés está en [guion.en.md](guion.en.md).',
+      'La charla entera, línea por línea, en español. «Roja» es cuánto de la galaxia se puso roja.',
       '',
-      'Para proponer un cambio a una línea, editala acá y abrí un pull request: Damián dice sí o no al texto exacto y lo',
-      'pasa él al código. Este archivo se genera desde `code/src/content/galaxy-talk.ts`, así que un control falla en el',
-      'pull request que lo edita: es lo esperado. «Roja» es cuánto de la galaxia se puso roja.'
+      'Si creés que vale la pena cambiar una línea, abrí un issue, o editala acá y abrí un pull request. Damián dice sí o',
+      'no al texto exacto y lo pasa él al código. Este archivo se genera desde `code/src/content/galaxy-talk.ts`, así que',
+      'un control falla en el pull request que lo edita: es lo esperado.'
     ].join('\n'),
     head: ['#', 'Quién habla', 'Qué se dibuja en la galaxia', 'Texto'],
     red: (percent) => `Roja al ${percent}%`

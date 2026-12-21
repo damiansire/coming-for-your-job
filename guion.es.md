@@ -1,10 +1,10 @@
 # AI is coming for your job. Which part? El guion
 
-La charla entera, línea por línea, en español. La versión en inglés está en [guion.en.md](guion.en.md).
+La charla entera, línea por línea, en español. «Roja» es cuánto de la galaxia se puso roja.
 
-Para proponer un cambio a una línea, editala acá y abrí un pull request: Damián dice sí o no al texto exacto y lo
-pasa él al código. Este archivo se genera desde `code/src/content/galaxy-talk.ts`, así que un control falla en el
-pull request que lo edita: es lo esperado. «Roja» es cuánto de la galaxia se puso roja.
+Si creés que vale la pena cambiar una línea, abrí un issue, o editala acá y abrí un pull request. Damián dice sí o
+no al texto exacto y lo pasa él al código. Este archivo se genera desde `code/src/content/galaxy-talk.ts`, así que
+un control falla en el pull request que lo edita: es lo esperado.
 
 | # | Quién habla | Qué se dibuja en la galaxia | Texto |
 | --- | --- | --- | --- |

@@ -8,8 +8,9 @@ somebody wrote, and while he talks the stars draw what he says. It is in English
 It is published at **https://damiansire.com/coming-for-your-job/**. The home page of damiansire.com is the same talk,
 opening with his name.
 
-The whole script, line by line, with who speaks and what the stars draw: **[guion.en.md](guion.en.md)** in English and
-**[guion.es.md](guion.es.md)** in Spanish. To suggest a change to the talk, that is the file to edit.
+The whole script, line by line, with who speaks and what the stars draw, is in one file per language. Read the one in
+yours: **[guion.en.md](guion.en.md)** in English, **[guion.es.md](guion.es.md)** in Spanish. If you think a line is
+worth changing, open an issue or a pull request on that file.
 
 ![The stars draw a smiling developer typing on a laptop while he says "The typing."](code/docs/drawing.png)
 

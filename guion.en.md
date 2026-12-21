@@ -1,10 +1,10 @@
 # AI is coming for your job. Which part? The script
 
-The whole talk, line by line, in English. The Spanish one is in [guion.es.md](guion.es.md).
+The whole talk, line by line, in English. "Red" is how much of the galaxy has turned red.
 
-To propose a change to a line, edit it here and open a pull request: Damián says yes or no to the exact text, and
-moves it into the code himself. This file is generated from `code/src/content/galaxy-talk.ts`, so a check fails on
-a pull request that edits it: that is expected. "Red" is how much of the galaxy has turned red.
+If you think a line is worth changing, open an issue, or edit it here and open a pull request. Damián says yes or
+no to the exact text and moves it into the code himself. This file is generated from
+`code/src/content/galaxy-talk.ts`, so a check fails on a pull request that edits it: that is expected.
 
 | # | Who speaks | What the galaxy draws | Line |
 | --- | --- | --- | --- |

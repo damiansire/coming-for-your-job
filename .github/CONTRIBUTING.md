@@ -15,8 +15,9 @@ npm run verify   # tsc --noEmit + vitest + astro build, the same gate CI runs
 
 ## Changing what the talk says
 
-The words are Damián's. To suggest a new line or a different one, edit it in [guion.en.md](../guion.en.md) or
-[guion.es.md](../guion.es.md) and open a pull request: no code needed. It goes in only if he says yes to that exact
+The words are Damián's. Read the script in your language, [guion.en.md](../guion.en.md) or
+[guion.es.md](../guion.es.md). If you think a line is worth changing, open an issue, or edit it there and open a pull
+request: no code needed. It goes in only if he says yes to that exact
 text, and he moves it into the code himself. Those files are generated from `code/src/content/galaxy-talk.ts`, so the
 check fails on a pull request that edits them by hand: that is expected. If you do change the code, `npm run guion`
 writes them again. Changing a line also leaves it without a voice until it is recorded again: the tests will say so.
