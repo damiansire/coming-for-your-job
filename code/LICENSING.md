@@ -22,7 +22,7 @@ What the talk says and how it looks is under
 
 You can share them, crediting Damián Sire and linking to https://damiansire.com/coming-for-your-job/. You cannot sell
 them or publish changed versions of them. As the one exception, you may change them in a fork of this repository to
-propose that change here, in a pull request: see [CONTRIBUTING.md](../.github/CONTRIBUTING.md).
+propose that change here, in a pull request.
 
 ## The fonts: SIL Open Font License 1.1
 
