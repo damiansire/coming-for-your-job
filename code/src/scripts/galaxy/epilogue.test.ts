@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { flightAt, glintAt, glints, grainOf, pointOf, polarOf, shineAt, turnTo, type Polar, type Room } from './epilogue';
+import { aroundHim, flightAt, glintAt, glints, grainOf, pointOf, polarOf, shineAt, turnTo, type Polar, type Room, type Standing } from './epilogue';
+import type { Point } from './shapes';
 
 const KEYS = Array.from({ length: 4000 }, (_, key) => key);
 const ROOM: Room = { x: 800, y: 220, rx: 640, ry: 126 };
@@ -40,6 +41,44 @@ describe('the stars that flash', () => {
     expect(seen.every((size) => Number.isInteger(size) && size >= 0 && size <= 3)).toBe(true);
     expect(Math.max(...seen)).toBe(3);
     expect(seen.filter((size) => size > 0).length / seen.length).toBeLessThan(0.15);
+  });
+});
+
+describe('the turn a new star gives round him', () => {
+  // On a wide screen the line is beside him, and on a phone it is over his head.
+  const laptop = { him: { x: 1345, y: 709, tall: 315 }, from: { x: 1093, y: 525 } };
+  const phone = { him: { x: 295, y: 759, tall: 186 }, from: { x: 351, y: 397 } };
+  const wayOf = ({ from, him }: { readonly from: Point; readonly him: Standing }) => Array.from({ length: 201 }, (_, step) => aroundHim(step / 200, from, him));
+
+  it.each([['on a laptop', laptop], ['on a phone', phone]])('starts on the line and ends over his head, %s', (_, { from, him }) => {
+    const start = aroundHim(0, from, him);
+    const end = aroundHim(1, from, him);
+    expect(start.x).toBeCloseTo(from.x);
+    expect(start.y).toBeCloseTo(from.y);
+    expect(end.y).toBeLessThan(him.y - him.tall);
+  });
+
+  it.each([['on a laptop', laptop], ['on a phone', phone]])('goes by both sides of him, behind him and in front, %s', (_, where) => {
+    const way = wayOf(where).slice(60);
+    const { x, y, tall } = where.him;
+    // By the second side it is already climbing over his head.
+    const isBesideHim = ({ y: at }: Point): boolean => at < y && at > y - tall * 1.25;
+    expect(way.some((pass) => isBesideHim(pass) && pass.x < x - tall * 0.3)).toBe(true);
+    expect(way.some((pass) => isBesideHim(pass) && pass.x > x + tall * 0.3)).toBe(true);
+    const acrossHim = way.filter((pass) => isBesideHim(pass) && Math.abs(pass.x - x) < tall * 0.15);
+    expect(acrossHim.some(({ isInFront }) => isInFront)).toBe(true);
+    expect(acrossHim.some(({ isInFront }) => !isInFront)).toBe(true);
+  });
+
+  it('stays on the screen of a phone, but for the tip of the turn', () => {
+    for (const { x } of wayOf(phone)) {
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(390 + 6);
+    }
+  });
+
+  it('never goes over what is under his feet', () => {
+    for (const where of [laptop, phone]) for (const { y } of wayOf(where)) expect(y).toBeLessThan(where.him.y + 1);
   });
 });
 

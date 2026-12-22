@@ -99,6 +99,32 @@ const smooth = (t: number): number => {
   return share * share * (3 - 2 * share);
 };
 
+/** Whoever is standing by the line: where his feet are, and how tall he is. */
+export interface Standing extends Point {
+  readonly tall: number;
+}
+
+export interface Pass extends Point {
+  /** On this side of him, or behind him. */
+  readonly isInFront: boolean;
+}
+
+/**
+ * Before it goes up, a new star goes round him, from his feet to over his head. In shares of the way, how long it takes to get
+ * to him and when it starts to climb. In shares of his height, how wide and how open the turn is, and from where to where it goes.
+ */
+const CLIMB = { joins: 0.5, starts: 0.28, turns: 1.2, across: 0.5, down: 0.13, low: 0.16, high: 1.24 } as const;
+
+export function aroundHim(t: number, from: Point, him: Standing): Pass {
+  // It comes in by the side it was written on, and goes on the way the galaxy turns: behind him from the left, in front from the right.
+  const angle = (from.x < him.x ? Math.PI : 0) + TURN * CLIMB.turns * Math.max(0, t) ** 1.3;
+  const height = CLIMB.low + (CLIMB.high - CLIMB.low) * smooth((t - CLIMB.starts) / (1 - CLIMB.starts));
+  const round = pointOf({ angle, reach: 1 }, { x: him.x, y: him.y - him.tall * height, rx: him.tall * CLIMB.across, ry: him.tall * CLIMB.down });
+  // Always between the line and the turn, so it stays on the screen however narrow that is.
+  const joined = smooth(t / CLIMB.joins);
+  return { x: from.x + (round.x - from.x) * joined, y: from.y + (round.y - from.y) * joined, isInFront: Math.sin(angle) > 0 };
+}
+
 /** Less than this and it would look dropped there. It goes once more round the name. */
 const SHORTEST_WAY = TURN / 3;
 

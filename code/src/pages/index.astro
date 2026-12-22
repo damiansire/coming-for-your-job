@@ -124,6 +124,9 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
         )}
       </div>
 
+      <!-- The same sky, on this side of him: the few stars that go over his legs while the rest hold him up. -->
+      <canvas class="sky" id="sky-over" width="0" height="0" aria-hidden="true"></canvas>
+
       <div class="controls">
         <p class="closing" id="closing" data-quiet>{copy.closing}</p>
         <nav class="links" data-aside data-quiet aria-label="Damián Sire">
@@ -215,7 +218,7 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   @media (prefers-reduced-motion: no-preference) { .stage { transition: background-color .5s ease-out; } }
   .stage :focus-visible { outline-color: var(--paper); }
 
-  .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
   .who { position: absolute; top: var(--edge); left: var(--edge); }
   .who h1 { font: 700 clamp(20px, 1.5vw, 32px)/1.1 var(--f-sub); font-stretch: 87%; }
@@ -356,10 +359,15 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   }
   .planet-rim { fill: none; stroke: var(--canary); stroke-width: 4; stroke-linecap: round; }
   .night-only { opacity: 0; }
-  .stage[data-sky="name"] .night-only { opacity: 1; }
+  .stage[data-night] .night-only { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) { .night-only { transition: opacity 1.6s ease-out; } }
   .figure { position: absolute; inset: 0 0 auto; height: var(--him); }
   .figure :global(.op-slot) { position: absolute; inset: 0; }
+  /* She has him: his shadow stays on the ground and nobody can grab him. What is written gets the outline that everything
+     drawn on this page has, because it is over three colours in a row. */
+  .stage[data-ride]:not([data-ride="planet"]) .figure :global(.op-shadow) { visibility: hidden; }
+  .stage[data-ride] :is(.sign, .figure :global(.op-hit)) { pointer-events: none; }
+  .stage[data-ride] :is(.star, .quiet) { text-shadow: 1.5px 0 var(--over), -1.5px 0 var(--over), 0 1.5px var(--over), 0 -1.5px var(--over); }
 
   /* On his right, where there is only sky. When the edge would cut it there, it goes on his left. */
   .sign {
@@ -473,11 +481,15 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
 
   /* ---------- The last screen ---------- */
 
-  /* Night falls for good, and slowly. His jacket keeps the blue the sky had while they talked. */
-  .stage[data-sky="name"] { background: var(--night); }
-  @media (prefers-reduced-motion: no-preference) { .stage[data-sky="name"] { transition-duration: 1.6s; } }
+  /* Night falls for good. On the way here it does so behind the colours the sky draws, so nobody sees it change. His jacket
+     keeps the blue the sky had while they talked. */
+  .stage[data-night] { background: var(--night); }
+  @media (prefers-reduced-motion: no-preference) {
+    .stage[data-night] { transition-duration: 1.6s; }
+    .stage[data-ride] { transition: none; }
+  }
   /* His hair and his trousers are darker than this sky. The edge he gets while he is carried around, in blue. */
-  .stage[data-sky="name"] .figure :global(.op-slot:not([data-grabbing], [data-turned]) :is(.op-front, .x-legs) .op-edge) { visibility: visible; stroke: var(--blue); }
+  .stage[data-night] .figure :global(.op-slot:not([data-grabbing], [data-turned]) :is(.op-front, .x-legs) .op-edge) { visibility: visible; stroke: var(--blue); }
 
   .after {
     --row: clamp(40px, 5.2svh, 60px);

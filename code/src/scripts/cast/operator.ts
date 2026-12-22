@@ -55,6 +55,8 @@ export interface OperatorHandle {
   onMotion(listener: () => void): () => void;
   /** A hop on the rig's own layer, landing through impacto. */
   hop(height: number): void;
+  /** Something holds him up this high for this long, and lets go. His shadow stays on the ground. */
+  float(height: number, seconds: number): void;
   dispose(): void;
 }
 
@@ -95,6 +97,8 @@ const GAZE = { maxX: 7, maxY: 5, reachPx: 240, farEye: 0.75, ease: 0.25 } as con
 const BLINK_SECONDS = [2, 6] as const;
 const SIP_SECONDS = [9, 14] as const;
 const LIFE_START_SECONDS = 0.1;
+/** How long he takes to come down from wherever something let go of him. */
+export const FALL_SECONDS = 0.22;
 const DRAG_START_UNITS = 12;
 const DRAG = { maxX: 150, maxLift: 190, lean: 0.14, maxLean: 24, gravity: 2400, follow: 14, dustSpeed: 260 } as const;
 const MAX_FX_NODES = 14;
@@ -723,6 +727,12 @@ export function attachOperator(root: HTMLElement, options: OperatorOptions): Ope
   if (mouth !== null) gsap.set(mouth, { svgOrigin: '-24 -182', smoothOrigin: false });
   startLife();
 
+  const touchDown = (): void => {
+    const feet = localToClient(0, 0);
+    if (feet !== null) impacto(feet.x, feet.y, 0.6);
+    raiseDust();
+  };
+
   return {
     root,
     pose,
@@ -762,11 +772,16 @@ export function attachOperator(root: HTMLElement, options: OperatorOptions): Ope
         .timeline({ defaults: { overwrite: 'auto' } })
         .to(rig, { y: -height, duration: 0.16, ease: 'power2.out' })
         .to(rig, { y: 0, duration: 0.16, ease: 'power2.in' })
-        .call(() => {
-          const feet = localToClient(0, 0);
-          if (feet !== null) impacto(feet.x, feet.y, 0.6);
-          raiseDust();
-        });
+        .call(touchDown);
+    },
+    float(height, seconds) {
+      if (options.still) return;
+      gsap
+        .timeline({ defaults: { overwrite: 'auto' } })
+        .to(rig, { y: -height, duration: seconds * 0.55, ease: 'sine.inOut' })
+        .to(rig, { y: -height * 0.86, duration: seconds * 0.45, ease: 'sine.inOut' })
+        .to(rig, { y: 0, duration: FALL_SECONDS, ease: 'power2.in' })
+        .call(touchDown);
     },
     dispose() {
       disposed = true;

@@ -2,7 +2,7 @@
 // which goes up and joins them. Each one takes the place of a star of the galaxy and turns with it. It knows nothing else
 // about the sky: that is lent to it on every frame.
 
-import { flightAt, pointOf, polarOf, type Polar, type Room } from './epilogue';
+import { aroundHim, flightAt, pointOf, polarOf, type Pass, type Polar, type Room, type Standing } from './epilogue';
 import { crosses } from './room';
 import type { Orbit, Point } from './shapes';
 import type { Box } from './sky';
@@ -28,10 +28,12 @@ export interface Lights {
   settle(sky: Around, places: readonly Polar[], pick: (near: Point, taken: ReadonlySet<Orbit>) => Orbit | null, afresh: boolean): void;
   /** The last screen opens or closes. */
   open(isOpen: boolean): void;
-  /** Something just written leaves this point as a star. It still needs to be settled. Landed is told where it did. */
-  receive(text: string, from: Point, landed: (at: Point) => void): void;
+  /** Something just written leaves this point as a star and goes round him before it goes up. It still needs to be settled. Landed is told where it did. */
+  receive(text: string, from: Point, him: Standing, landed: (at: Point) => void): void;
   /** Where the star on its way is, or null when there is none. */
   traveller(): Point | null;
+  /** Whether there is one going round him, which needs the canvas that goes over him. */
+  isRoundHim(): boolean;
   /** Whoever points at a light reads it. */
   pointAt(point: Point | null): void;
   step(dt: number, sky: Around): void;
@@ -43,6 +45,14 @@ export interface Lights {
 type Side = 'right' | 'left' | 'above' | 'below';
 const SIDES: readonly Side[] = ['right', 'left', 'above', 'below'];
 
+interface Route {
+  /** Where it was written. */
+  readonly from: Point;
+  readonly him: Standing;
+  /** Over his head, from where it goes up. */
+  readonly leaves: Point;
+}
+
 interface Light {
   text: string;
   readonly isOwn: boolean;
@@ -50,8 +60,8 @@ interface Light {
   orbit: Orbit | null;
   /** Seconds since its turn came. Below zero it still waits for it. */
   age: number;
-  /** Where it was written. Null for the ones that were here before the screen opened. */
-  from: Point | null;
+  /** The way it comes by. Null for the ones that were here before the screen opened. */
+  route: Route | null;
   landed: ((at: Point) => void) | null;
   /** How much of what it says can be read, 0 to 1, and on which side of it. */
   told: number;
@@ -68,10 +78,13 @@ const STAR = { path: 'M0 -46 C5 -15 15 -5 46 0 C15 5 5 15 0 46 C-5 15 -15 5 -46 
 const SIZE = { common: 7, own: 10.5, leaving: 17 } as const;
 /** The first one comes once the name is set, and the rest one after another. */
 const ARRIVAL = { first: 1.5, every: 0.5, grows: 0.5 } as const;
-export const FLIGHT_SECONDS = 3.2;
+/** Once round him, and the rest of the way. It is already going up while it finishes the turn, so it never stops in between. */
+const CLIMB_SECONDS = 2.3;
+const GOES_UP = { at: 1.9, blends: 0.8 } as const;
+const FLIGHT_SECONDS = GOES_UP.at + 3.2;
 /** How far out it goes round the name, when the screen is wide enough for it. */
 const CRUISE = { reach: 1.22, edge: 18 } as const;
-const TRAIL = { dots: 18, apart: 0.0105, size: 3.6 } as const;
+const TRAIL = { dots: 18, apart: 0.034, size: 3.6 } as const;
 const PING = { seconds: 1.1, reach: 34 } as const;
 /** The line between two of them: dots, like the one on the page it was written on. */
 const TIE = { after: 0.2, seconds: 0.7, dot: 1.05, step: 6.6, gap: 13, ink: 0.6 } as const;
@@ -99,7 +112,16 @@ const pop = (t: number): number => {
   return 1 + 2.2 * back ** 3 + 1.2 * back ** 2;
 };
 
-export function createLights(context: CanvasRenderingContext2D, options: { readonly still: boolean; readonly star: string; readonly words: string; readonly font: string }): Lights {
+interface Options {
+  readonly still: boolean;
+  readonly star: string;
+  readonly words: string;
+  readonly font: string;
+  /** The canvas that goes over him, if there is one. */
+  readonly over: CanvasRenderingContext2D | null;
+}
+
+export function createLights(context: CanvasRenderingContext2D, options: Options): Lights {
   const star = new Path2D(STAR.path);
   let lights: Light[] = [];
   let isOpen = false;
@@ -112,18 +134,24 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
   let travelling: Point | null = null;
 
   /** Seconds since it is in its place. */
-  const atHome = ({ age, from }: Light): number => (from === null ? age : age - FLIGHT_SECONDS);
-  const isFlying = (light: Light): boolean => light.from !== null && light.age < FLIGHT_SECONDS;
+  const atHome = ({ age, route }: Light): number => (route === null ? age : age - FLIGHT_SECONDS);
+  const isFlying = (light: Light): boolean => light.route !== null && light.age < FLIGHT_SECONDS;
 
   const placeOf = (light: Light, sky: Around): Point | null => {
     if (light.orbit === null) return null;
     const home = sky.place(light.orbit);
-    return light.from !== null && isFlying(light) ? alongTheWay(light.from, home, light.age / FLIGHT_SECONDS, sky) : home;
+    return light.route !== null && isFlying(light) ? alongTheWay(light.route, home, light.age, sky) : home;
   };
 
-  const alongTheWay = (from: Point, home: Point, t: number, { room, width }: Around): Point => {
+  /** Where it is this long after it was written: round him first, then up and round the name. */
+  const alongTheWay = ({ from, him, leaves }: Route, home: Point, seconds: number, { room, width }: Around): Pass => {
+    const round = aroundHim(seconds / CLIMB_SECONDS, from, him);
+    if (seconds < GOES_UP.at) return round;
     const cruise = Math.min(CRUISE.reach, (width / 2 - CRUISE.edge) / room.rx);
-    return pointOf(flightAt(t, polarOf(from, room), polarOf(home, room), cruise), room);
+    const up = pointOf(flightAt((seconds - GOES_UP.at) / (FLIGHT_SECONDS - GOES_UP.at), polarOf(leaves, room), polarOf(home, room), cruise), room);
+    const share = within((seconds - GOES_UP.at) / GOES_UP.blends);
+    const eased = share * share * (3 - 2 * share);
+    return { x: round.x + (up.x - round.x) * eased, y: round.y + (up.y - round.y) * eased, isInFront: round.isInFront && share < 0.5 };
   };
 
   const isInSight = (at: Point, taken: ReadonlySet<Orbit>, sky: Around): boolean => {
@@ -220,15 +248,16 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
     boxes = taken;
   };
 
-  const paintStar = ({ x, y }: Point, reach: number, turn: number, alpha: number): void => {
+  const paintStar = ({ x, y }: Point, reach: number, turn: number, alpha: number, on = context): void => {
     if (reach < 0.2) return;
-    context.save();
-    context.globalAlpha = alpha;
-    context.translate(x, y);
-    context.rotate(turn);
-    context.scale(reach / STAR.reach, reach / STAR.reach);
-    context.fill(star);
-    context.restore();
+    on.save();
+    on.globalAlpha = alpha;
+    on.fillStyle = options.star;
+    on.translate(x, y);
+    on.rotate(turn);
+    on.scale(reach / STAR.reach, reach / STAR.reach);
+    on.fill(star);
+    on.restore();
   };
 
   /** The dotted line that ties two lights, as far as it has got from the first one. */
@@ -251,23 +280,26 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
     context.fill();
   };
 
-  const fly = (light: Light, from: Point, sky: Around): void => {
+  /** Each dot of its trail goes over him or behind him by itself, or the trail would jump from one side to the other whole. */
+  const fly = (light: Light, route: Route, sky: Around): void => {
     if (light.orbit === null) return;
     const home = sky.place(light.orbit);
-    const t = light.age / FLIGHT_SECONDS;
-    context.globalAlpha = shown;
-    context.beginPath();
-    for (let dot = 1; dot <= TRAIL.dots; dot += 1) {
-      const then = t - dot * TRAIL.apart;
-      if (then <= 0) break;
-      const { x, y } = alongTheWay(from, home, then, sky);
-      const radius = TRAIL.size * sky.scale * (1 - dot / (TRAIL.dots + 1));
-      context.moveTo(x + radius, y);
-      context.arc(x, y, radius, 0, Math.PI * 2);
+    const sideOf = ({ isInFront }: Pass): CanvasRenderingContext2D => (isInFront ? (options.over ?? context) : context);
+    for (let dot = TRAIL.dots; dot > 0; dot -= 1) {
+      const then = light.age - dot * TRAIL.apart;
+      if (then <= 0) continue;
+      const at = alongTheWay(route, home, then, sky);
+      const on = sideOf(at);
+      on.globalAlpha = shown;
+      on.fillStyle = options.star;
+      on.beginPath();
+      on.arc(at.x, at.y, TRAIL.size * sky.scale * (1 - dot / (TRAIL.dots + 1)), 0, Math.PI * 2);
+      on.fill();
     }
-    context.fill();
+    const t = light.age / FLIGHT_SECONDS;
+    const at = alongTheWay(route, home, light.age, sky);
     const size = SIZE.leaving + (SIZE.own - SIZE.leaving) * within(t * 1.6);
-    paintStar(alongTheWay(from, home, t, sky), size * sky.scale, (t - 1) * Math.PI * 1.5, shown);
+    paintStar(at, size * sky.scale, (t - 1) * Math.PI * 1.5, shown, sideOf(at));
   };
 
   const ping = (at: Point, share: number, scale: number): void => {
@@ -282,7 +314,7 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
     if (light.box === null) return;
     const letters = Array.from(wordsOf(light, sky));
     // What has just been left writes itself. The rest was already written.
-    const so = light.from === null ? letters.length : Math.floor((atHome(light) - WORDS.after) / LETTER_SECONDS);
+    const so = light.route === null ? letters.length : Math.floor((atHome(light) - WORDS.after) / LETTER_SECONDS);
     context.globalAlpha = shown * light.here * light.told * (light.isOwn ? WORDS.own : WORDS.common);
     context.fillText(letters.slice(0, so).join(''), light.box.left, light.box.top + light.box.height / 2);
   };
@@ -298,7 +330,7 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
           return had;
         }
         const age = options.still ? Infinity : -(ARRIVAL.first + index * ARRIVAL.every);
-        return { text, isOwn, orbit: null, age, from: null, landed: null, told: 0, side: 'right', box: null, here: 1, isLeaving: false };
+        return { text, isOwn, orbit: null, age, route: null, landed: null, told: 0, side: 'right', box: null, here: 1, isLeaving: false };
       });
       const gone = lights.filter((light) => !next.includes(light));
       for (const light of gone) light.isLeaving = true;
@@ -334,7 +366,7 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
         lights = lights.filter(({ isLeaving }) => !isLeaving);
         lights.forEach((light, index) => {
           light.age = options.still ? Infinity : -(ARRIVAL.first + index * ARRIVAL.every);
-          light.from = null;
+          light.route = null;
           light.told = 0;
           light.orbit = null;
         });
@@ -342,12 +374,14 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
       isOpen = next;
       if (options.still) shown = next ? 1 : 0;
     },
-    receive(text, from, landed) {
-      const light: Light = { text, isOwn: true, orbit: null, age: options.still ? Infinity : 0, from, landed: options.still ? null : landed, told: 0, side: 'right', box: null, here: 1, isLeaving: false };
+    receive(text, from, him, landed) {
+      const route = { from, him, leaves: aroundHim(1, from, him) };
+      const light: Light = { text, isOwn: true, orbit: null, age: options.still ? Infinity : 0, route, landed: options.still ? null : landed, told: 0, side: 'right', box: null, here: 1, isLeaving: false };
       lights = [...lights.filter(({ isLeaving }) => !isLeaving), light, ...lights.filter(({ isLeaving }) => isLeaving)];
       if (options.still) landed(from);
     },
     traveller: () => travelling,
+    isRoundHim: () => shown > 0 && lights.some(({ route, age, isLeaving }) => route !== null && !isLeaving && age < GOES_UP.at + GOES_UP.blends + TRAIL.dots * TRAIL.apart),
     pointAt(point) {
       pointer = point;
     },
@@ -366,9 +400,9 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
           travelling = placeOf(light, sky);
           continue;
         }
-        const { landed, from } = light;
+        const { landed, route } = light;
         light.landed = null;
-        landed(placeOf(light, sky) ?? from ?? sky.room);
+        landed(placeOf(light, sky) ?? route?.from ?? sky.room);
       }
       if (shown > 0) tell(dt, sky);
       else boxes = [];
@@ -391,15 +425,15 @@ export function createLights(context: CanvasRenderingContext2D, options: { reado
       lights.forEach((light, index) => {
         const at = placeOf(light, sky);
         if (at === null) return;
-        if (light.from !== null && isFlying(light)) {
-          fly(light, light.from, sky);
+        if (light.route !== null && isFlying(light)) {
+          fly(light, light.route, sky);
           return;
         }
         const home = atHome(light);
-        const grown = light.from === null ? pop(home / ARRIVAL.grows) : 1;
+        const grown = light.route === null ? pop(home / ARRIVAL.grows) : 1;
         const breath = options.still ? 1 : 1 + Math.sin(since * 1.7 + index) * 0.09;
         paintStar(at, (light.isOwn ? SIZE.own : SIZE.common) * scale * grown * breath * light.here, 0, shown);
-        if (light.from !== null && home < PING.seconds) ping(at, home / PING.seconds, scale);
+        if (light.route !== null && home < PING.seconds) ping(at, home / PING.seconds, scale);
       });
       context.font = `500 ${pxOf(sky).toFixed(1)}px ${options.font}`;
       context.textAlign = 'left';

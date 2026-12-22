@@ -6,15 +6,16 @@ import { gsap, onMotionBranch } from '../core/motion';
 import { byId, find } from '../core/dom';
 import { leaveSight, onScreen, standing } from '../core/journey';
 import { firstLang } from '../core/lang';
-import { tokens } from '../core/tokens';
+import { tokens, type TokenName } from '../core/tokens';
 import { fetchOnTheWay } from '../core/prefetch';
 import { keepGoingUnseen } from '../core/unseen';
 import { countMilestone, countVisit } from '../core/visits';
 import { giveMouth } from '../cast/mouth';
-import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHandle } from '../cast/operator';
+import { attachAllOperators, disposeAllOperators, FALL_SECONDS, operatorFor, type OperatorHandle } from '../cast/operator';
 import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase } from '../../content/galaxy-talk';
 import { DISPLAY } from '../../content/strings';
 import type { Polar } from './epilogue';
+import type { Around, Way } from './ride';
 import { TALK_VIEW, type View } from './shapes';
 import { createSky, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle, type Writing } from './sky';
 import { printFace, printName, printScene, type Expression, type Print } from './print';
@@ -25,10 +26,12 @@ import { createTurn } from './turn';
 import { letterTimes, SILENT_LETTER_MS, spread, type Pace } from './typing';
 import { clipOf, createVoice } from './voice';
 import { stretchOf } from './timeline';
+import { createVoyage } from './voyage';
 import { createWishForm } from './wish-form';
 
 const stage = byId('stage', HTMLElement);
 const canvas = byId('sky', HTMLCanvasElement);
+const over = byId('sky-over', HTMLCanvasElement);
 const galaxyLine = byId('galaxy-line', HTMLElement);
 const hisLine = byId('his-line', HTMLElement);
 const heard = byId('heard', HTMLElement);
@@ -47,6 +50,7 @@ const backLabel = byId('back-label', HTMLElement);
 const forwardLabel = byId('forward-label', HTMLElement);
 const langKey = byId('lang', HTMLButtonElement);
 const world = byId('world', HTMLElement);
+const figure = find(world, '.figure', HTMLElement);
 const planet = find(world, '.planet-art', SVGGElement);
 /** The sign to the talks, stuck in his planet. Only where there are talks to go to: damiansire.com, not this repo alone. */
 const signFound = document.getElementById('talks');
@@ -100,6 +104,11 @@ const LEAVING_MS = { galaxy: 420, picture: 1050 } as const;
 const LOOK_UP_SECONDS = 0.7;
 const GLANCE_SECONDS = 0.08;
 const NOD = { sq: 1.4, head: 70 } as const;
+/** What somebody writes moves him, and not only in one sense: the star goes round him and takes him off the ground. In seconds, and in the units he is drawn in. */
+const MOVED = { after: 0.75, seconds: 1.5, height: 34 } as const;
+const FIGURE_UNITS = 330;
+/** What he says goes up with him, and it keeps this far from the line it would touch on a phone. */
+const RISING_GAP = 5;
 
 const closenessOf = (beat: Beat): Closeness => (beat.sky === 'words' || beat.sky === 'few' ? 'reading' : beat.sky === 'mine' ? 'his' : 'far');
 function figureOf(beat: Beat): Figure {
@@ -142,7 +151,7 @@ const voice = createVoice();
 const turn = createTurn(
   (ms) => {
     onward?.kill();
-    onward = gsap.delayedCall(ms / 1000, () => say(at + 1));
+    onward = gsap.delayedCall(ms / 1000, goToTheNext);
   },
   () => (sky?.settlesIn() ?? 0) * 1000
 );
@@ -156,6 +165,18 @@ const LIGHTS_BESIDE = lightsAt([0.472, 1.18], [0.555, 1.36], [0.617, 1.18], [0.6
 const LIGHTS_ABOVE = lightsAt([0.597, 1.3], [0.665, 1.12], [0.728, 1.36], [0.79, 1.14], [0.855, 1.32], [0.917, 1.16], [0.18, 1.2]);
 /** On a short one there is no room to read anything over the name but the first ones, so they go down its side to under it. */
 const LIGHTS_ABOUT = lightsAt([0.728, 1.3], [0.665, 1.12], [0.58, 1.22], [0.34, 1.22], [0.26, 1.24], [0.18, 1.2]);
+
+/** Where the galaxy turns while it carries him, in shares of the screen, and how it is seen. A tall one is seen from above, so the way goes up it. */
+const WHIRL = {
+  wide: { heart: { x: 0.46, y: 0.42 }, view: { tilt: 0.44, lean: -0.1 }, dip: 0.55 },
+  tall: { heart: { x: 0.48, y: 0.4 }, view: { tilt: 1.15, lean: 0 }, dip: 0.38 }
+} as const;
+/** Where his feet are, from the top of the box he is drawn in. */
+const FEET_AT = 0.97;
+/** What is written leaves before the galaxy moves. */
+const LINES_LEAVE_SECONDS = 0.3;
+/** On the last screen the stars set the name first. Until then they may go through where the rest is about to be written. */
+const NAME_FIRST_SECONDS = 1.05;
 
 /** From the tip of the arrow to his light, so its ring has room to open. */
 const ARROW_GAP = 46;
@@ -260,7 +281,25 @@ function lay(): void {
   placedFace = faceKey(geometry);
   sky?.resize(geometry);
   if (turned && sky !== null) learnTheName(sky).catch((error: unknown) => console.error(error));
+  voyage.relay();
   makeRoom();
+}
+
+/** The way of the ride on this screen, from his planet and back. */
+function wayOfTheRide(): Way {
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  const { heart, view, dip } = WHIRL[width / height > WIDE ? 'wide' : 'tall'];
+  const him = figure.offsetHeight;
+  return {
+    width,
+    height,
+    heart: { x: width * heart.x, y: height * heart.y },
+    home: { x: world.offsetLeft + world.offsetWidth / 2, y: world.offsetTop + him * FEET_AT },
+    him,
+    view,
+    dip
+  };
 }
 
 const faceKey = ({ face }: Geometry): string => `${face.at.x} ${face.at.y} ${face.height}`;
@@ -287,6 +326,8 @@ function starPlace({ width, height, heart }: Geometry): { readonly x: number; re
   return { x: heart.x, y: height * 0.895 };
 }
 
+let isNameComing = false;
+
 /** Keeps the stars off everything that has to be read. Offsets for the line, because they ignore words still moving in. */
 function makeRoom(): void {
   const isInviting = at === SILENCE;
@@ -297,12 +338,16 @@ function makeRoom(): void {
   steps.style.setProperty('--star-y', `${star.y}px`);
   const from = stage.getBoundingClientRect();
   const onStageBox = (box: DOMRect): Box => ({ left: box.left - from.left, top: box.top - from.top, width: box.width, height: box.height });
-  const printed = Array.from(stage.querySelectorAll(stage.hasAttribute('data-talking') ? '[data-quiet]:not([data-aside])' : '[data-quiet]:not(:disabled)'), (node) => node.getBoundingClientRect())
+  // While they carry him there is nothing to read, and the stars are all around him.
+  const readable = voyage.isUnderWay() ? [] : Array.from(stage.querySelectorAll(stage.hasAttribute('data-talking') ? '[data-quiet]:not([data-aside])' : '[data-quiet]:not(:disabled)'));
+  const printed = readable
+    .filter((node) => !isNameComing || !after.contains(node))
+    .map((node) => node.getBoundingClientRect())
     .filter((box) => box.width > 0)
     .map(onStageBox);
   // Where the star is going, not where it is: it may still be on its way.
   const { offsetWidth: starWidth, offsetHeight: starHeight } = steps;
-  if (!isInviting && starWidth > 0) printed.push({ left: star.x - starWidth / 2, top: star.y - starHeight / 2, width: starWidth, height: starHeight });
+  if (!isInviting && !voyage.isUnderWay() && starWidth > 0) printed.push({ left: star.x - starWidth / 2, top: star.y - starHeight / 2, width: starWidth, height: starHeight });
   sky?.keepQuiet(printed, onStageBox(planet.getBoundingClientRect()));
   // Only the galaxy can open up. A face with a clearing in it would just look bitten.
   if (galaxyLine.hidden || shown !== 'galaxy') {
@@ -456,8 +501,8 @@ function linesAt(index: number): Readonly<Record<'galaxy' | 'him', string | null
   return { galaxy: now.say[lang], him: before?.who === 'him' ? before.say[lang] : null };
 }
 
-/** The bar a phone puts over the page goes dark with the sky. */
-const paintTheBar = (): void => find(document, 'meta[name="theme-color"]', HTMLMetaElement).setAttribute('content', tokens()[at === ENDING ? 'night' : 'blue']);
+/** The bar a phone puts over the page has the colour of the sky. */
+const paintTheBar = (colour: TokenName = at === ENDING ? 'night' : 'blue'): void => find(document, 'meta[name="theme-color"]', HTMLMetaElement).setAttribute('content', tokens()[colour]);
 
 function paintCopy(): void {
   const copy = COPY[lang];
@@ -625,6 +670,10 @@ function warmNext(): void {
 
 /** Nobody has spoken yet, or everybody has been asked to be quiet. */
 function settle(): void {
+  voyage.stop();
+  isNameComing = false;
+  gsap.killTweensOf([galaxyLine, hisLine]);
+  gsap.set([galaxyLine, hisLine], { clearProps: 'opacity,transform' });
   voice.hush();
   stopTalking?.();
   cancelCues();
@@ -656,6 +705,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   const lines = linesAt(index);
   const isTalking = index !== SILENCE && index !== ENDING;
   stage.toggleAttribute('data-talking', isTalking);
+  stage.toggleAttribute('data-night', index === ENDING);
   stage.dataset['sky'] = beat?.sky ?? 'galaxy';
   show(galaxyLine, lines.galaxy);
   show(hisLine, lines.him);
@@ -690,6 +740,15 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   if (index === ENDING) {
     wishForm.greet(how === 'live');
     showTheLights();
+    isNameComing = how === 'live' && !still;
+    if (isNameComing) {
+      cues.push(
+        gsap.delayedCall(NAME_FIRST_SECONDS, () => {
+          isNameComing = false;
+          makeRoom();
+        })
+      );
+    }
   }
   const picture = (how === 'quiet' ? beat.phrases?.at(-1) : beat.phrases?.[0])?.picture ?? null;
   if (picture !== null) stage.dataset['picture'] = picture;
@@ -710,6 +769,43 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   speak(beat.who === 'galaxy' ? galaxyLine : hisLine, beat);
 }
 
+/** Night falls while they are on the way, behind the colour they are going through. */
+function enter(around: Around): void {
+  stage.toggleAttribute('data-night', around === 'night');
+  paintTheBar(around === 'night' ? 'night' : around === 'heart' ? 'orange' : 'blue');
+}
+
+const voyage = createVoyage({
+  stage,
+  figure,
+  ground: Array.from(world.querySelectorAll('.planet, .sign')).filter((part) => part instanceof SVGElement || part instanceof HTMLElement),
+  way: wayOfTheRide,
+  him: () => him,
+  carry: (ride) => sky?.carry(ride),
+  entered: enter
+});
+
+/** She has just asked him to write down what he looks forward to. Before he hands that over, she takes him to where it goes. */
+function rideToTheEnd(): void {
+  settle();
+  voyage.leave(() => say(ENDING));
+  gsap.to([galaxyLine, hisLine], {
+    opacity: 0,
+    duration: LINES_LEAVE_SECONDS,
+    onComplete: () => {
+      show(galaxyLine, null);
+      show(hisLine, null);
+    }
+  });
+  turnInto('whirl', 'far');
+}
+
+/** The next line, or the ride to the last one. In a tab nobody is looking at there is nothing to see, so nobody waits for it. */
+function goToTheNext(): void {
+  if (at === ENDING - 1 && !still && !document.hidden) rideToTheEnd();
+  else say(at + 1);
+}
+
 /** The one touch the talk needs. It also is the one that lets the browser sound. */
 const play = (): void => {
   if (at !== SILENCE) return;
@@ -724,7 +820,12 @@ function firstLine(): number {
 /** Says this line again, the way it is now. The ends stay quiet: nothing is being said there. */
 const restate = (): void => say(at, at === SILENCE || at === ENDING ? 'quiet' : 'live');
 const goBack = (): void => {
-  if (at > 0) say(at - 1);
+  if (voyage.isUnderWay()) voyage.turnBack(() => say(at));
+  else if (at > 0) say(at - 1);
+};
+const goHome = (): void => {
+  if (voyage.isUnderWay()) voyage.turnBack(() => say(SILENCE));
+  else say(SILENCE);
 };
 /**
  * The talk goes on by itself. This is for whoever does not want to wait: it starts a talk that has not started, and one
@@ -739,7 +840,8 @@ const goForward = (): void => {
     return;
   }
   steps.dataset['hurried'] = '';
-  turn.hurry();
+  if (voyage.isUnderWay()) voyage.hurry();
+  else turn.hurry();
 };
 
 /** What people look forward to, which is what the galaxy said it was short of, and after it what this visitor has left. */
@@ -752,13 +854,30 @@ const wishForm = createWishForm({
       landed();
       return;
     }
-    sky.receive(wish, { x: from.x - box.left, y: from.y - box.top }, () => {
+    const { home, him: tall } = wayOfTheRide();
+    sky.receive(wish, { x: from.x - box.left, y: from.y - box.top }, { ...home, tall }, () => {
       if (!still) him?.kick(NOD);
       landed();
     });
+    if (!still) cues.push(gsap.delayedCall(MOVED.after, takeHimUp));
   },
   changed: showTheLights
 });
+
+/** The star that goes round him takes him with it, and what he says, until it goes on without him. */
+function takeHimUp(): void {
+  const unit = figure.offsetHeight / FIGURE_UNITS;
+  const form = byId('wish', HTMLElement).getBoundingClientRect();
+  const said = hisLine.getBoundingClientRect();
+  const isUnderTheForm = said.left < form.right && form.left < said.right;
+  const height = Math.max(0, Math.min(MOVED.height * unit, isUnderTheForm ? said.top - form.bottom - RISING_GAP : Infinity));
+  him?.kick({ rot: -46, head: 120, armFar: -170, armNear: 130, cap: 130 });
+  him?.float(height / unit, MOVED.seconds);
+  gsap
+    .timeline({ defaults: { overwrite: 'auto' } })
+    .to(hisLine, { y: -height, duration: MOVED.seconds * 0.55, ease: 'sine.inOut' })
+    .to(hisLine, { y: 0, duration: FALL_SECONDS, ease: 'power2.in' }, MOVED.seconds);
+}
 
 /** He follows with his eyes the star that somebody has just left, until it finds its place. */
 let lookedAt = 0;
@@ -830,7 +949,7 @@ function goToTheTalks(): void {
     width: innerWidth,
     height: innerHeight,
     planet: { at: ball.at, radius: PLANET_RADIUS * ball.unit, line: outline * ball.unit },
-    him: standing(find(world, '.figure', HTMLElement).getBoundingClientRect()),
+    him: standing(figure.getBoundingClientRect()),
     galaxy: { heart: geometry.heart, radius: geometry.radius, spin: sky?.spin() ?? 0 }
   });
   location.assign(talksSign.href);
@@ -869,7 +988,7 @@ onMotionBranch((branch) => {
   still = branch.still;
   attachAllOperators({ still: branch.still, fine: branch.fine });
   him = operatorFor('cover');
-  const handle = createSky(canvas, { still: branch.still });
+  const handle = createSky(canvas, { still: branch.still, over });
   sky = handle;
   lay();
   restate();
@@ -898,7 +1017,7 @@ stage.addEventListener('pointerleave', () => sky?.pointAt(null));
 nextKey.addEventListener('click', play);
 againKey.addEventListener('click', () => say(0));
 backKey.addEventListener('click', goBack);
-homeKey.addEventListener('click', () => say(SILENCE));
+homeKey.addEventListener('click', goHome);
 talksSign?.addEventListener('click', leaveForTheTalks);
 // Fetched when somebody looks like going, so the zoom starts at once. The cover itself loads nothing for it.
 if (talksSign !== null) fetchOnTheWay(talksSign);
@@ -912,7 +1031,9 @@ addEventListener('pageshow', (event) => {
 forwardKey.addEventListener('click', goForward);
 langKey.addEventListener('click', () => {
   lang = lang === 'en' ? 'es' : 'en';
-  restate();
+  // On the way there is nothing written but the keys.
+  if (voyage.isUnderWay()) paintCopy();
+  else restate();
 });
 gsap.ticker.add(followTheVoice);
 gsap.ticker.add(followTheStar);
