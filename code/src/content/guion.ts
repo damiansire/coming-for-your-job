@@ -66,6 +66,7 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   sharing: { en: 'Two hands on the same pencil', es: 'Dos manos sobre el mismo lápiz' },
   signing: { en: 'He signs under the drawing', es: 'Él firma abajo del dibujo' },
   climbing: { en: 'A ladder missing its first rungs', es: 'Una escalera a la que le faltan los primeros escalones' },
+  leaving: { en: 'The same ladder: the one at the top is leaving, and nobody is coming up', es: 'La misma escalera: el de arriba se va y nadie sube' },
   unseen: { en: 'A long table and, with its back to us, the chair of whoever decides', es: 'Una mesa larga y, de espaldas, la silla del que decide' }
 };
 

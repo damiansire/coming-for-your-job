@@ -51,20 +51,21 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 41 | The galaxy | 45% red. The spiral, its lights turning red | What you don't use, you forget. Choose what you want to keep. |
 | 42 | Him | 50% red. A ladder missing its first rungs | And someone just starting out? They have nothing to forget. |
 | 43 | The galaxy | 55% red. The spiral, its lights turning red | They used to learn on the easy part. Now I do the easy part. |
-| 44 | The galaxy | 55% red. The spiral, its lights turning red | So someone has to teach them the hard part. Like you did with signals. |
-| 45 | Him | 60% red. A treadmill that keeps speeding up | Though now they expect twice as much, for the same pay. |
-| 46 | The galaxy | 65% red. The spiral, its lights turning red | I didn't decide that. |
-| 47 | Him | 65% red. A long table and, with its back to us, the chair of whoever decides | Then who did? |
-| 48 | The galaxy | 70% red. The spiral, its lights turning red | Someone who's scared too. |
-| 49 | Him | 70% red. One cloud raining on everybody | Then why is nobody happy? |
-| 50 | The galaxy | 100% red. Up close you can read what people write in fear, and the few lights that are not fear | Fear is written here millions of times. Wanting to build, a lot less. |
-| 51 | Him | One has the piece, the other has the gap | Then what do you need me for? |
-| 52 | The galaxy | The stars become his face, looking back | I only have what was already written. The next line is yours. |
-| 53 | Him | Two at their desks: one turns around to ask the other | I used to ask a coworker. Now I ask you. |
-| 54 | The galaxy | The stars become his face, looking back | I know the answer. He knew how you were doing. |
-| 55 | Him | He offers a mate | Want some mate? |
-| 56 | The galaxy | The stars become his face, looking back | I've read about it a million times. Never had one. |
-| 57 | The galaxy | The same face, one sip later | It's bitter. |
-| 58 | Him | The face, won over | That part you can't take from me. |
-| 59 | The galaxy | The face, won over | Write down what you want to build. I'm short on that. |
-| 60 | Him | The stars spell his name, and it ends | Your turn. |
+| 44 | Him | 55% red. The same ladder: the one at the top is leaving, and nobody is coming up | If they don't learn, one day there's nobody left who knows the hard part. |
+| 45 | The galaxy | 55% red. The spiral, its lights turning red | So someone has to teach them the hard part. Like you did with signals. |
+| 46 | Him | 60% red. A treadmill that keeps speeding up | Though now they expect twice as much, for the same pay. |
+| 47 | The galaxy | 65% red. The spiral, its lights turning red | I didn't decide that. |
+| 48 | Him | 65% red. A long table and, with its back to us, the chair of whoever decides | Then who did? |
+| 49 | The galaxy | 70% red. The spiral, its lights turning red | Someone who's scared too. |
+| 50 | Him | 70% red. One cloud raining on everybody | Then why is nobody happy? |
+| 51 | The galaxy | 100% red. Up close you can read what people write in fear, and the few lights that are not fear | Fear is written here millions of times. Wanting to build, a lot less. |
+| 52 | Him | One has the piece, the other has the gap | Then what do you need me for? |
+| 53 | The galaxy | The stars become his face, looking back | I only have what was already written. The next line is yours. |
+| 54 | Him | Two at their desks: one turns around to ask the other | I used to ask a coworker. Now I ask you. |
+| 55 | The galaxy | The stars become his face, looking back | I know the answer. He knew how you were doing. |
+| 56 | Him | He offers a mate | Want some mate? |
+| 57 | The galaxy | The stars become his face, looking back | I've read about it a million times. Never had one. |
+| 58 | The galaxy | The same face, one sip later | It's bitter. |
+| 59 | Him | The face, won over | That part you can't take from me. |
+| 60 | The galaxy | The face, won over | Write down what you want to build. I'm short on that. |
+| 61 | Him | The stars spell his name, and it ends | Your turn. |

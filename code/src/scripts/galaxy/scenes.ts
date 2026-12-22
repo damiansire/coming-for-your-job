@@ -776,6 +776,27 @@ const climbing = scene(
   )
 );
 
+// And if nobody gets up it: the one at the top, gone grey, leaves with what he knows, and the ladder stays empty.
+const GREY: Look = { ...HIM, hairInk: PALE, mouth: WORRIED, eyes: OPEN_EYES };
+const SUITCASE = line(OVER, 9, 'M-92 -70 L-92 -86 L-56 -86 L-56 -70') + slab(CANARY, -124, -72, 100, 66, 10) + line(OVER, 8, 'M-124 -40 L-24 -40');
+const leaving = scene(
+  still(
+    slab(OVER, 30, 430, 600, 10, 5) +
+      slab(PALE, 176, 262, 464, 26, 8) +
+      line(PALE, 16, 'M96 430 L96 214 M176 430 L176 214') +
+      line(CANARY, 14, 'M96 246 L176 246 M96 296 L176 296') +
+      // The rungs that are missing, on the ground.
+      slab(CANARY, 216, 412, 90, 16, 7) +
+      slab(CANARY, 226, 394, 90, 16, 7) +
+      slab(CANARY, 210, 376, 90, 16, 7) +
+      slab(ORANGE, 236, 176, 150, 18, 6) +
+      slab(ORANGE, 250, 192, 14, 70, 4) +
+      slab(ORANGE, 358, 192, 14, 70, 4) +
+      put(LAPTOP, 311, 176, 0.62)
+  ),
+  moving(put(standing(GREY, ORANGE, arm(ORANGE, 'M-34 -146 L-72 -100', -74, -88) + arm(ORANGE, 'M38 -146 L62 -84', 64, -74)) + SUITCASE, 510, 262, 0.8, 'right'), 14, 0, 0.35)
+);
+
 // Who decided? A long table, the empty seats across it, and at the near side a big chair with its back to us.
 const seat = (x: number): string => slab(PALE, x - 36, 116, 72, 100, 18);
 const unseen = scene(
@@ -840,5 +861,6 @@ export const SCENES: Readonly<Record<Picture, Scene>> = {
   sharing,
   signing,
   climbing,
+  leaving,
   unseen
 };

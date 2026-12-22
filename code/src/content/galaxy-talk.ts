@@ -61,6 +61,7 @@ export type Picture =
   | 'sharing'
   | 'signing'
   | 'climbing'
+  | 'leaving'
   | 'unseen';
 
 /** A piece of a line with its own picture. Null leaves the sky as it was. */
@@ -174,6 +175,7 @@ export const TALK: readonly Beat[] = [
   beat('galaxy', 'fear', "What you don't use, you forget. Choose what you want to keep.", 'Lo que no usás, se olvida. Elegí qué no querés olvidar.', null, 0.45),
   told('fear', [phrase('climbing', 'And someone just starting out? They have nothing to forget.', '¿Y el que recién arranca? Ese no tiene nada que olvidar.')], null, 0.5),
   beat('galaxy', 'fear', 'They used to learn on the easy part. Now I do the easy part.', 'Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.', null, 0.55),
+  told('fear', [phrase('leaving', "If they don't learn, one day there's nobody left who knows the hard part.", 'Si no aprende, un día no queda nadie que sepa lo difícil.')], null, 0.55),
   beat('galaxy', 'fear', 'So someone has to teach them the hard part. Like you did with signals.', 'Lo difícil se lo tiene que enseñar alguien. Como vos con signals.', null, 0.55),
   told('fear', [phrase('running', 'Though now they expect twice as much, for the same pay.', 'Aunque ahora esperan que haga el doble, por lo mismo.')], null, 0.6),
   beat('galaxy', 'fear', "I didn't decide that.", 'Eso no lo decidí yo.', null, 0.65),
