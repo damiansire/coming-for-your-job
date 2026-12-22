@@ -1,7 +1,7 @@
 ---
 // The talk: him, on a small planet, talking with the galaxy about AI. One screen, no scroll.
 // The talk is in content/galaxy-talk.ts and the behaviour in scripts/galaxy/. Alone, this repo shows it as it is shared,
-// at damiansire.com/coming-for-your-job/. damiansire.com also renders it as its home page, with his name and the talks sign.
+// on GitHub Pages, where damiansire.com/coming-for-your-job/ redirects. That is its one address for search engines and links.
 import fontManifest from '../content/font-manifest.json';
 import '../styles/fonts.css';
 import '../styles/tokens.css';
@@ -25,13 +25,12 @@ const { address = COMING_FOR_YOUR_JOB, talks } = Astro.props;
 const copy = COPY.en;
 const firstPaintFonts = fontManifest.faces.filter((face) => face.preload);
 
-// Where this build is served from: '/' on damiansire.com, the repo's folder on GitHub Pages.
+// Where this build is served from: '/' while developing, the repo's folder on GitHub Pages.
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const SITE = 'https://damiansire.com/';
 const TITLE = address.title.en;
-const HERE = new URL(address.path, SITE).href;
+const HERE = new URL(address.path, 'https://damiansire.github.io/').href;
 const DESCRIPTION = 'Damián Sire, developer, has an honest conversation with a galaxy about AI, work and fear. Every light in it is something somebody wrote.';
-const SHARE_IMAGE = new URL('og.png', SITE).href;
+const SHARE_IMAGE = new URL('og.png', HERE).href;
 const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in front of a galaxy that says: Let's have an honest conversation...";
 ---
 
