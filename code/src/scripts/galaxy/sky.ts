@@ -703,6 +703,11 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     drops = drops.filter((drop) => drop.age < 1);
     placeStars(geometry);
     if (!options.still) stepPushes(dt);
+    // The talk goes on in a hidden tab, and there it is only heard. The stars are drawn where they got to on the way back.
+    if (document.hidden) {
+      dirty = true;
+      return;
+    }
     draw(geometry);
   };
 

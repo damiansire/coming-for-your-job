@@ -7,6 +7,7 @@ import { byId, find } from '../core/dom';
 import { leaveSight, onScreen, standing } from '../core/journey';
 import { firstLang } from '../core/lang';
 import { fetchOnTheWay } from '../core/prefetch';
+import { keepGoingUnseen } from '../core/unseen';
 import { countMilestone, countVisit } from '../core/visits';
 import { giveMouth } from '../cast/mouth';
 import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHandle } from '../cast/operator';
@@ -845,6 +846,8 @@ langKey.addEventListener('click', () => {
   restate();
 });
 gsap.ticker.add(followTheVoice);
+// Whoever goes to another tab keeps hearing the talk, up to its last word.
+keepGoingUnseen(gsap.ticker, document, () => at !== SILENCE && (at !== ENDING || stopTalking !== null));
 addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'ArrowLeft') goBack();
