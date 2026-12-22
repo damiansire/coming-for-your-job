@@ -6,6 +6,7 @@ import { aroundHim, flightAt, pointOf, polarOf, type Pass, type Polar, type Room
 import { crosses } from './room';
 import type { Orbit, Point } from './shapes';
 import type { Box } from './sky';
+import { shorten } from './wishes';
 
 /** What the sky lends them. */
 export interface Around {
@@ -21,6 +22,12 @@ export interface Around {
   isClear(box: Box): boolean;
 }
 
+/** Where a new star was written and who it goes round. Asked for on every frame: a phone moves it all when its keyboard goes away. */
+export interface Start {
+  readonly from: Point;
+  readonly him: Standing;
+}
+
 export interface Lights {
   /** Everything they say, in the order they are tied. With as many as before only the words change, as with a new language. */
   say(common: readonly string[], own: readonly string[]): void;
@@ -28,8 +35,8 @@ export interface Lights {
   settle(sky: Around, places: readonly Polar[], pick: (near: Point, taken: ReadonlySet<Orbit>) => Orbit | null, afresh: boolean): void;
   /** The last screen opens or closes. */
   open(isOpen: boolean): void;
-  /** Something just written leaves this point as a star and goes round him before it goes up. It still needs to be settled. Landed is told where it did. */
-  receive(text: string, from: Point, him: Standing, landed: (at: Point) => void): void;
+  /** Something just written leaves as a star and goes round him before it goes up. It still needs to be settled. Landed is told where it did. */
+  receive(text: string, start: () => Start, landed: (at: Point) => void): void;
   /** Where the star on its way is, or null when there is none. */
   traveller(): Point | null;
   /** Whether there is one going round him, which needs the canvas that goes over him. */
@@ -45,13 +52,18 @@ export interface Lights {
 type Side = 'right' | 'left' | 'above' | 'below';
 const SIDES: readonly Side[] = ['right', 'left', 'above', 'below'];
 
-interface Route {
-  /** Where it was written. */
-  readonly from: Point;
-  readonly him: Standing;
+/** How a light can say what it says: on which side of it, and how much of the longest line there may be it takes. */
+interface Reading {
+  readonly side: Side;
+  readonly cut: number;
+}
+
+interface Route extends Start {
   /** Over his head, from where it goes up. */
   readonly leaves: Point;
 }
+
+const routeOf = ({ from, him }: Start): Route => ({ from, him, leaves: aroundHim(1, from, him) });
 
 interface Light {
   text: string;
@@ -60,12 +72,13 @@ interface Light {
   orbit: Orbit | null;
   /** Seconds since its turn came. Below zero it still waits for it. */
   age: number;
-  /** The way it comes by. Null for the ones that were here before the screen opened. */
+  /** The way it comes by, as things are now. Null for the ones that were here before the screen opened. */
   route: Route | null;
+  readonly start: (() => Start) | null;
   landed: ((at: Point) => void) | null;
-  /** How much of what it says can be read, 0 to 1, and on which side of it. */
+  /** How much of what it says can be read, 0 to 1, and how it is said. */
   told: number;
-  side: Side;
+  reading: Reading;
   box: Box | null;
   /** 1 while it stays, down to 0 once it is deleted. */
   here: number;
@@ -98,8 +111,17 @@ const APART = 34;
 const ASKING = 30;
 /** Of the width of the screen, what a line may take before it is cut. */
 const WIDEST = { wide: 0.3, narrow: 0.62, narrowBelow: 700 } as const;
+/** What a visitor left is what they look for up there: where there is no place to read all of it, it says less. The rest wait for room. */
+const CUTS = { own: [1, 0.66, 0.45, 0.3], common: [1] } as const;
+const cutsOf = ({ isOwn }: Pick<Light, 'isOwn'>): readonly number[] => (isOwn ? CUTS.own : CUTS.common);
+/** With fewer letters than this it would say nothing. */
+const SHORTEST = 10;
+/** However few places there are, this many are for what a visitor leaves. */
+const OWN_PLACES = 2;
 const LEAVING_SECONDS = 0.35;
 const EDGE = 14;
+
+const AT_FIRST: Reading = { side: 'right', cut: 1 };
 
 const touch = (a: Box, b: Box): boolean => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
 const boxAround = ({ x, y }: Point, reach: number): Box => ({ left: x - reach, top: y - reach, width: reach * 2, height: reach * 2 });
@@ -164,11 +186,9 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
 
   const pxOf = ({ scale, width }: Around): number => (width < WIDEST.narrowBelow ? 13 : 11.5 * Math.sqrt(scale) + 3);
 
-  const wordsOf = (light: Light, sky: Around): string => {
-    const letters = Array.from(light.text);
-    const { width } = sky;
-    const most = Math.floor((width * (width < WIDEST.narrowBelow ? WIDEST.narrow : WIDEST.wide)) / (pxOf(sky) * 0.6));
-    return letters.length <= most ? light.text : `${letters.slice(0, most - 1).join('').trimEnd()}…`;
+  const wordsOf = ({ text, cut }: { readonly text: string; readonly cut: number }, sky: Around): string => {
+    const widest = sky.width * (sky.width < WIDEST.narrowBelow ? WIDEST.narrow : WIDEST.wide);
+    return shorten(text, Math.max(SHORTEST, Math.floor((widest * cut) / (pxOf(sky) * 0.6))));
   };
 
   /** Where its words go on this side. Over and under it they may slide, so as not to leave the screen. */
@@ -192,11 +212,11 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
     }
   };
 
-  /** Whether there is a side of this place where all of what it says would fit, among the ones that are already there. */
-  const canBeRead = (light: Light, at: Point, taken: ReadonlySet<Orbit>, sky: Around): boolean => {
+  /** Whether there is a side of this place where what it says would fit, cut this much, among the ones that are already there. */
+  const canBeRead = (text: string, cut: number, at: Point, taken: ReadonlySet<Orbit>, sky: Around): boolean => {
     const px = pxOf(sky);
     context.font = `500 ${px.toFixed(1)}px ${options.font}`;
-    const words = context.measureText(wordsOf(light, sky)).width;
+    const words = context.measureText(wordsOf({ text, cut }, sky)).width;
     const others = [...taken].map((orbit) => boxAround(sky.place(orbit), SIZE.own * sky.scale));
     return SIDES.some((side) => {
       const box = boxOn(side, at, words, px, sky);
@@ -232,18 +252,22 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
     });
     // The newest first: it is the one somebody is looking for, so it gets to choose its side.
     for (const { light, at } of [...stars].reverse()) {
-      const words = context.measureText(wordsOf(light, sky)).width;
-      const isClear = (side: Side): boolean => {
-        const box = boxOn(side, at, words, px, sky);
+      light.box = null;
+      if (light.told === 0 && !speaking.has(light)) continue;
+      const boxOf = ({ side, cut }: Reading): Box => boxOn(side, at, context.measureText(wordsOf({ text: light.text, cut }, sky)).width, px, sky);
+      const isClear = (reading: Reading): boolean => {
+        const box = boxOf(reading);
         return sky.isClear(box) && !taken.some((other) => touch(box, other)) && !stars.some((other) => other.light !== light && touch(box, other.box));
       };
-      // It only changes sides while nobody is reading it.
-      const side = light.told > 0 ? (isClear(light.side) ? light.side : undefined) : SIDES.find(isClear);
-      const wanted = side !== undefined && speaking.has(light) ? 1 : 0;
+      // It only changes sides, or says more or less, while nobody is reading it.
+      const readings = light.told > 0 ? [light.reading] : cutsOf(light).flatMap((cut) => SIDES.map((side) => ({ side, cut })));
+      const reading = readings.find(isClear);
+      const wanted = reading !== undefined && speaking.has(light) ? 1 : 0;
       light.told = options.still ? wanted : within(light.told + Math.sign(wanted - light.told) * Math.min(Math.abs(wanted - light.told), dt * WORDS.fade));
-      if (side !== undefined) light.side = side;
-      light.box = light.told > 0 ? boxOn(light.side, at, words, px, sky) : null;
-      if (light.box !== null) taken.push(light.box);
+      if (reading !== undefined) light.reading = reading;
+      if (light.told === 0) continue;
+      light.box = boxOf(light.reading);
+      taken.push(light.box);
     }
     boxes = taken;
   };
@@ -312,7 +336,7 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
 
   const write = (light: Light, sky: Around): void => {
     if (light.box === null) return;
-    const letters = Array.from(wordsOf(light, sky));
+    const letters = Array.from(wordsOf({ text: light.text, cut: light.reading.cut }, sky));
     // What has just been left writes itself. The rest was already written.
     const so = light.route === null ? letters.length : Math.floor((atHome(light) - WORDS.after) / LETTER_SECONDS);
     context.globalAlpha = shown * light.here * light.told * (light.isOwn ? WORDS.own : WORDS.common);
@@ -330,7 +354,7 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
           return had;
         }
         const age = options.still ? Infinity : -(ARRIVAL.first + index * ARRIVAL.every);
-        return { text, isOwn, orbit: null, age, route: null, landed: null, told: 0, side: 'right', box: null, here: 1, isLeaving: false };
+        return { text, isOwn, orbit: null, age, route: null, start: null, landed: null, told: 0, reading: AT_FIRST, box: null, here: 1, isLeaving: false };
       });
       const gone = lights.filter((light) => !next.includes(light));
       for (const light of gone) light.isLeaving = true;
@@ -339,14 +363,22 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
     settle(sky, places, pick, afresh) {
       const taken = new Set<Orbit>();
       const staying = lights.filter(({ isLeaving }) => !isLeaving);
-      const common = staying.filter(({ isOwn }) => !isOwn);
+      const common = staying.filter(({ isOwn }) => !isOwn).slice(0, Math.max(0, places.length - OWN_PLACES));
       // Where there is not a place for each, the newest ones get it: the last thing they left is what they look for.
       const own = staying.filter(({ isOwn }) => isOwn).slice(-Math.max(0, places.length - common.length));
       const seated = [...common, ...own];
-      for (const light of staying) if (afresh || !seated.includes(light)) light.orbit = null;
-      for (const { orbit } of seated) if (orbit !== null) taken.add(orbit);
-      // The ones already there have moved on with the galaxy, so whoever comes next goes that much further.
-      const lead = seated.map(({ orbit }) => orbit !== null).lastIndexOf(true);
+      for (const light of staying) {
+        // One on its way keeps its place however many come after it, or it would vanish in mid-air.
+        if (!afresh && (seated.includes(light) || isFlying(light))) continue;
+        light.orbit = null;
+        // What it says starts again from the new place. Left as it was, it would stay written in the old one.
+        light.told = 0;
+        light.box = null;
+      }
+      for (const { orbit } of staying) if (orbit !== null) taken.add(orbit);
+      // The ones already there have moved on with the galaxy, so whoever comes next goes that much further. The first of them
+      // is the one to ask: it never changes its number.
+      const lead = seated.findIndex(({ orbit }) => orbit !== null);
       const leading = seated[lead]?.orbit ?? null;
       const drift = leading === null ? 0 : polarOf(sky.place(leading), sky.room).angle - (places[lead]?.angle ?? 0);
       seated.forEach((light, index) => {
@@ -355,8 +387,10 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
         const next = pointOf({ angle: goes.angle + drift, reach: goes.reach }, sky.room);
         // Behind him or under the form nobody would see it arrive. Then any place in sight will do, better if it can be read there.
         const inSight = [next, ...places.map((place) => pointOf(place, sky.room))].filter((at) => isInSight(at, taken, sky));
-        const spot = inSight.find((at) => canBeRead(light, at, taken, sky)) ?? inSight[0] ?? next;
-        light.orbit = pick(spot, taken);
+        const found = cutsOf(light)
+          .flatMap((cut) => inSight.map((at) => ({ cut, at })))
+          .find(({ cut, at }) => canBeRead(light.text, cut, at, taken, sky));
+        light.orbit = pick(found?.at ?? inSight[0] ?? next, taken);
         if (light.orbit !== null) taken.add(light.orbit);
       });
     },
@@ -371,14 +405,16 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
           light.orbit = null;
         });
       }
+      // Whoever leaves with a star in the air is not there to see it land, and he stops following it.
+      if (!next) for (const light of lights) light.landed = null;
       isOpen = next;
       if (options.still) shown = next ? 1 : 0;
     },
-    receive(text, from, him, landed) {
-      const route = { from, him, leaves: aroundHim(1, from, him) };
-      const light: Light = { text, isOwn: true, orbit: null, age: options.still ? Infinity : 0, route, landed: options.still ? null : landed, told: 0, side: 'right', box: null, here: 1, isLeaving: false };
+    receive(text, start, landed) {
+      const route = routeOf(start());
+      const light: Light = { text, isOwn: true, orbit: null, age: options.still ? Infinity : 0, route, start, landed: options.still ? null : landed, told: 0, reading: AT_FIRST, box: null, here: 1, isLeaving: false };
       lights = [...lights.filter(({ isLeaving }) => !isLeaving), light, ...lights.filter(({ isLeaving }) => isLeaving)];
-      if (options.still) landed(from);
+      if (options.still) landed(route.from);
     },
     traveller: () => travelling,
     isRoundHim: () => shown > 0 && lights.some(({ route, age, isLeaving }) => route !== null && !isLeaving && age < GOES_UP.at + GOES_UP.blends + TRAIL.dots * TRAIL.apart),
@@ -389,7 +425,10 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
       shown = options.still ? shown : within(shown + (isOpen ? dt : -dt * 2) * 2);
       if (isOpen) {
         since += dt;
-        for (const light of lights) light.age += dt;
+        for (const light of lights) {
+          light.age += dt;
+          if (light.start !== null && isFlying(light)) light.route = routeOf(light.start());
+        }
       }
       for (const light of lights) if (light.isLeaving) light.here -= dt / LEAVING_SECONDS;
       lights = lights.filter(({ here }) => here > 0);

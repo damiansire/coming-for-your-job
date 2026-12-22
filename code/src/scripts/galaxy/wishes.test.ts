@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from '../../content/strings';
-import { keepWishes, POSTING_FIELD, postingOf, readWishes, tidy, WISH_LENGTH, type Shelf } from './wishes';
+import { keepWishes, POSTING_FIELD, postingOf, readWishes, shorten, tidy, WISH_LENGTH, type Shelf } from './wishes';
 
 function shelfWith(content: string | null = null): Shelf & { readonly now: () => string | null } {
   let kept = content;
@@ -57,6 +57,15 @@ describe('what the visitor leaves', () => {
     expect(tidy('  una   casa \n en el mar ')).toBe('una casa en el mar');
     expect(tidy('   ')).toBe('');
     expect(Array.from(tidy('🌟'.repeat(WISH_LENGTH + 5)))).toHaveLength(WISH_LENGTH);
+  });
+
+  it('is cut at a word next to its star, and only where it does not fit', () => {
+    const wish = 'una app para que mi vieja, que tiene 80, no me llame';
+    expect(shorten(wish, 60)).toBe(wish);
+    expect(shorten(wish, 26)).toBe('una app para que mi vieja…');
+    expect(shorten(wish, 24)).toBe('una app para que mi…');
+    expect(shorten('🌟'.repeat(20), 10)).toBe(`${'🌟'.repeat(9)}…`);
+    for (let most = 4; most < 60; most += 1) expect(Array.from(shorten(wish, most)).length).toBeLessThanOrEqual(Math.max(most, 1));
   });
 });
 

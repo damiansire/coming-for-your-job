@@ -99,9 +99,10 @@ const smooth = (t: number): number => {
   return share * share * (3 - 2 * share);
 };
 
-/** Whoever is standing by the line: where his feet are, and how tall he is. */
+/** Whoever is standing by the line: where his feet are, how tall he is, and how much screen there is beside him, where there is less. */
 export interface Standing extends Point {
   readonly tall: number;
+  readonly beside: number;
 }
 
 export interface Pass extends Point {
@@ -119,8 +120,8 @@ export function aroundHim(t: number, from: Point, him: Standing): Pass {
   // It comes in by the side it was written on, and goes on the way the galaxy turns: behind him from the left, in front from the right.
   const angle = (from.x < him.x ? Math.PI : 0) + TURN * CLIMB.turns * Math.max(0, t) ** 1.3;
   const height = CLIMB.low + (CLIMB.high - CLIMB.low) * smooth((t - CLIMB.starts) / (1 - CLIMB.starts));
-  const round = pointOf({ angle, reach: 1 }, { x: him.x, y: him.y - him.tall * height, rx: him.tall * CLIMB.across, ry: him.tall * CLIMB.down });
-  // Always between the line and the turn, so it stays on the screen however narrow that is.
+  const round = pointOf({ angle, reach: 1 }, { x: him.x, y: him.y - him.tall * height, rx: Math.min(him.tall * CLIMB.across, him.beside), ry: him.tall * CLIMB.down });
+  // Always between the line and the turn, and the turn never wider than the screen lets it, so nobody loses sight of it.
   const joined = smooth(t / CLIMB.joins);
   return { x: from.x + (round.x - from.x) * joined, y: from.y + (round.y - from.y) * joined, isInFront: Math.sin(angle) > 0 };
 }

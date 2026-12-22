@@ -46,8 +46,8 @@ describe('the stars that flash', () => {
 
 describe('the turn a new star gives round him', () => {
   // On a wide screen the line is beside him, and on a phone it is over his head.
-  const laptop = { him: { x: 1345, y: 709, tall: 315 }, from: { x: 1093, y: 525 } };
-  const phone = { him: { x: 295, y: 759, tall: 186 }, from: { x: 351, y: 397 } };
+  const laptop = { him: { x: 1345, y: 709, tall: 315, beside: 302 }, from: { x: 1093, y: 525 } };
+  const phone = { him: { x: 295, y: 759, tall: 186, beside: 79 }, from: { x: 351, y: 397 } };
   const wayOf = ({ from, him }: { readonly from: Point; readonly him: Standing }) => Array.from({ length: 201 }, (_, step) => aroundHim(step / 200, from, him));
 
   it.each([['on a laptop', laptop], ['on a phone', phone]])('starts on the line and ends over his head, %s', (_, { from, him }) => {
@@ -70,10 +70,17 @@ describe('the turn a new star gives round him', () => {
     expect(acrossHim.some(({ isInFront }) => !isInFront)).toBe(true);
   });
 
-  it('stays on the screen of a phone, but for the tip of the turn', () => {
-    for (const { x } of wayOf(phone)) {
-      expect(x).toBeGreaterThan(0);
-      expect(x).toBeLessThan(390 + 6);
+  // How far its points reach from its middle.
+  const REACH = 13;
+  it.each([
+    { width: 390, height: 844, ...phone },
+    { width: 412, height: 700, him: { x: 327, y: 621, tall: 154, beside: 69 }, from: { x: 372, y: 300 } },
+    { width: 375, height: 553, him: { x: 302, y: 478, tall: 130, beside: 57 }, from: { x: 335, y: 246 } },
+    { width: 320, height: 454, him: { x: 268, y: 388, tall: 82, beside: 36 }, from: { x: 280, y: 211 } }
+  ])('never leaves the screen of a phone of $width by $height', ({ width, ...where }) => {
+    for (const { x } of wayOf(where)) {
+      expect(x).toBeGreaterThan(REACH);
+      expect(x).toBeLessThan(width - REACH);
     }
   });
 

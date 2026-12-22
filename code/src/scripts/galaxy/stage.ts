@@ -14,7 +14,8 @@ import { giveMouth } from '../cast/mouth';
 import { attachAllOperators, disposeAllOperators, FALL_SECONDS, operatorFor, type OperatorHandle } from '../cast/operator';
 import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase } from '../../content/galaxy-talk';
 import { DISPLAY } from '../../content/strings';
-import type { Polar } from './epilogue';
+import type { Polar, Standing } from './epilogue';
+import type { Start } from './lights';
 import type { Around, Way } from './ride';
 import { TALK_VIEW, type View } from './shapes';
 import { createSky, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle, type Writing } from './sky';
@@ -66,8 +67,15 @@ const FACES: Readonly<Record<'face' | 'bitter' | 'smile', Expression>> = {
 /** Above this proportion he stands beside the galaxy, below it he stands under it. */
 const WIDE = 1.05;
 const SHORT = 500;
+/** No phone on its side is this narrow: it is standing up, and its keyboard has taken half of the page. */
+const NARROW = 480;
+const shapeOf = (width: number, height: number): 'wide' | 'tall' => (width > NARROW && width / height > WIDE ? 'wide' : 'tall');
 /** An upright phone with the browser's bars on it. His balloon comes up to where the pictures end, so they move up. */
 const SQUAT = 740;
+/** A small one, or any of them whose keyboard takes its height from the page: his balloon comes up to what can be done with a star. */
+const SQUEEZED = 650;
+/** Shorter than this, the top of the galaxy is out of sight on the last screen and fewer lights fit around the name. */
+const TINY = 600;
 /** Past this many letters his balloon would climb into the drawing on a phone, so it is set smaller. */
 const LONG_LINE = 112;
 const FAR_SHOULDER = '-36 -162';
@@ -156,15 +164,21 @@ const turn = createTurn(
   () => (sky?.settlesIn() ?? 0) * 1000
 );
 
+/** What a light leaves over and under what it says. On a small screen that much would leave it no place to say anything. */
+const AIR = { usual: 10, small: 4 } as const;
 /** Flatter than while they talk, as if we had stepped back: a horizon with the name in the middle of it. */
 const HORIZON: View = { tilt: 0.24, lean: -0.1 };
-/** Turns around the name, clockwise from its right, and how far out. The first three are for what others look forward to. */
+/** Turns around the name, clockwise from its right, and how far out. The first ones are for what others look forward to. */
 const lightsAt = (...places: readonly (readonly [number, number])[]): readonly Polar[] => places.map(([turn, reach]) => ({ angle: turn * Math.PI * 2, reach }));
 const LIGHTS_BESIDE = lightsAt([0.472, 1.18], [0.555, 1.36], [0.617, 1.18], [0.683, 1.42], [0.75, 1.24], [0.811, 1.44], [0.875, 1.22]);
+/** A phone on its side only has room to read over the name, so two of them wait at the end of it and leave that to the visitor's. */
+const LIGHTS_FLAT = lightsAt([0.472, 1.18], [0.58, 1.3], [0.7, 1.2], [0.83, 1.2]);
 /** On a tall screen the sides of the galaxy fall outside, so they go over the name and then under it. */
 const LIGHTS_ABOVE = lightsAt([0.597, 1.3], [0.665, 1.12], [0.728, 1.36], [0.79, 1.14], [0.855, 1.32], [0.917, 1.16], [0.18, 1.2]);
 /** On a short one there is no room to read anything over the name but the first ones, so they go down its side to under it. */
 const LIGHTS_ABOUT = lightsAt([0.728, 1.3], [0.665, 1.12], [0.58, 1.22], [0.34, 1.22], [0.26, 1.24], [0.18, 1.2]);
+/** And on the smallest, two of the others and the best place for what is left there: under the name, where a whole line fits. */
+const LIGHTS_FEW = lightsAt([0.665, 1.12], [0.34, 1.22], [0.18, 1.2], [0.58, 1.22]);
 
 /** Where the galaxy turns while it carries him, in shares of the screen, and how it is seen. A tall one is seen from above, so the way goes up it. */
 const WHIRL = {
@@ -223,10 +237,10 @@ function measure(): Geometry {
 function layout(): Geometry {
   const width = stage.clientWidth;
   const height = stage.clientHeight;
-  if (width / height > WIDE) {
+  if (shapeOf(width, height) === 'wide') {
     const isShort = height < SHORT;
     const nameWidth = isShort ? width * 0.5 : Math.min(width * 0.64, height * 1.36);
-    const ring: Ring = { radius: Math.min(nameWidth * 0.71, height * 0.94), view: HORIZON, room: { x: 1.12, y: 2.1 }, lights: LIGHTS_BESIDE };
+    const ring: Ring = { radius: Math.min(nameWidth * 0.71, height * 0.94), view: HORIZON, room: { x: 1.12, y: 2.1 }, lights: isShort ? LIGHTS_FLAT : LIGHTS_BESIDE, air: isShort ? AIR.small : AIR.usual };
     const radius = Math.min(width * 0.4, height * 0.82);
     const heart = { x: width * 0.39, y: height * 0.46 };
     // On a phone on its side the two keys are right under it, so it goes up a little.
@@ -255,7 +269,7 @@ function layout(): Geometry {
     name: {
       at: { x: width * 0.5, y: height * (isSquat ? 0.19 : 0.225) },
       width: width * (isSquat ? 0.68 : 0.72),
-      ring: { radius: width * (isSquat ? 0.54 : 0.6), view: TALK_VIEW, room: { x: 1.16, y: isSquat ? 1.7 : 1.9 }, lights: isSquat ? LIGHTS_ABOUT : LIGHTS_ABOVE }
+      ring: { radius: width * (isSquat ? 0.54 : 0.6), view: TALK_VIEW, room: { x: 1.16, y: isSquat ? 1.7 : 1.9 }, lights: height < TINY ? LIGHTS_FEW : isSquat ? LIGHTS_ABOUT : LIGHTS_ABOVE, air: height < TINY ? AIR.small : AIR.usual }
     },
     scene: { at: { x: width * 0.5, y: height * (isSquat ? 0.285 : 0.33) }, height: Math.min(height * 0.4, (width * 0.92 * SCENE.height) / SCENE.width) },
     his,
@@ -265,13 +279,15 @@ function layout(): Geometry {
 }
 
 function lay(): void {
-  // His balloon first: where the face goes depends on how wide it is.
-  if (!hisLine.hidden) hug(hisLine);
-  const geometry = measure();
-  const shape = geometry.width / geometry.height > WIDE ? 'wide' : 'tall';
+  const { width, height } = layout();
+  const shape = shapeOf(width, height);
   const turned = stage.dataset['shape'] !== shape;
   stage.dataset['shape'] = shape;
-  stage.toggleAttribute('data-squat', shape === 'tall' && geometry.height < SQUAT);
+  stage.toggleAttribute('data-squat', shape === 'tall' && height < SQUAT);
+  stage.toggleAttribute('data-squeezed', shape === 'tall' && height < SQUEEZED);
+  // His balloon next: how wide it is depends on the type of this shape, and where the face goes depends on how wide it is.
+  if (!hisLine.hidden) hug(hisLine);
+  const geometry = measure();
   stage.style.setProperty('--heart-x', `${geometry.heart.x}px`);
   stage.style.setProperty('--heart-y', `${geometry.heart.y}px`);
   stage.style.setProperty('--radius', `${geometry.radius}px`);
@@ -289,7 +305,7 @@ function lay(): void {
 function wayOfTheRide(): Way {
   const width = stage.clientWidth;
   const height = stage.clientHeight;
-  const { heart, view, dip } = WHIRL[width / height > WIDE ? 'wide' : 'tall'];
+  const { heart, view, dip } = WHIRL[shapeOf(width, height)];
   const him = figure.offsetHeight;
   return {
     width,
@@ -300,6 +316,12 @@ function wayOfTheRide(): Way {
     view,
     dip
   };
+}
+
+/** Where he stands on the last screen, for the star that goes round him. */
+function whereHeStands(): Standing {
+  const { width, home, him: tall } = wayOfTheRide();
+  return { ...home, tall, beside: Math.min(home.x, width - home.x) - SCREEN_GAP };
 }
 
 const faceKey = ({ face }: Geometry): string => `${face.at.x} ${face.at.y} ${face.height}`;
@@ -582,9 +604,16 @@ function lookUp(): void {
   him?.lookAtClient(box.left + x, box.top + y, LOOK_UP_SECONDS);
 }
 
+/** Whether somebody has taken the turn he gives with the last line. A small phone needs the place of his balloon then (index.astro). */
+const markTheTurn = (): void => {
+  stage.toggleAttribute('data-answered', at === ENDING && wishForm.wishes().length > 0);
+};
+
 /** Goes on to the next line by itself, once this one has had its time. */
 function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
   if (at === ENDING) {
+    // Whoever left something another day still hears him first.
+    markTheTurn();
     lookUp();
     return;
   }
@@ -682,6 +711,7 @@ function settle(): void {
   delete steps.dataset['hint'];
   delete steps.dataset['hurried'];
   delete stage.dataset['picture'];
+  delete stage.dataset['answered'];
 }
 
 /** Quiet restates a beat without acting it out: a new language, or the same beat after the motion setting changed. */
@@ -758,6 +788,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   sky?.frighten(beat.fear, beat.sky === 'few');
   if (how === 'quiet') {
     reveal([...lettersOf(galaxyLine), ...lettersOf(hisLine)], true);
+    markTheTurn();
     return;
   }
   // Whoever answers does it over a line that is already written.
@@ -849,19 +880,26 @@ const showTheLights = (): void => sky?.lights(HOPES[lang], wishForm.wishes());
 
 const wishForm = createWishForm({
   leave(wish, from, landed) {
-    const box = stage.getBoundingClientRect();
+    markTheTurn();
     if (sky === null) {
       landed();
       return;
     }
-    const { home, him: tall } = wayOfTheRide();
-    sky.receive(wish, { x: from.x - box.left, y: from.y - box.top }, { ...home, tall }, () => {
+    const start = (): Start => {
+      const box = stage.getBoundingClientRect();
+      const { x, y } = from();
+      return { from: { x: x - box.left, y: y - box.top }, him: whereHeStands() };
+    };
+    sky.receive(wish, start, () => {
       if (!still) him?.kick(NOD);
       landed();
     });
     if (!still) cues.push(gsap.delayedCall(MOVED.after, takeHimUp));
   },
-  changed: showTheLights
+  changed() {
+    showTheLights();
+    markTheTurn();
+  }
 });
 
 /** The star that goes round him takes him with it, and what he says, until it goes on without him. */
@@ -869,7 +907,8 @@ function takeHimUp(): void {
   const unit = figure.offsetHeight / FIGURE_UNITS;
   const form = byId('wish', HTMLElement).getBoundingClientRect();
   const said = hisLine.getBoundingClientRect();
-  const isUnderTheForm = said.left < form.right && form.left < said.right;
+  // Where his balloon gives way (data-squeezed) there is nothing over him to touch.
+  const isUnderTheForm = !stage.hasAttribute('data-squeezed') && said.left < form.right && form.left < said.right;
   const height = Math.max(0, Math.min(MOVED.height * unit, isUnderTheForm ? said.top - form.bottom - RISING_GAP : Infinity));
   him?.kick({ rot: -46, head: 120, armFar: -170, armNear: 130, cap: 130 });
   him?.float(height / unit, MOVED.seconds);
@@ -1050,4 +1089,6 @@ addEventListener('keydown', (event) => {
 });
 countVisit();
 new ResizeObserver(lay).observe(stage);
+// What there is to do on the last screen is measured before it has finished coming up, when it is still a little lower.
+after.addEventListener('animationend', makeRoom);
 document.fonts.addEventListener('loadingdone', makeRoom);

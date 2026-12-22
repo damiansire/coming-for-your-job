@@ -21,6 +21,15 @@ export function browserShelf(): Shelf | null {
 
 export const tidy = (text: string): string => Array.from(text.replace(/\s+/g, ' ').trim()).slice(0, WISH_LENGTH).join('');
 
+/** As much of it as fits in this many letters, ending in a whole word if there is one near the end. */
+export function shorten(text: string, most: number): string {
+  const letters = Array.from(text);
+  if (letters.length <= most) return text;
+  const wordEnds = letters.slice(0, most).map((letter) => /[\s,;:.]/.test(letter)).lastIndexOf(true);
+  const end = wordEnds > most * 0.55 ? wordEnds : most - 1;
+  return `${letters.slice(0, end).join('').replace(/[\s,;:.]+$/, '')}…`;
+}
+
 /** The oldest first. Whatever cannot be read as wishes counts as none: it is no reason to lose the last screen. */
 export function readWishes(shelf: Shelf | null): readonly string[] {
   try {

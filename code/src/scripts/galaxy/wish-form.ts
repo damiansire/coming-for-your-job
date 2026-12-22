@@ -17,8 +17,8 @@ export interface WishForm {
 }
 
 interface Host {
-  /** The star leaves this point of the window. Landed is for when it is in its place. */
-  readonly leave: (wish: string, from: DOMPoint, landed: () => void) => void;
+  /** The star leaves this point of the window, wherever the page has it by then. Landed is for when it is in its place. */
+  readonly leave: (wish: string, from: () => DOMPoint, landed: () => void) => void;
   /** What there is to show in the sky is not the same any more. */
   readonly changed: () => void;
 }
@@ -44,6 +44,9 @@ export function createWishForm(host: Host): WishForm {
   let lang: Lang = 'en';
   let note: Note | null = null;
 
+  /** What there is to say while nothing new has happened. */
+  const standing = (): Note | null => (wishes.length === 0 ? null : isKept ? 'back' : 'unkept');
+
   const paint = (): void => {
     const copy = COPY[lang].wish;
     byId('wish-label', HTMLElement).textContent = copy.label;
@@ -55,7 +58,8 @@ export function createWishForm(host: Host): WishForm {
     const said = note === null ? '' : copy[note];
     if (answer.textContent !== said) answer.textContent = said;
     const last = wishes.at(-1);
-    next.toggleAttribute('data-on', last !== undefined && (note === 'kept' || note === 'unkept' || note === 'back'));
+    // Not while one is on its way: nothing is said then, and it comes back once it lands.
+    next.toggleAttribute('data-on', last !== undefined && note !== null);
     if (last !== undefined) publish.href = postingOf(LINKS.posterity[lang], last);
   };
 
@@ -67,6 +71,12 @@ export function createWishForm(host: Host): WishForm {
   /** What is written is what lights the star. */
   const light = (): void => star.style.setProperty('--lit', String(Math.min(1, tidy(line.value).length / FULLY_LIT)));
 
+  /** The middle of the star that sends it. */
+  const whereItIs = (): DOMPoint => {
+    const { left, top, width, height } = star.getBoundingClientRect();
+    return new DOMPoint(left + width / 2, top + height / 2);
+  };
+
   const leave = (): void => {
     const wish = tidy(line.value);
     if (wish === '') {
@@ -76,7 +86,6 @@ export function createWishForm(host: Host): WishForm {
     }
     wishes = [...wishes, wish];
     isKept = keepWishes(shelf, wishes);
-    const { left, top, width, height } = star.getBoundingClientRect();
     line.value = '';
     light();
     // On a phone the keyboard would be covering the sky just when there is something to see in it.
@@ -86,7 +95,7 @@ export function createWishForm(host: Host): WishForm {
     void form.offsetWidth;
     form.dataset['sent'] = '';
     say(null);
-    host.leave(wish, new DOMPoint(left + width / 2, top + height / 2), () => say(isKept ? 'kept' : 'unkept'));
+    host.leave(wish, whereItIs, () => say(isKept ? 'kept' : 'unkept'));
   };
 
   form.addEventListener('submit', (event) => {
@@ -95,7 +104,7 @@ export function createWishForm(host: Host): WishForm {
   });
   line.addEventListener('input', () => {
     light();
-    if (note === 'empty') say(null);
+    if (note === 'empty') say(standing());
   });
   star.addEventListener('animationend', () => delete form.dataset['sent']);
   remove.addEventListener('click', () => {
@@ -113,7 +122,7 @@ export function createWishForm(host: Host): WishForm {
       paint();
     },
     greet(isNew) {
-      if (isNew || note === null) say(wishes.length === 0 ? null : isKept ? 'back' : 'unkept');
+      if (isNew || note === null) say(standing());
     },
     focus: () => line.focus()
   };

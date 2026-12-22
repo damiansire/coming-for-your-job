@@ -8,8 +8,8 @@ import { gsap, isPressRunning } from '../core/motion';
 import { hash, hashBetween } from '../core/seed';
 import { tokens } from '../core/tokens';
 import { HIS_LINE, type Picture } from '../../content/galaxy-talk';
-import { glintAt, glints, grainOf, NAME_SHARE, shineAt, type Grain, type Polar, type Room, type Standing } from './epilogue';
-import { createLights, type Around } from './lights';
+import { glintAt, glints, grainOf, NAME_SHARE, shineAt, type Grain, type Polar, type Room } from './epilogue';
+import { createLights, type Around, type Start } from './lights';
 import { farthest, spreadAt, type Disc, type Moment } from './ride';
 import { boxOf, extentOf } from './room';
 import { arrowDots, CLEARING_REACH, clearedDistance, easeInOut, isAfraid, orbitOf, seen, type Arrow, type Orbit, type Point, type View } from './shapes';
@@ -28,6 +28,8 @@ export interface Ring {
   readonly room: Point;
   /** Where the lights go in it, in the order they are tied. */
   readonly lights: readonly Polar[];
+  /** What a light leaves over and under what it says, before anything else that can be read. */
+  readonly air: number;
 }
 
 export interface Geometry {
@@ -84,8 +86,8 @@ export interface SkyHandle {
   show(figure: Figure, closeness: Closeness, writing: Writing): void;
   /** What the lights around the name say: what other people look forward to and what this visitor left. Say it before show(). */
   lights(common: readonly string[], own: readonly string[]): void;
-  /** What a visitor has just written leaves this point as a star, goes round him, then round the name, and joins the lights. The whole sky notices. */
-  receive(text: string, from: Point, him: Standing, landed: () => void): void;
+  /** What a visitor has just written leaves as a star, goes round him, then round the name, and joins the lights. The whole sky notices. */
+  receive(text: string, start: () => Start, landed: () => void): void;
   /** Where that star is while it is on its way. */
   traveller(): Point | null;
   /** Where the whirl has him right now, on every frame of the ride. Null once it is over. */
@@ -183,7 +185,7 @@ const DUSK = { share: 0.42, growth: 1.7 } as const;
 const NAME_LIGHT = { twinkle: 0.3, shine: 0.28, slant: -0.05 } as const;
 /** The galaxy around the name: the size of its dots, and how uneven the edge it leaves around it. */
 const RING_LOOK = { dot: 0.86, fray: 0.16 } as const;
-/** What a light keeps between what it says and everything else that can be read, and the edge of the screen. */
+/** What a light keeps between what it says and whatever can be read beside it, and the edge of the screen. */
 const LIGHT_GAP = 10;
 const EDGE_OF_LIGHTS = 12;
 /** How far down the sky goes when they take him up from his planet, for the nearest of the far stars and for the farthest. */
@@ -943,7 +945,7 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       place: (orbit) => ringPlace(orbit, g, room, 0),
       isClear: (box) => {
         if (box.left < EDGE_OF_LIGHTS || box.left + box.width > g.width - EDGE_OF_LIGHTS || box.top < EDGE_OF_LIGHTS || box.top + box.height > g.height) return false;
-        return ![name, ...quiet, ...(inFront === null ? [] : [inFront])].some((other) => touch(box, other, LIGHT_GAP, LIGHT_GAP));
+        return ![name, ...quiet, ...(inFront === null ? [] : [inFront])].some((other) => touch(box, other, LIGHT_GAP, g.name.ring.air));
       }
     };
   };
@@ -1089,8 +1091,8 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       settleLights(false);
       dirty = true;
     },
-    receive(text, from, him, landed) {
-      lights.receive(text, from, him, (at) => {
+    receive(text, start, landed) {
+      lights.receive(text, start, (at) => {
         wave(at);
         landed();
       });
