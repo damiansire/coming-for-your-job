@@ -22,8 +22,14 @@ const CORE_SHARE = 0.2;
 const CORE_RADIUS = 0.24;
 /** Stars that follow no arm. They fill the dark between the arms, so there is something to read wherever one looks. */
 const DRIFTER_SHARE = 0.2;
-const TILT = 0.5;
-const LEAN = -0.34;
+
+/** From where the disc is looked at: how open it seems and how much it leans. */
+export interface View {
+  readonly tilt: number;
+  readonly lean: number;
+}
+/** How it is seen while they talk. */
+export const TALK_VIEW: View = { tilt: 0.5, lean: -0.34 };
 
 export function orbitOf(key: number): Orbit {
   const inCore = hash(key + 0.11) < CORE_SHARE;
@@ -42,10 +48,10 @@ export function orbitOf(key: number): Orbit {
 }
 
 /** The orbit seen from where we stand, with the whole disc turned by spin. */
-export function seen(orbit: Orbit, spin: number): Point {
+export function seen(orbit: Orbit, spin: number, { tilt, lean }: View = TALK_VIEW): Point {
   const flatX = orbit.radius * Math.cos(orbit.angle + spin);
-  const flatY = orbit.radius * Math.sin(orbit.angle + spin) * TILT + orbit.lift;
-  return { x: flatX * Math.cos(LEAN) - flatY * Math.sin(LEAN), y: flatX * Math.sin(LEAN) + flatY * Math.cos(LEAN) };
+  const flatY = orbit.radius * Math.sin(orbit.angle + spin) * tilt + orbit.lift;
+  return { x: flatX * Math.cos(lean) - flatY * Math.sin(lean), y: flatX * Math.sin(lean) + flatY * Math.cos(lean) };
 }
 
 /** How far past its edge the clearing still moves stars, in clearing radii. */

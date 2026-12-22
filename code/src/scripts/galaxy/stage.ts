@@ -6,14 +6,17 @@ import { gsap, onMotionBranch } from '../core/motion';
 import { byId, find } from '../core/dom';
 import { leaveSight, onScreen, standing } from '../core/journey';
 import { firstLang } from '../core/lang';
+import { tokens } from '../core/tokens';
 import { fetchOnTheWay } from '../core/prefetch';
 import { keepGoingUnseen } from '../core/unseen';
 import { countMilestone, countVisit } from '../core/visits';
 import { giveMouth } from '../cast/mouth';
 import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHandle } from '../cast/operator';
 import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase } from '../../content/galaxy-talk';
-import { DISPLAY, LINKS } from '../../content/strings';
-import { createSky, type Box, type Closeness, type Figure, type Geometry, type SkyHandle, type Writing } from './sky';
+import { DISPLAY } from '../../content/strings';
+import type { Polar } from './epilogue';
+import { TALK_VIEW, type View } from './shapes';
+import { createSky, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle, type Writing } from './sky';
 import { printFace, printName, printScene, type Expression, type Print } from './print';
 import { extentOf, fitBeside, slideAside, type Lane } from './room';
 import { SCENE, SCENES } from './scenes';
@@ -22,6 +25,7 @@ import { createTurn } from './turn';
 import { letterTimes, SILENT_LETTER_MS, spread, type Pace } from './typing';
 import { clipOf, createVoice } from './voice';
 import { stretchOf } from './timeline';
+import { createWishForm } from './wish-form';
 
 const stage = byId('stage', HTMLElement);
 const canvas = byId('sky', HTMLCanvasElement);
@@ -92,6 +96,10 @@ const SHORTEST_MS = { picture: 3000, galaxy: 1900, told: 11500 } as const;
 const FORWARD_REST_MS = 600;
 /** Before going to the talks: what is written fades and the galaxy closes. If the stars were drawing, they go back first. */
 const LEAVING_MS = { galaxy: 420, picture: 1050 } as const;
+/** On the last screen: how slowly he looks up, how often he looks for a star that is moving, and the nod when it gets there. */
+const LOOK_UP_SECONDS = 0.7;
+const GLANCE_SECONDS = 0.08;
+const NOD = { sq: 1.4, head: 70 } as const;
 
 const closenessOf = (beat: Beat): Closeness => (beat.sky === 'words' || beat.sky === 'few' ? 'reading' : beat.sky === 'mine' ? 'his' : 'far');
 function figureOf(beat: Beat): Figure {
@@ -139,6 +147,16 @@ const turn = createTurn(
   () => (sky?.settlesIn() ?? 0) * 1000
 );
 
+/** Flatter than while they talk, as if we had stepped back: a horizon with the name in the middle of it. */
+const HORIZON: View = { tilt: 0.24, lean: -0.1 };
+/** Turns around the name, clockwise from its right, and how far out. The first three are for what others look forward to. */
+const lightsAt = (...places: readonly (readonly [number, number])[]): readonly Polar[] => places.map(([turn, reach]) => ({ angle: turn * Math.PI * 2, reach }));
+const LIGHTS_BESIDE = lightsAt([0.472, 1.18], [0.555, 1.36], [0.617, 1.18], [0.683, 1.42], [0.75, 1.24], [0.811, 1.44], [0.875, 1.22]);
+/** On a tall screen the sides of the galaxy fall outside, so they go over the name and then under it. */
+const LIGHTS_ABOVE = lightsAt([0.597, 1.3], [0.665, 1.12], [0.728, 1.36], [0.79, 1.14], [0.855, 1.32], [0.917, 1.16], [0.18, 1.2]);
+/** On a short one there is no room to read anything over the name but the first ones, so they go down its side to under it. */
+const LIGHTS_ABOUT = lightsAt([0.728, 1.3], [0.665, 1.12], [0.58, 1.22], [0.34, 1.22], [0.26, 1.24], [0.18, 1.2]);
+
 /** From the tip of the arrow to his light, so its ring has room to open. */
 const ARROW_GAP = 46;
 /** Where the printed face has ink, from its middle, in face heights. Until it is printed, the whole head. */
@@ -185,6 +203,9 @@ function layout(): Geometry {
   const width = stage.clientWidth;
   const height = stage.clientHeight;
   if (width / height > WIDE) {
+    const isShort = height < SHORT;
+    const nameWidth = isShort ? width * 0.5 : Math.min(width * 0.64, height * 1.36);
+    const ring: Ring = { radius: Math.min(nameWidth * 0.71, height * 0.94), view: HORIZON, room: { x: 1.12, y: 2.1 }, lights: LIGHTS_BESIDE };
     const radius = Math.min(width * 0.4, height * 0.82);
     const heart = { x: width * 0.39, y: height * 0.46 };
     // On a phone on its side the two keys are right under it, so it goes up a little.
@@ -196,7 +217,7 @@ function layout(): Geometry {
       radius,
       face: { at: { x: width * 0.465, y: height * 0.44 }, height: height * 0.72 },
       // A phone on its side has no room above his balloon, so the name stays to the left of it.
-      name: height < SHORT ? { at: { x: width * 0.35, y: height * 0.27 }, width: width * 0.6 } : { at: { x: width * 0.5, y: height * 0.25 }, width: Math.min(width * 0.86, height * 1.75) },
+      name: { at: isShort ? { x: width * 0.36, y: height * 0.2 } : { x: width * 0.5, y: height * 0.25 }, width: nameWidth, ring },
       scene: { at: { x: width * 0.34, y: height * (height < SHORT ? 0.48 : 0.45) }, height: Math.min(height * (height < SHORT ? 0.6 : 0.72), (width * 0.58 * SCENE.height) / SCENE.width) },
       his,
       arrow: { tip: { x: his.x - ARROW_GAP, y: his.y }, towards: { x: 1, y: 0 }, length: radius * 0.42 }
@@ -210,7 +231,11 @@ function layout(): Geometry {
     heart: { x: width * 0.5, y: height * 0.36 },
     radius: Math.min(width * 0.64, height * 0.36),
     face: { at: { x: width * 0.5, y: height * (isSquat ? 0.265 : 0.31) }, height: Math.min(height * (isSquat ? 0.3 : 0.34), width * 0.86) },
-    name: { at: { x: width * 0.5, y: height * 0.28 }, width: width * 0.86 },
+    name: {
+      at: { x: width * 0.5, y: height * (isSquat ? 0.19 : 0.225) },
+      width: width * (isSquat ? 0.68 : 0.72),
+      ring: { radius: width * (isSquat ? 0.54 : 0.6), view: TALK_VIEW, room: { x: 1.16, y: isSquat ? 1.7 : 1.9 }, lights: isSquat ? LIGHTS_ABOUT : LIGHTS_ABOVE }
+    },
     scene: { at: { x: width * 0.5, y: height * (isSquat ? 0.285 : 0.33) }, height: Math.min(height * 0.4, (width * 0.92 * SCENE.height) / SCENE.width) },
     his,
     // His light is by the edge here, so the arrow comes down on it, from under what the galaxy says.
@@ -431,6 +456,9 @@ function linesAt(index: number): Readonly<Record<'galaxy' | 'him', string | null
   return { galaxy: now.say[lang], him: before?.who === 'him' ? before.say[lang] : null };
 }
 
+/** The bar a phone puts over the page goes dark with the sky. */
+const paintTheBar = (): void => find(document, 'meta[name="theme-color"]', HTMLMetaElement).setAttribute('content', tokens()[at === ENDING ? 'night' : 'blue']);
+
 function paintCopy(): void {
   const copy = COPY[lang];
   document.documentElement.lang = lang;
@@ -449,9 +477,7 @@ function paintCopy(): void {
   homeLabel.textContent = copy.home;
   byId('contact-label', HTMLElement).textContent = copy.contact;
   byId('feedback-link', HTMLElement).textContent = copy.feedback;
-  const posterity = byId('posterity', HTMLAnchorElement);
-  posterity.textContent = copy.posterity;
-  posterity.href = LINKS.posterity[lang];
+  wishForm.paint(lang);
   langKey.textContent = copy.otherLang;
   langKey.lang = lang === 'en' ? 'es' : 'en';
   find(world, '.op-btn', HTMLButtonElement).setAttribute('aria-label', copy.poke);
@@ -504,9 +530,19 @@ function sipTheMate(): void {
   });
 }
 
+/** Once he has said that it is your turn there is nothing left for him to do but look at the sky. */
+function lookUp(): void {
+  const { x, y } = measure().name.at;
+  const box = stage.getBoundingClientRect();
+  him?.lookAtClient(box.left + x, box.top + y, LOOK_UP_SECONDS);
+}
+
 /** Goes on to the next line by itself, once this one has had its time. */
 function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
-  if (at === ENDING) return;
+  if (at === ENDING) {
+    lookUp();
+    return;
+  }
   const isReading = beat.sky === 'words' || beat.sky === 'few';
   const gap = (isVoiced ? GAP_MS.voiced : GAP_MS.silent) + (isReading ? READING_MS : 0);
   const isAnswer = beat.who === 'galaxy' && shown === 'galaxy';
@@ -633,6 +669,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   // Hidden by the stylesheet, so it fades. This keeps it out of reach of the keyboard meanwhile.
   homeKey.disabled = !isTalking;
   after.hidden = index !== ENDING;
+  paintTheBar();
   paintCopy();
   markTimeline(index);
   warmNext();
@@ -649,6 +686,10 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
     // No voice here: nothing may sound before the first touch.
     if (!isWritten) typeOut(letters, COPY[lang].invitation, INVITATION_DELAY_MS, COPY[lang].invitation.length * INVITATION_LETTER_MS);
     return;
+  }
+  if (index === ENDING) {
+    wishForm.greet(how === 'live');
+    showTheLights();
   }
   const picture = (how === 'quiet' ? beat.phrases?.at(-1) : beat.phrases?.[0])?.picture ?? null;
   if (picture !== null) stage.dataset['picture'] = picture;
@@ -701,6 +742,34 @@ const goForward = (): void => {
   turn.hurry();
 };
 
+/** What people look forward to, which is what the galaxy said it was short of, and after it what this visitor has left. */
+const showTheLights = (): void => sky?.lights(HOPES[lang], wishForm.wishes());
+
+const wishForm = createWishForm({
+  leave(wish, from, landed) {
+    const box = stage.getBoundingClientRect();
+    if (sky === null) {
+      landed();
+      return;
+    }
+    sky.receive(wish, { x: from.x - box.left, y: from.y - box.top }, () => {
+      if (!still) him?.kick(NOD);
+      landed();
+    });
+  },
+  changed: showTheLights
+});
+
+/** He follows with his eyes the star that somebody has just left, until it finds its place. */
+let lookedAt = 0;
+function followTheStar(time: number): void {
+  const star = sky?.traveller() ?? null;
+  if (star === null || time - lookedAt < GLANCE_SECONDS) return;
+  lookedAt = time;
+  const box = stage.getBoundingClientRect();
+  him?.lookAtClient(box.left + star.x, box.top + star.y, GLANCE_SECONDS * 2);
+}
+
 /** Mouths and stars move with whatever is being heard. */
 function followTheVoice(): void {
   const level = voice.level();
@@ -712,7 +781,7 @@ function followTheVoice(): void {
 async function learnTheName(handle: SkyHandle): Promise<void> {
   await document.fonts.load('400 220px "Dela Gothic One"', DISPLAY.nameFirst);
   const lines = stage.dataset['shape'] === 'wide' ? [`${DISPLAY.nameFirst} ${DISPLAY.nameLast}`] : [DISPLAY.nameFirst, DISPLAY.nameLast];
-  handle.learn('name', printName(lines, '"Dela Gothic One"', handle.dotsPerFigure()));
+  handle.learn('name', printName(lines, '"Dela Gothic One"', handle.dotsForTheName()));
 }
 
 /** Where a printed face has ink, with half a dot around it. */
@@ -789,7 +858,7 @@ function leaveForTheTalks(event: MouseEvent): void {
   gsap.delayedCall(wait / 1000, goToTheTalks);
 }
 
-const isControl = (target: EventTarget | null): boolean => target instanceof Element && target.closest('a, button, .links, .op-hit') !== null;
+const isControl = (target: EventTarget | null): boolean => target instanceof Element && target.closest('a, button, form, .links, .op-hit') !== null;
 
 const onStage = (event: MouseEvent): { x: number; y: number } => {
   const box = stage.getBoundingClientRect();
@@ -846,10 +915,15 @@ langKey.addEventListener('click', () => {
   restate();
 });
 gsap.ticker.add(followTheVoice);
+gsap.ticker.add(followTheStar);
 // Whoever goes to another tab keeps hearing the talk, up to its last word.
 keepGoingUnseen(gsap.ticker, document, () => at !== SILENCE && (at !== ENDING || stopTalking !== null));
 addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
+  // Whoever is writing moves along their line, not along the talk.
+  if (event.target instanceof HTMLInputElement) return;
+  // A cursor is blinking there: whatever is typed goes to it, touched or not.
+  if (at === ENDING && Array.from(event.key).length === 1 && event.key !== ' ') wishForm.focus();
   if (event.key === 'ArrowLeft') goBack();
   if (event.key === 'ArrowRight' && !event.repeat) goForward();
 });

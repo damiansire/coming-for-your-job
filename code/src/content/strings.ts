@@ -5,10 +5,10 @@
 export const LINKS = {
   linkedin: 'https://www.linkedin.com/in/damiansire/',
   feedback: 'https://github.com/damiansire/coming-for-your-job/issues',
-  /** A new issue, already titled, where anyone can leave what they want to build. Its templates are in .github/. */
+  /** The form, already titled, where anyone can post what they want to build. Both are in .github/. */
   posterity: {
-    en: 'https://github.com/damiansire/coming-for-your-job/issues/new?template=what-i-want-to-build.md',
-    es: 'https://github.com/damiansire/coming-for-your-job/issues/new?template=mis-ganas.md'
+    en: 'https://github.com/damiansire/coming-for-your-job/issues/new?template=what-i-want-to-build.yml',
+    es: 'https://github.com/damiansire/coming-for-your-job/issues/new?template=mis-ganas.yml'
   },
   youtube: 'https://www.youtube.com/@DamianSireDesarrollo'
 } as const;

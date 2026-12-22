@@ -17,6 +17,26 @@ export const boxOf = ({ at, height }: Frame, extent: Box): Box => ({
   height: extent.height * height
 });
 
+/** Whether the straight way from one point to the other goes through the box. */
+export function crosses(from: Point, to: Point, box: Box): boolean {
+  let enters = 0;
+  let leaves = 1;
+  const sides = [
+    { start: from.x, step: to.x - from.x, low: box.left, high: box.left + box.width },
+    { start: from.y, step: to.y - from.y, low: box.top, high: box.top + box.height }
+  ];
+  for (const { start, step, low, high } of sides) {
+    if (step === 0) {
+      if (start < low || start > high) return false;
+      continue;
+    }
+    const [near, far] = [(low - start) / step, (high - start) / step].toSorted((one, other) => one - other);
+    enters = Math.max(enters, near ?? 0);
+    leaves = Math.min(leaves, far ?? 1);
+  }
+  return enters <= leaves;
+}
+
 /** The extent of dots printed around a middle, in the same units as the dots. */
 export function extentOf(dots: readonly Point[]): Box {
   const xs = dots.map(({ x }) => x);

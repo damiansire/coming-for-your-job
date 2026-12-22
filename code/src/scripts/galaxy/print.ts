@@ -4,7 +4,8 @@
 import { pitchFor } from './shapes';
 import { SCENE, type Scene, type Sway } from './scenes';
 
-export type Ink = 'paper' | 'orange' | 'over' | 'pale' | 'red' | 'canary';
+/** Blue only shows at night: the rest of the time it is the sky itself. */
+export type Ink = 'paper' | 'orange' | 'over' | 'pale' | 'red' | 'canary' | 'blue';
 
 export interface Dot {
   /** From the middle of the drawing, in units of the drawing's height. */
@@ -201,6 +202,7 @@ export function printName(lines: readonly string[], fontFamily: string, dots: nu
   context.font = font;
   context.fillStyle = 'rgb(243, 236, 221)';
   context.textBaseline = 'alphabetic';
-  lines.forEach((line, index) => context.fillText(line, 0, NAME_SIZE * (NAME_LEADING * (index + 1) + 0.06)));
+  context.textAlign = 'center';
+  lines.forEach((line, index) => context.fillText(line, context.canvas.width / 2, NAME_SIZE * (NAME_LEADING * (index + 1) + 0.06)));
   return screen([{ context, sway: null }], dots);
 }

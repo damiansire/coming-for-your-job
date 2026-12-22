@@ -1,0 +1,12 @@
+name: Mis ganas
+description: Esto se publica en GitHub con tu usuario. Si la comunidad lo elige, entra al cielo de la charla.
+title: Mis ganas
+labels: [ganas]
+body:
+  - type: textarea
+    id: ganas
+    attributes:
+      label: Lo que tengo ganas de hacer
+      description: Esto se publica en GitHub con tu usuario. Si la comunidad lo elige, entra al cielo de la charla.
+    validations:
+      required: true

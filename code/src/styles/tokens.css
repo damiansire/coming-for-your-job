@@ -1,5 +1,6 @@
 /* Two inks, one overprint and paper. No gradients, blend modes or filters: all tone on this page is dots, so it reads as
-   print and stays cheap to paint. Canary and the pale blue came in with the pictures the stars draw. */
+   print and stays cheap to paint. Canary and the pale blue came in with the pictures the stars draw, and the night with
+   the last screen. */
 
 :root {
   color-scheme: light;
@@ -10,6 +11,7 @@
   --paper: #F3ECDD;
   --canary: #F4DF7E;
   --on-blue-2: #C9D3F7;
+  --night: #0C1844;
   --eye: #FFFDF6;
 
   --f-text: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;

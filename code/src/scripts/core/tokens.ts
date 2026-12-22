@@ -1,7 +1,7 @@
 // Canvas cannot read CSS variables, so canvas code reads the tokens here, once, and tokens.css stays
 // the only place that decides a colour.
 
-const TOKEN_NAMES = ['blue', 'orange', 'over', 'paper', 'canary', 'on-blue-2'] as const;
+const TOKEN_NAMES = ['blue', 'orange', 'over', 'paper', 'canary', 'on-blue-2', 'night'] as const;
 
 export type TokenName = (typeof TOKEN_NAMES)[number];
 export type Tokens = Readonly<Record<TokenName, string>>;
@@ -18,7 +18,8 @@ export function tokens(): Tokens {
     over: read('over'),
     paper: read('paper'),
     canary: read('canary'),
-    'on-blue-2': read('on-blue-2')
+    'on-blue-2': read('on-blue-2'),
+    night: read('night')
   };
   return cached;
 }

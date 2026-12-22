@@ -223,6 +223,25 @@ export const HOPES: Readonly<Record<Lang, readonly string[]>> = {
 /** The one light that is his. */
 export const HIS_LINE = 'computed(() => ...)';
 
+/** The line on the last screen where whoever is reading writes what they want to build, and what the page answers. */
+export interface WishCopy {
+  readonly label: string;
+  readonly placeholder: string;
+  /** What the star at the end of the line does, for whoever cannot see it. */
+  readonly send: string;
+  readonly empty: string;
+  readonly kept: string;
+  /** The browser refused to keep it. */
+  readonly unkept: string;
+  /** Somebody who left something is here again. */
+  readonly back: string;
+  readonly removed: string;
+  /** Takes the last one to GitHub, where everybody can read it. */
+  readonly publish: string;
+  /** Takes back everything they left. */
+  readonly remove: string;
+}
+
 export interface PageCopy {
   /** In the heart of the galaxy before anybody has said a word. */
   readonly invitation: string;
@@ -239,8 +258,7 @@ export interface PageCopy {
   readonly contact: string;
   /** The link to the repo's issues, where anyone can suggest a change or send a PR. */
   readonly feedback: string;
-  /** On the last screen: opens a new issue where anyone can leave what they want to build. */
-  readonly posterity: string;
+  readonly wish: WishCopy;
   readonly back: string;
   /** Goes on to the next line without waiting for this one to end. */
   readonly forward: string;
@@ -259,7 +277,18 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     home: 'Back to the start',
     contact: 'Write to me on LinkedIn',
     feedback: 'Open a PR or leave a suggestion',
-    posterity: 'If you want to leave a message for posterity, click here.',
+    wish: {
+      label: 'Leave your message for posterity',
+      placeholder: '[ I want to build... ]',
+      send: 'Leave my star',
+      empty: 'Write something first.',
+      kept: "It's one more star now. Only you can see it, in this browser.",
+      unkept: "It's one more star now, but this browser won't keep it. It goes when you leave.",
+      back: 'What you wrote is still here. Only you can see it, in this browser.',
+      removed: 'Done, nothing is saved any more.',
+      publish: 'Post it on GitHub',
+      remove: 'Delete what I left'
+    },
     back: 'Back',
     forward: 'Next',
     otherLang: 'Español',
@@ -271,11 +300,22 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     role: 'Developer. Resuelvo problemas y creo cosas.',
     talks: 'Charlas',
     play: 'Tocá la estrella',
-    again: 'Play Again',
+    again: 'Volver a jugar',
     home: 'Volver al principio',
     contact: 'Escribime por LinkedIn',
-    feedback: 'Hacé un PR o dejá una sugerencia',
-    posterity: 'Si querés dejar un mensaje para la posteridad, hacé clic acá.',
+    feedback: 'Abrí un PR o dejá una sugerencia',
+    wish: {
+      label: 'Dejá tu mensaje para la posteridad',
+      placeholder: '[ Escribí tus ganas... ]',
+      send: 'Dejar mi estrella',
+      empty: 'Primero escribí algo.',
+      kept: 'Ya es una estrella más. Solo la ves vos, en este navegador.',
+      unkept: 'Ya es una estrella más, pero este navegador no la guarda. Se va al cerrar.',
+      back: 'Lo que escribiste sigue acá. Solo lo ves vos, en este navegador.',
+      removed: 'Listo, ya no queda nada guardado.',
+      publish: 'Publicala en GitHub',
+      remove: 'Borrar lo que dejé'
+    },
     back: 'Atrás',
     forward: 'Siguiente',
     otherLang: 'English',

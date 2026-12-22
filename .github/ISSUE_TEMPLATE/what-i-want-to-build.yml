@@ -1,0 +1,12 @@
+name: What I want to build
+description: This is posted on GitHub under your username. If the community picks it, it goes into the talk's sky.
+title: What I want to build
+labels: [ganas]
+body:
+  - type: textarea
+    id: ganas
+    attributes:
+      label: What I want to build
+      description: This is posted on GitHub under your username. If the community picks it, it goes into the talk's sky.
+    validations:
+      required: true

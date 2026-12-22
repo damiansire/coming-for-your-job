@@ -1,0 +1,415 @@
+// The lights of the last screen: the few things people look forward to, tied to each other, and whatever a visitor writes,
+// which goes up and joins them. Each one takes the place of a star of the galaxy and turns with it. It knows nothing else
+// about the sky: that is lent to it on every frame.
+
+import { flightAt, pointOf, polarOf, type Polar, type Room } from './epilogue';
+import { crosses } from './room';
+import type { Orbit, Point } from './shapes';
+import type { Box } from './sky';
+
+/** What the sky lends them. */
+export interface Around {
+  readonly width: number;
+  /** Where the name is, and the room it keeps for itself, which a new star goes round. */
+  readonly name: Box;
+  readonly room: Room;
+  /** The dot units of the whole sky. */
+  readonly scale: number;
+  /** Where a star of the galaxy is right now. */
+  place(orbit: Orbit): Point;
+  /** Whether something can be read there without touching anything else. */
+  isClear(box: Box): boolean;
+}
+
+export interface Lights {
+  /** Everything they say, in the order they are tied. With as many as before only the words change, as with a new language. */
+  say(common: readonly string[], own: readonly string[]): void;
+  /** Gives each light the star nearest to where it goes. The ones that already have one keep it, unless asked to let go. */
+  settle(sky: Around, places: readonly Polar[], pick: (near: Point, taken: ReadonlySet<Orbit>) => Orbit | null, afresh: boolean): void;
+  /** The last screen opens or closes. */
+  open(isOpen: boolean): void;
+  /** Something just written leaves this point as a star. It still needs to be settled. Landed is told where it did. */
+  receive(text: string, from: Point, landed: (at: Point) => void): void;
+  /** Where the star on its way is, or null when there is none. */
+  traveller(): Point | null;
+  /** Whoever points at a light reads it. */
+  pointAt(point: Point | null): void;
+  step(dt: number, sky: Around): void;
+  draw(sky: Around): void;
+  /** What is written right now, for the stars to leave it room. */
+  written(): readonly Box[];
+}
+
+type Side = 'right' | 'left' | 'above' | 'below';
+const SIDES: readonly Side[] = ['right', 'left', 'above', 'below'];
+
+interface Light {
+  text: string;
+  readonly isOwn: boolean;
+  /** The star whose place it takes. Null until it is settled, or when there is no room for one more. */
+  orbit: Orbit | null;
+  /** Seconds since its turn came. Below zero it still waits for it. */
+  age: number;
+  /** Where it was written. Null for the ones that were here before the screen opened. */
+  from: Point | null;
+  landed: ((at: Point) => void) | null;
+  /** How much of what it says can be read, 0 to 1, and on which side of it. */
+  told: number;
+  side: Side;
+  box: Box | null;
+  /** 1 while it stays, down to 0 once it is deleted. */
+  here: number;
+  isLeaving: boolean;
+}
+
+/** The star that starts the talk, 46 units from its middle to a point. This is the same one, small. */
+const STAR = { path: 'M0 -46 C5 -15 15 -5 46 0 C15 5 5 15 0 46 C-5 15 -15 5 -46 0 C-15 -5 -5 -15 0 -46Z', reach: 46 } as const;
+/** From its middle to a point, in dot units. As it leaves the line it is as big as the one that was there. */
+const SIZE = { common: 7, own: 10.5, leaving: 17 } as const;
+/** The first one comes once the name is set, and the rest one after another. */
+const ARRIVAL = { first: 1.5, every: 0.5, grows: 0.5 } as const;
+export const FLIGHT_SECONDS = 3.2;
+/** How far out it goes round the name, when the screen is wide enough for it. */
+const CRUISE = { reach: 1.22, edge: 18 } as const;
+const TRAIL = { dots: 18, apart: 0.0105, size: 3.6 } as const;
+const PING = { seconds: 1.1, reach: 34 } as const;
+/** The line between two of them: dots, like the one on the page it was written on. */
+const TIE = { after: 0.2, seconds: 0.7, dot: 1.05, step: 6.6, gap: 13, ink: 0.6 } as const;
+const LETTER_SECONDS = 0.045;
+const WORDS = { after: 0.55, fade: 3.2, gap: 15, own: 1, common: 0.85 } as const;
+/** The ones that were already here say what they are in turns. */
+const TELLING = { each: 5.6, rest: 1 } as const;
+/** Two lights never get closer than this, in dot units. */
+const APART = 34;
+/** How close a pointer has to be to a light to ask it. */
+const ASKING = 30;
+/** Of the width of the screen, what a line may take before it is cut. */
+const WIDEST = { wide: 0.3, narrow: 0.62, narrowBelow: 700 } as const;
+const LEAVING_SECONDS = 0.35;
+const EDGE = 14;
+
+const touch = (a: Box, b: Box): boolean => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
+const boxAround = ({ x, y }: Point, reach: number): Box => ({ left: x - reach, top: y - reach, width: reach * 2, height: reach * 2 });
+
+const within = (value: number): number => Math.min(1, Math.max(0, value));
+
+/** A share that overshoots a little and comes back, for what pops into its place. */
+const pop = (t: number): number => {
+  const back = within(t) - 1;
+  return 1 + 2.2 * back ** 3 + 1.2 * back ** 2;
+};
+
+export function createLights(context: CanvasRenderingContext2D, options: { readonly still: boolean; readonly star: string; readonly words: string; readonly font: string }): Lights {
+  const star = new Path2D(STAR.path);
+  let lights: Light[] = [];
+  let isOpen = false;
+  /** 0 to 1, the whole of it: it comes with the last screen and goes with it. */
+  let shown = 0;
+  /** Seconds since the screen opened. */
+  let since = 0;
+  let pointer: Point | null = null;
+  let boxes: readonly Box[] = [];
+  let travelling: Point | null = null;
+
+  /** Seconds since it is in its place. */
+  const atHome = ({ age, from }: Light): number => (from === null ? age : age - FLIGHT_SECONDS);
+  const isFlying = (light: Light): boolean => light.from !== null && light.age < FLIGHT_SECONDS;
+
+  const placeOf = (light: Light, sky: Around): Point | null => {
+    if (light.orbit === null) return null;
+    const home = sky.place(light.orbit);
+    return light.from !== null && isFlying(light) ? alongTheWay(light.from, home, light.age / FLIGHT_SECONDS, sky) : home;
+  };
+
+  const alongTheWay = (from: Point, home: Point, t: number, { room, width }: Around): Point => {
+    const cruise = Math.min(CRUISE.reach, (width / 2 - CRUISE.edge) / room.rx);
+    return pointOf(flightAt(t, polarOf(from, room), polarOf(home, room), cruise), room);
+  };
+
+  const isInSight = (at: Point, taken: ReadonlySet<Orbit>, sky: Around): boolean => {
+    const isApart = [...taken].every((orbit) => {
+      const other = sky.place(orbit);
+      return Math.hypot(other.x - at.x, other.y - at.y) > APART * sky.scale;
+    });
+    return isApart && sky.isClear(boxAround(at, SIZE.own * sky.scale));
+  };
+
+  const pxOf = ({ scale, width }: Around): number => (width < WIDEST.narrowBelow ? 13 : 11.5 * Math.sqrt(scale) + 3);
+
+  const wordsOf = (light: Light, sky: Around): string => {
+    const letters = Array.from(light.text);
+    const { width } = sky;
+    const most = Math.floor((width * (width < WIDEST.narrowBelow ? WIDEST.narrow : WIDEST.wide)) / (pxOf(sky) * 0.6));
+    return letters.length <= most ? light.text : `${letters.slice(0, most - 1).join('').trimEnd()}…`;
+  };
+
+  /** Where its words go on this side. Over and under it they may slide, so as not to leave the screen. */
+  const boxOn = (side: Side, at: Point, words: number, px: number, { scale, width }: Around): Box => {
+    const gap = WORDS.gap * scale;
+    const height = px * 1.3;
+    const middle = Math.min(width - EDGE - words, Math.max(EDGE, at.x - words / 2));
+    switch (side) {
+      case 'right':
+        return { left: at.x + gap, top: at.y - height / 2, width: words, height };
+      case 'left':
+        return { left: at.x - gap - words, top: at.y - height / 2, width: words, height };
+      case 'above':
+        return { left: middle, top: at.y - gap - height, width: words, height };
+      case 'below':
+        return { left: middle, top: at.y + gap, width: words, height };
+      default: {
+        const unknown: never = side;
+        throw new Error(`No box on side ${String(unknown)}`);
+      }
+    }
+  };
+
+  /** Whether there is a side of this place where all of what it says would fit, among the ones that are already there. */
+  const canBeRead = (light: Light, at: Point, taken: ReadonlySet<Orbit>, sky: Around): boolean => {
+    const px = pxOf(sky);
+    context.font = `500 ${px.toFixed(1)}px ${options.font}`;
+    const words = context.measureText(wordsOf(light, sky)).width;
+    const others = [...taken].map((orbit) => boxAround(sky.place(orbit), SIZE.own * sky.scale));
+    return SIDES.some((side) => {
+      const box = boxOn(side, at, words, px, sky);
+      return sky.isClear(box) && !others.some((other) => touch(box, other));
+    });
+  };
+
+  /** The newest one the visitor left always says what it is. The others take turns, unless somebody asks one. */
+  const speakers = (sky: Around): ReadonlySet<Light> => {
+    const home = lights.filter((light) => light.orbit !== null && !light.isLeaving && atHome(light) > WORDS.after);
+    const newest = lights.findLast((light) => light.isOwn && !light.isLeaving);
+    const speaking = new Set<Light>(home.filter((light) => light === newest));
+    const { x, y } = pointer ?? { x: -Infinity, y: -Infinity };
+    const asked = home.find((light) => {
+      const at = placeOf(light, sky);
+      return at !== null && Math.hypot(at.x - x, at.y - y) < ASKING;
+    });
+    if (asked !== undefined) return speaking.add(asked);
+    const others = home.filter((light) => light !== newest);
+    const turn = others[Math.floor(since / TELLING.each) % Math.max(1, others.length)];
+    if (turn !== undefined && since % TELLING.each < TELLING.each - TELLING.rest) speaking.add(turn);
+    return speaking;
+  };
+
+  const tell = (dt: number, sky: Around): void => {
+    const speaking = speakers(sky);
+    const px = pxOf(sky);
+    context.font = `500 ${px.toFixed(1)}px ${options.font}`;
+    const taken: Box[] = [];
+    const stars = lights.flatMap((light) => {
+      const at = isFlying(light) ? null : placeOf(light, sky);
+      return at === null ? [] : [{ light, at, box: boxAround(at, SIZE.own * sky.scale) }];
+    });
+    // The newest first: it is the one somebody is looking for, so it gets to choose its side.
+    for (const { light, at } of stars.toReversed()) {
+      const words = context.measureText(wordsOf(light, sky)).width;
+      const isClear = (side: Side): boolean => {
+        const box = boxOn(side, at, words, px, sky);
+        return sky.isClear(box) && !taken.some((other) => touch(box, other)) && !stars.some((other) => other.light !== light && touch(box, other.box));
+      };
+      // It only changes sides while nobody is reading it.
+      const side = light.told > 0 ? (isClear(light.side) ? light.side : undefined) : SIDES.find(isClear);
+      const wanted = side !== undefined && speaking.has(light) ? 1 : 0;
+      light.told = options.still ? wanted : within(light.told + Math.sign(wanted - light.told) * Math.min(Math.abs(wanted - light.told), dt * WORDS.fade));
+      if (side !== undefined) light.side = side;
+      light.box = light.told > 0 ? boxOn(light.side, at, words, px, sky) : null;
+      if (light.box !== null) taken.push(light.box);
+    }
+    boxes = taken;
+  };
+
+  const paintStar = ({ x, y }: Point, reach: number, turn: number, alpha: number): void => {
+    if (reach < 0.2) return;
+    context.save();
+    context.globalAlpha = alpha;
+    context.translate(x, y);
+    context.rotate(turn);
+    context.scale(reach / STAR.reach, reach / STAR.reach);
+    context.fill(star);
+    context.restore();
+  };
+
+  /** The dotted line that ties two lights, as far as it has got from the first one. */
+  const tie = (from: Point, to: Point, share: number, scale: number): void => {
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    const gap = TIE.gap * scale;
+    const step = TIE.step * scale;
+    const radius = TIE.dot * scale;
+    const dots = Math.floor((length - gap * 2) / step);
+    // What is left over goes to both ends, so the line is centred between the two.
+    const start = (length - dots * step) / 2;
+    context.beginPath();
+    for (let dot = 0; dot <= dots * share; dot += 1) {
+      const along = (start + dot * step) / length;
+      const x = from.x + (to.x - from.x) * along;
+      const y = from.y + (to.y - from.y) * along;
+      context.moveTo(x + radius, y);
+      context.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    context.fill();
+  };
+
+  const fly = (light: Light, from: Point, sky: Around): void => {
+    if (light.orbit === null) return;
+    const home = sky.place(light.orbit);
+    const t = light.age / FLIGHT_SECONDS;
+    context.globalAlpha = shown;
+    context.beginPath();
+    for (let dot = 1; dot <= TRAIL.dots; dot += 1) {
+      const then = t - dot * TRAIL.apart;
+      if (then <= 0) break;
+      const { x, y } = alongTheWay(from, home, then, sky);
+      const radius = TRAIL.size * sky.scale * (1 - dot / (TRAIL.dots + 1));
+      context.moveTo(x + radius, y);
+      context.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    context.fill();
+    const size = SIZE.leaving + (SIZE.own - SIZE.leaving) * within(t * 1.6);
+    paintStar(alongTheWay(from, home, t, sky), size * sky.scale, (t - 1) * Math.PI * 1.5, shown);
+  };
+
+  const ping = (at: Point, share: number, scale: number): void => {
+    context.globalAlpha = shown * (1 - share);
+    context.lineWidth = 2 * scale;
+    context.beginPath();
+    context.arc(at.x, at.y, (SIZE.own + PING.reach * (1 - (1 - share) ** 3)) * scale, 0, Math.PI * 2);
+    context.stroke();
+  };
+
+  const write = (light: Light, sky: Around): void => {
+    if (light.box === null) return;
+    const letters = Array.from(wordsOf(light, sky));
+    // What has just been left writes itself. The rest was already written.
+    const so = light.from === null ? letters.length : Math.floor((atHome(light) - WORDS.after) / LETTER_SECONDS);
+    context.globalAlpha = shown * light.here * light.told * (light.isOwn ? WORDS.own : WORDS.common);
+    context.fillText(letters.slice(0, so).join(''), light.box.left, light.box.top + light.box.height / 2);
+  };
+
+  return {
+    say(common, own) {
+      const said = [...common.map((text) => ({ text, isOwn: false })), ...own.map((text) => ({ text, isOwn: true }))];
+      const kept = lights.filter(({ isLeaving }) => !isLeaving);
+      const next = said.map(({ text, isOwn }, index): Light => {
+        const had = kept[index];
+        if (had !== undefined && had.isOwn === isOwn) {
+          had.text = text;
+          return had;
+        }
+        const age = options.still ? Infinity : -(ARRIVAL.first + index * ARRIVAL.every);
+        return { text, isOwn, orbit: null, age, from: null, landed: null, told: 0, side: 'right', box: null, here: 1, isLeaving: false };
+      });
+      const gone = lights.filter((light) => !next.includes(light));
+      for (const light of gone) light.isLeaving = true;
+      lights = options.still ? next : [...next, ...gone];
+    },
+    settle(sky, places, pick, afresh) {
+      const taken = new Set<Orbit>();
+      const staying = lights.filter(({ isLeaving }) => !isLeaving);
+      const common = staying.filter(({ isOwn }) => !isOwn);
+      // Where there is not a place for each, the newest ones get it: the last thing they left is what they look for.
+      const own = staying.filter(({ isOwn }) => isOwn).slice(-Math.max(0, places.length - common.length));
+      const seated = [...common, ...own];
+      for (const light of staying) if (afresh || !seated.includes(light)) light.orbit = null;
+      for (const { orbit } of seated) if (orbit !== null) taken.add(orbit);
+      // The ones already there have moved on with the galaxy, so whoever comes next goes that much further.
+      const lead = seated.findLastIndex(({ orbit }) => orbit !== null);
+      const leading = seated[lead]?.orbit ?? null;
+      const drift = leading === null ? 0 : polarOf(sky.place(leading), sky.room).angle - (places[lead]?.angle ?? 0);
+      seated.forEach((light, index) => {
+        const goes = places[index];
+        if (light.orbit !== null || goes === undefined) return;
+        const next = pointOf({ angle: goes.angle + drift, reach: goes.reach }, sky.room);
+        // Behind him or under the form nobody would see it arrive. Then any place in sight will do, better if it can be read there.
+        const inSight = [next, ...places.map((place) => pointOf(place, sky.room))].filter((at) => isInSight(at, taken, sky));
+        const spot = inSight.find((at) => canBeRead(light, at, taken, sky)) ?? inSight[0] ?? next;
+        light.orbit = pick(spot, taken);
+        if (light.orbit !== null) taken.add(light.orbit);
+      });
+    },
+    open(next) {
+      if (next && !isOpen) {
+        since = 0;
+        lights = lights.filter(({ isLeaving }) => !isLeaving);
+        lights.forEach((light, index) => {
+          light.age = options.still ? Infinity : -(ARRIVAL.first + index * ARRIVAL.every);
+          light.from = null;
+          light.told = 0;
+          light.orbit = null;
+        });
+      }
+      isOpen = next;
+      if (options.still) shown = next ? 1 : 0;
+    },
+    receive(text, from, landed) {
+      const light: Light = { text, isOwn: true, orbit: null, age: options.still ? Infinity : 0, from, landed: options.still ? null : landed, told: 0, side: 'right', box: null, here: 1, isLeaving: false };
+      lights = [...lights.filter(({ isLeaving }) => !isLeaving), light, ...lights.filter(({ isLeaving }) => isLeaving)];
+      if (options.still) landed(from);
+    },
+    traveller: () => travelling,
+    pointAt(point) {
+      pointer = point;
+    },
+    step(dt, sky) {
+      shown = options.still ? shown : within(shown + (isOpen ? dt : -dt * 2) * 2);
+      if (isOpen) {
+        since += dt;
+        for (const light of lights) light.age += dt;
+      }
+      for (const light of lights) if (light.isLeaving) light.here -= dt / LEAVING_SECONDS;
+      lights = lights.filter(({ here }) => here > 0);
+      travelling = null;
+      for (const light of lights) {
+        if (light.landed === null) continue;
+        if (isFlying(light)) {
+          travelling = placeOf(light, sky);
+          continue;
+        }
+        const { landed, from } = light;
+        light.landed = null;
+        landed(placeOf(light, sky) ?? from ?? sky.room);
+      }
+      if (shown > 0) tell(dt, sky);
+      else boxes = [];
+    },
+    draw(sky) {
+      if (shown <= 0) return;
+      const { scale } = sky;
+      context.fillStyle = options.star;
+      context.strokeStyle = options.star;
+      const staying = lights.filter((light) => light.orbit !== null && !light.isLeaving);
+      staying.forEach((light, index) => {
+        const before = staying[index - 1];
+        const share = within((atHome(light) - TIE.after) / TIE.seconds);
+        const from = before === undefined ? null : placeOf(before, sky);
+        const to = placeOf(light, sky);
+        if (before === undefined || from === null || to === null || share === 0 || isFlying(before) || crosses(from, to, sky.name)) return;
+        context.globalAlpha = shown * TIE.ink;
+        tie(from, to, share, scale);
+      });
+      lights.forEach((light, index) => {
+        const at = placeOf(light, sky);
+        if (at === null) return;
+        if (light.from !== null && isFlying(light)) {
+          fly(light, light.from, sky);
+          return;
+        }
+        const home = atHome(light);
+        const grown = light.from === null ? pop(home / ARRIVAL.grows) : 1;
+        const breath = options.still ? 1 : 1 + Math.sin(since * 1.7 + index) * 0.09;
+        paintStar(at, (light.isOwn ? SIZE.own : SIZE.common) * scale * grown * breath * light.here, 0, shown);
+        if (light.from !== null && home < PING.seconds) ping(at, home / PING.seconds, scale);
+      });
+      context.font = `500 ${pxOf(sky).toFixed(1)}px ${options.font}`;
+      context.textAlign = 'left';
+      context.textBaseline = 'middle';
+      for (const light of lights) {
+        context.fillStyle = light.isOwn ? options.star : options.words;
+        write(light, sky);
+      }
+      context.globalAlpha = 1;
+    },
+    written: () => boxes
+  };
+}

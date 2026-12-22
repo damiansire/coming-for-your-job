@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxOf, extentOf, fitBeside, slideAside } from './room';
+import { boxOf, crosses, extentOf, fitBeside, slideAside } from './room';
 
 const face = { at: { x: 744, y: 440 }, height: 720 };
 const INK = { left: -0.4, top: -0.45, width: 0.8, height: 0.92 };
@@ -8,6 +8,22 @@ const GAP = 20;
 describe('extentOf', () => {
   it('spans the dots it is given', () => {
     expect(extentOf([{ x: -0.3, y: 0.2 }, { x: 0.4, y: -0.5 }, { x: 0, y: 0.45 }])).toEqual({ left: -0.3, top: -0.5, width: 0.7, height: 0.95 });
+  });
+});
+
+describe('crosses', () => {
+  const box = { left: 100, top: 100, width: 200, height: 50 };
+
+  it('sees a way that goes through, whatever its direction', () => {
+    expect(crosses({ x: 0, y: 0 }, { x: 400, y: 250 }, box)).toBe(true);
+    expect(crosses({ x: 200, y: 300 }, { x: 200, y: 0 }, box)).toBe(true);
+    expect(crosses({ x: 400, y: 120 }, { x: 0, y: 120 }, box)).toBe(true);
+  });
+
+  it('lets by one that stops before it, or goes past a corner', () => {
+    expect(crosses({ x: 0, y: 120 }, { x: 90, y: 120 }, box)).toBe(false);
+    expect(crosses({ x: 0, y: 90 }, { x: 400, y: 90 }, box)).toBe(false);
+    expect(crosses({ x: 40, y: 130 }, { x: 130, y: 60 }, box)).toBe(false);
   });
 });
 
