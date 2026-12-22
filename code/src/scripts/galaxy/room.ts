@@ -28,6 +28,27 @@ export function extentOf(dots: readonly Point[]): Box {
 
 const overlaps = (a: Box, b: Box): boolean => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
 
+/** Where the ink of a drawing may go sideways: its left edge no further left than this, its right edge no further right. */
+export interface Lane {
+  readonly left: number;
+  readonly right: number;
+}
+
+/**
+ * The same drawing, moved sideways away from what is in the way until its ink keeps this far from it, but never out of
+ * its lane. What the lane does not let it clear is left for fitBeside.
+ */
+export function slideAside(frame: Frame, extent: Box, inTheWay: Box, gap: number, lane: Lane): Frame {
+  const drawn = boxOf(frame, extent);
+  const keepOff: Box = { left: inTheWay.left - gap, top: inTheWay.top - gap, width: inTheWay.width + gap * 2, height: inTheWay.height + gap * 2 };
+  if (!overlaps(drawn, keepOff)) return frame;
+  const isOnTheRight = inTheWay.left + inTheWay.width / 2 > drawn.left + drawn.width / 2;
+  const wanted = isOnTheRight ? keepOff.left - (drawn.left + drawn.width) : keepOff.left + keepOff.width - drawn.left;
+  const allowed = isOnTheRight ? Math.min(0, lane.left - drawn.left) : Math.max(0, lane.right - (drawn.left + drawn.width));
+  const by = isOnTheRight ? Math.max(wanted, allowed) : Math.min(wanted, allowed);
+  return { at: { x: frame.at.x + by, y: frame.at.y }, height: frame.height };
+}
+
 /**
  * The same drawing, made smaller until its ink keeps this far from what is in the way. It shrinks towards its side away
  * from it, so the ink on that side stays where it was, and it takes whichever way leaves it biggest.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxOf, extentOf, fitBeside } from './room';
+import { boxOf, extentOf, fitBeside, slideAside } from './room';
 
 const face = { at: { x: 744, y: 440 }, height: 720 };
 const INK = { left: -0.4, top: -0.45, width: 0.8, height: 0.92 };
@@ -34,5 +34,35 @@ describe('fitBeside', () => {
 
   it('never grows and never goes below nothing', () => {
     expect(fitBeside(face, INK, { left: 0, top: 0, width: 2000, height: 2000 }, GAP).height).toBe(0);
+  });
+});
+
+describe('slideAside', () => {
+  const balloon = { left: 965, top: 389, width: 353, height: 57 };
+  const wide = { left: 0, right: 1600 };
+
+  it('leaves a drawing that is already clear as it was', () => {
+    expect(slideAside(face, INK, { left: 1200, top: 100, width: 200, height: 100 }, GAP, wide)).toBe(face);
+  });
+
+  it('moves a face left, the same size, until its ink clears a balloon on its right', () => {
+    const slid = slideAside(face, INK, balloon, GAP, wide);
+    const box = boxOf(slid, INK);
+    expect(slid.height).toBe(face.height);
+    expect(slid.at.y).toBe(face.at.y);
+    expect(box.left + box.width).toBeCloseTo(balloon.left - GAP);
+  });
+
+  it('stops at the edge of its lane and leaves the rest of the way to fitBeside', () => {
+    const lane = { left: 430, right: 1600 };
+    const slid = slideAside(face, INK, balloon, GAP, lane);
+    expect(boxOf(slid, INK).left).toBeCloseTo(430);
+    const fitted = boxOf(fitBeside(slid, INK, balloon, GAP), INK);
+    expect(fitted.left).toBeCloseTo(430);
+    expect(fitted.left + fitted.width).toBeCloseTo(balloon.left - GAP);
+  });
+
+  it('never moves towards what is in the way', () => {
+    expect(slideAside(face, INK, balloon, GAP, { left: 600, right: 1600 }).at.x).toBe(face.at.x);
   });
 });

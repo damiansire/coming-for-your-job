@@ -14,7 +14,7 @@ import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase } 
 import { DISPLAY, LINKS } from '../../content/strings';
 import { createSky, type Box, type Closeness, type Figure, type Geometry, type SkyHandle, type Writing } from './sky';
 import { printFace, printName, printScene, type Expression, type Print } from './print';
-import { extentOf, fitBeside } from './room';
+import { extentOf, fitBeside, slideAside, type Lane } from './room';
 import { SCENE, SCENES } from './scenes';
 import { beatMilestone, endMilestone, placeOf, playMilestone } from './milestones';
 import { createTurn } from './turn';
@@ -144,6 +144,9 @@ const ARROW_GAP = 46;
 let faceInk: Box = { left: -0.46, top: -0.5, width: 0.92, height: 1 };
 /** What the face keeps between itself and his balloon, tail included. */
 const BALLOON_GAP = 24;
+/** What the face keeps between itself and the galaxy's words, and the edge of the screen. */
+const WORDS_GAP = 48;
+const SCREEN_GAP = 16;
 
 /** His balloon where the stylesheet puts it, before any entrance scales it. */
 function balloon(): Box | null {
@@ -151,12 +154,30 @@ function balloon(): Box | null {
   return { left: hisLine.offsetLeft, top: hisLine.offsetTop, width: hisLine.offsetWidth, height: hisLine.offsetHeight };
 }
 
+/** Where the face may move sideways: between the galaxy's words, if they are beside it, and the edges of the screen. */
+function laneOfTheFace(face: Geometry['face'], width: number): Lane {
+  const lane = { left: SCREEN_GAP, right: width - SCREEN_GAP };
+  if (galaxyLine.hidden) return lane;
+  const from = stage.getBoundingClientRect();
+  const top = face.at.y + face.height * faceInk.top;
+  const bottom = top + face.height * faceInk.height;
+  // Word by word: a sentence that wraps is as wide as the whole column, however short its lines are.
+  const wordsBeside = Array.from(galaxyLine.querySelectorAll('.word'), (word) => word.getBoundingClientRect()).filter(
+    (word) => word.width > 0 && word.top - from.top < bottom && word.bottom - from.top > top
+  );
+  if (wordsBeside.length === 0) return lane;
+  return { ...lane, left: Math.max(lane.left, ...wordsBeside.map((word) => word.right - from.left + WORDS_GAP)) };
+}
+
 /** One place decides where things are. The stylesheet reads the same numbers through custom properties. */
 function measure(): Geometry {
   const geometry = layout();
   const inTheWay = balloon();
-  // The face never goes under what he says: it gets smaller, from its side away from him, until it clears it.
-  return inTheWay === null ? geometry : { ...geometry, face: fitBeside(geometry.face, faceInk, inTheWay, BALLOON_GAP) };
+  if (inTheWay === null) return geometry;
+  // The face never goes under what he says. First it moves away from him, as far as the galaxy's words let it, and only
+  // what is left it makes up by getting smaller, from its side away from him.
+  const slid = slideAside(geometry.face, faceInk, inTheWay, BALLOON_GAP, laneOfTheFace(geometry.face, geometry.width));
+  return { ...geometry, face: fitBeside(slid, faceInk, inTheWay, BALLOON_GAP) };
 }
 
 function layout(): Geometry {
