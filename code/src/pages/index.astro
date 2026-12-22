@@ -618,7 +618,7 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
 
   /* ---------- With the face up, the galaxy speaks from beside it ---------- */
 
-  .stage[data-shape="wide"]:is([data-sky="face"], [data-sky="bitter"]) .galaxy-line {
+  .stage[data-shape="wide"]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]) .galaxy-line {
     --w: calc(var(--face-left) - var(--edge) * 2);
     left: var(--edge);
     font-size: clamp(27px, calc(var(--w) * .1), 84px);
@@ -653,10 +653,10 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     --feet: calc(var(--bar) + var(--him) * .16);
   }
   .stage[data-shape="tall"] .galaxy-line { --w: 84vw; font-size: clamp(25px, 7.2vw, 60px); }
-  .stage[data-shape="tall"]:is([data-sky="face"], [data-sky="bitter"]) .galaxy-line { top: 55svh; font-size: clamp(21px, 5.6vw, 48px); }
+  .stage[data-shape="tall"]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]) .galaxy-line { top: 55svh; font-size: clamp(21px, 5.6vw, 48px); }
   .stage[data-shape="tall"] .his-line { max-width: 62vw; }
   .stage[data-shape="tall"] .his-line[data-long] { max-width: 70vw; font-size: clamp(13px, calc(var(--him) * .055), 22px); }
-  .stage[data-squat]:is([data-sky="face"], [data-sky="bitter"]) .galaxy-line { top: 48svh; }
+  .stage[data-squat]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]) .galaxy-line { top: 48svh; }
   .stage[data-squat] .his-line { max-width: 72vw; font-size: 14px; }
   /* As wide as the screen lets it, so it stays low. It slides to the edge and its tail stays on him. */
   .stage[data-squat] .his-line[data-long] { --slide: 14px; right: var(--slide); max-width: calc(100vw - var(--slide) * 2); font-size: 12px; }
