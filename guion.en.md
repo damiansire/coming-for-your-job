@@ -54,15 +54,17 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 44 | The galaxy | 55% red. The spiral, its lights turning red | So someone has to teach them the hard part. Like you did with signals. |
 | 45 | Him | 60% red. A treadmill that keeps speeding up | Though now they expect twice as much, for the same pay. |
 | 46 | The galaxy | 65% red. The spiral, its lights turning red | I didn't decide that. |
-| 47 | Him | 70% red. One cloud raining on everybody | Then why is nobody happy? |
-| 48 | The galaxy | 100% red. Up close you can read what people write in fear, and the few lights that are not fear | Fear is written here millions of times. Wanting to build, a lot less. |
-| 49 | Him | One has the piece, the other has the gap | Then what do you need me for? |
-| 50 | The galaxy | The stars become his face, looking back | I only have what was already written. The next line is yours. |
-| 51 | Him | Two at their desks: one turns around to ask the other | I used to ask a coworker. Now I ask you. |
-| 52 | The galaxy | The stars become his face, looking back | I know the answer. He knew how you were doing. |
-| 53 | Him | He offers a mate | Want some mate? |
-| 54 | The galaxy | The stars become his face, looking back | I've read about it a million times. Never had one. |
-| 55 | The galaxy | The same face, one sip later | It's bitter. |
-| 56 | Him | The face, won over | That part you can't take from me. |
-| 57 | The galaxy | The face, won over | Write down what you want to build. I'm short on that. |
-| 58 | Him | The stars spell his name, and it ends | Your turn. |
+| 47 | Him | 65% red. A long table and, with its back to us, the chair of whoever decides | Then who did? |
+| 48 | The galaxy | 70% red. The spiral, its lights turning red | Someone who's scared too. |
+| 49 | Him | 70% red. One cloud raining on everybody | Then why is nobody happy? |
+| 50 | The galaxy | 100% red. Up close you can read what people write in fear, and the few lights that are not fear | Fear is written here millions of times. Wanting to build, a lot less. |
+| 51 | Him | One has the piece, the other has the gap | Then what do you need me for? |
+| 52 | The galaxy | The stars become his face, looking back | I only have what was already written. The next line is yours. |
+| 53 | Him | Two at their desks: one turns around to ask the other | I used to ask a coworker. Now I ask you. |
+| 54 | The galaxy | The stars become his face, looking back | I know the answer. He knew how you were doing. |
+| 55 | Him | He offers a mate | Want some mate? |
+| 56 | The galaxy | The stars become his face, looking back | I've read about it a million times. Never had one. |
+| 57 | The galaxy | The same face, one sip later | It's bitter. |
+| 58 | Him | The face, won over | That part you can't take from me. |
+| 59 | The galaxy | The face, won over | Write down what you want to build. I'm short on that. |
+| 60 | Him | The stars spell his name, and it ends | Your turn. |

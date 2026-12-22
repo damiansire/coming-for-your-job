@@ -60,7 +60,8 @@ export type Picture =
   | 'thinking'
   | 'sharing'
   | 'signing'
-  | 'climbing';
+  | 'climbing'
+  | 'unseen';
 
 /** A piece of a line with its own picture. Null leaves the sky as it was. */
 export interface Phrase {
@@ -176,6 +177,8 @@ export const TALK: readonly Beat[] = [
   beat('galaxy', 'fear', 'So someone has to teach them the hard part. Like you did with signals.', 'Lo difícil se lo tiene que enseñar alguien. Como vos con signals.', null, 0.55),
   told('fear', [phrase('running', 'Though now they expect twice as much, for the same pay.', 'Aunque ahora esperan que haga el doble, por lo mismo.')], null, 0.6),
   beat('galaxy', 'fear', "I didn't decide that.", 'Eso no lo decidí yo.', null, 0.65),
+  told('fear', [phrase('unseen', 'Then who did?', '¿Y quién?')], null, 0.65),
+  beat('galaxy', 'fear', "Someone who's scared too.", 'Alguien que también tiene miedo.', null, 0.7),
   told('fear', [phrase('raining', 'Then why is nobody happy?', '¿Y por qué nadie está feliz?')], null, 0.7),
   beat('galaxy', 'few', 'Fear is written here millions of times. Wanting to build, a lot less.', 'El miedo está escrito acá millones de veces. Las ganas, muchas menos.', null, 1),
   told('face', [phrase('fitting', 'Then what do you need me for?', '¿Y para qué me necesitás?')]),

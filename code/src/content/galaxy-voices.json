@@ -212,6 +212,14 @@
       "file": "es-5b03f7d6.mp3",
       "ms": 2591
     },
+    "¿Y quién?": {
+      "file": "es-4156e7f9.mp3",
+      "ms": 680
+    },
+    "Alguien que también tiene miedo.": {
+      "file": "es-3452fa3e.mp3",
+      "ms": 3320
+    },
     "¿Y por qué nadie está feliz?": {
       "file": "es-018246f5.mp3",
       "ms": 1500
@@ -473,6 +481,14 @@
     "I didn't decide that.": {
       "file": "en-7608b1cf.mp3",
       "ms": 1892
+    },
+    "Then who did?": {
+      "file": "en-38d7696e.mp3",
+      "ms": 800
+    },
+    "Someone who's scared too.": {
+      "file": "en-0f25fc39.mp3",
+      "ms": 2220
     },
     "Then why is nobody happy?": {
       "file": "en-6e1bc5e2.mp3",

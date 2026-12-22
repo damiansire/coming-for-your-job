@@ -776,6 +776,32 @@ const climbing = scene(
   )
 );
 
+// Who decided? A long table, the empty seats across it, and at the near side a big chair with its back to us.
+const seat = (x: number): string => slab(PALE, x - 36, 116, 72, 100, 18);
+const unseen = scene(
+  still(
+    [76, 203, 457, 584].map(seat).join('') +
+      fill(PAPER, 'M70 206 L590 206 L650 306 L10 306Z') +
+      slab(PALE, 10, 306, 640, 20, 4) +
+      line(OVER, 9, 'M96 250 L150 250 M88 270 L142 270 M510 250 L564 250 M518 270 L572 270')
+  ),
+  moving(
+    // Only the back of a head shows over it.
+    disc(PAPER, 262, 122, 17) +
+      disc(PAPER, 398, 122, 17) +
+      slab(OVER, 266, 30, 128, 170, 62) +
+      slab(ORANGE, 222, 158, 216, 200, 40) +
+      line(OVER, 9, 'M256 216 L404 216 M256 300 L404 300') +
+      slab(OVER, 196, 262, 32, 84, 14) +
+      slab(OVER, 432, 262, 32, 84, 14) +
+      slab(OVER, 318, 356, 24, 50, 4) +
+      line(OVER, 18, 'M330 400 L252 426 M330 400 L408 426'),
+    9,
+    0,
+    0.3
+  )
+);
+
 export const SCENES: Readonly<Record<Picture, Scene>> = {
   sleeping,
   tugging,
@@ -813,5 +839,6 @@ export const SCENES: Readonly<Record<Picture, Scene>> = {
   thinking,
   sharing,
   signing,
-  climbing
+  climbing,
+  unseen
 };

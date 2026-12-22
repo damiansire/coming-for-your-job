@@ -54,15 +54,17 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 44 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | Lo difícil se lo tiene que enseñar alguien. Como vos con signals. |
 | 45 | Él | Roja al 60%. Una cinta de correr que acelera | Aunque ahora esperan que haga el doble, por lo mismo. |
 | 46 | La galaxia | Roja al 65%. La espiral, con sus luces poniéndose rojas | Eso no lo decidí yo. |
-| 47 | Él | Roja al 70%. Una nube que llueve sobre todos | ¿Y por qué nadie está feliz? |
-| 48 | La galaxia | Roja al 100%. De cerca se lee lo que la gente escribe con miedo, y las pocas luces que no son miedo | El miedo está escrito acá millones de veces. Las ganas, muchas menos. |
-| 49 | Él | Uno tiene la pieza y el otro el hueco | ¿Y para qué me necesitás? |
-| 50 | La galaxia | Las estrellas forman la cara de él, mirándolo | Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos. |
-| 51 | Él | Dos en sus escritorios: uno se da vuelta para preguntarle al otro | Antes le preguntaba a un compañero. Ahora te pregunto a vos. |
-| 52 | La galaxia | Las estrellas forman la cara de él, mirándolo | Yo sé la respuesta. Él sabía cómo estabas. |
-| 53 | Él | Él ofrece un mate | ¿Un mate? |
-| 54 | La galaxia | Las estrellas forman la cara de él, mirándolo | Leí sobre el mate un millón de veces. Nunca probé uno. |
-| 55 | La galaxia | La misma cara, un sorbo después | Es amargo. |
-| 56 | Él | La cara, conquistada | Esa parte no me la sacás. |
-| 57 | La galaxia | La cara, conquistada | Escribí las ganas. De eso tengo poco. |
-| 58 | Él | Las estrellas forman su nombre, y termina | Te toca a vos. |
+| 47 | Él | Roja al 65%. Una mesa larga y, de espaldas, la silla del que decide | ¿Y quién? |
+| 48 | La galaxia | Roja al 70%. La espiral, con sus luces poniéndose rojas | Alguien que también tiene miedo. |
+| 49 | Él | Roja al 70%. Una nube que llueve sobre todos | ¿Y por qué nadie está feliz? |
+| 50 | La galaxia | Roja al 100%. De cerca se lee lo que la gente escribe con miedo, y las pocas luces que no son miedo | El miedo está escrito acá millones de veces. Las ganas, muchas menos. |
+| 51 | Él | Uno tiene la pieza y el otro el hueco | ¿Y para qué me necesitás? |
+| 52 | La galaxia | Las estrellas forman la cara de él, mirándolo | Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos. |
+| 53 | Él | Dos en sus escritorios: uno se da vuelta para preguntarle al otro | Antes le preguntaba a un compañero. Ahora te pregunto a vos. |
+| 54 | La galaxia | Las estrellas forman la cara de él, mirándolo | Yo sé la respuesta. Él sabía cómo estabas. |
+| 55 | Él | Él ofrece un mate | ¿Un mate? |
+| 56 | La galaxia | Las estrellas forman la cara de él, mirándolo | Leí sobre el mate un millón de veces. Nunca probé uno. |
+| 57 | La galaxia | La misma cara, un sorbo después | Es amargo. |
+| 58 | Él | La cara, conquistada | Esa parte no me la sacás. |
+| 59 | La galaxia | La cara, conquistada | Escribí las ganas. De eso tengo poco. |
+| 60 | Él | Las estrellas forman su nombre, y termina | Te toca a vos. |

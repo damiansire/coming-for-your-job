@@ -65,7 +65,8 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   thinking: { en: 'Fingers on the keyboard and, above them, an idea coming together letter by letter', es: 'Dedos en el teclado y, arriba, una idea que se arma letra por letra' },
   sharing: { en: 'Two hands on the same pencil', es: 'Dos manos sobre el mismo lápiz' },
   signing: { en: 'He signs under the drawing', es: 'Él firma abajo del dibujo' },
-  climbing: { en: 'A ladder missing its first rungs', es: 'Una escalera a la que le faltan los primeros escalones' }
+  climbing: { en: 'A ladder missing its first rungs', es: 'Una escalera a la que le faltan los primeros escalones' },
+  unseen: { en: 'A long table and, with its back to us, the chair of whoever decides', es: 'Una mesa larga y, de espaldas, la silla del que decide' }
 };
 
 const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string }>> = {
