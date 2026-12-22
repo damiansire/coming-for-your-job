@@ -30,9 +30,10 @@ export function crosses(from: Point, to: Point, box: Box): boolean {
       if (start < low || start > high) return false;
       continue;
     }
-    const [near, far] = [(low - start) / step, (high - start) / step].toSorted((one, other) => one - other);
-    enters = Math.max(enters, near ?? 0);
-    leaves = Math.min(leaves, far ?? 1);
+    const atLow = (low - start) / step;
+    const atHigh = (high - start) / step;
+    enters = Math.max(enters, Math.min(atLow, atHigh));
+    leaves = Math.min(leaves, Math.max(atLow, atHigh));
   }
   return enters <= leaves;
 }

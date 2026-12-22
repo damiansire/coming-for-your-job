@@ -207,7 +207,7 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
   /** The newest one the visitor left always says what it is. The others take turns, unless somebody asks one. */
   const speakers = (sky: Around): ReadonlySet<Light> => {
     const home = lights.filter((light) => light.orbit !== null && !light.isLeaving && atHome(light) > WORDS.after);
-    const newest = lights.findLast((light) => light.isOwn && !light.isLeaving);
+    const newest = lights.filter((light) => light.isOwn && !light.isLeaving).at(-1);
     const speaking = new Set<Light>(home.filter((light) => light === newest));
     const { x, y } = pointer ?? { x: -Infinity, y: -Infinity };
     const asked = home.find((light) => {
@@ -231,7 +231,7 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
       return at === null ? [] : [{ light, at, box: boxAround(at, SIZE.own * sky.scale) }];
     });
     // The newest first: it is the one somebody is looking for, so it gets to choose its side.
-    for (const { light, at } of stars.toReversed()) {
+    for (const { light, at } of [...stars].reverse()) {
       const words = context.measureText(wordsOf(light, sky)).width;
       const isClear = (side: Side): boolean => {
         const box = boxOn(side, at, words, px, sky);
@@ -346,7 +346,7 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
       for (const light of staying) if (afresh || !seated.includes(light)) light.orbit = null;
       for (const { orbit } of seated) if (orbit !== null) taken.add(orbit);
       // The ones already there have moved on with the galaxy, so whoever comes next goes that much further.
-      const lead = seated.findLastIndex(({ orbit }) => orbit !== null);
+      const lead = seated.map(({ orbit }) => orbit !== null).lastIndexOf(true);
       const leading = seated[lead]?.orbit ?? null;
       const drift = leading === null ? 0 : polarOf(sky.place(leading), sky.room).angle - (places[lead]?.angle ?? 0);
       seated.forEach((light, index) => {
