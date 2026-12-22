@@ -12,7 +12,7 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 2 | The galaxy | The whole spiral | Always. |
 | 3 | Him | Two pulling on a laptop: whoever pulls harder keeps it | Are you coming for my job? |
 | 4 | The galaxy | The whole spiral | Which part? |
-| 5 | Him | A laptop with its keys flying off | I'm a programmer. And I don't write code anymore. Now you do it for me. |
+| 5 | Him | Him, between two braces · A laptop with its keys flying off · The robot typing at his desk, while he looks on | I'm a programmer. And I don't write code anymore. Now you do it for me. |
 | 6 | The galaxy | The whole spiral | Writing code was always the easy part. |
 | 7 | Him | Fingers on the keyboard and, above them, an idea coming together letter by letter | But I did my thinking while I typed. |
 | 8 | The galaxy | The whole spiral | That I don't take. You'd have to give it to me. |

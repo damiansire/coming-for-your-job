@@ -26,7 +26,9 @@ export type Gesture = 'startle' | 'offer' | 'hop' | null;
 export type Picture =
   | 'sleeping'
   | 'tugging'
+  | 'programmer'
   | 'typing'
+  | 'replaced'
   | 'asking'
   | 'talking'
   | 'fitting'
@@ -111,11 +113,10 @@ export const TALK: readonly Beat[] = [
   beat('galaxy', 'galaxy', 'Always.', 'Siempre.'),
   told('galaxy', [phrase('tugging', 'Are you coming for my job?', '¿Me venís a sacar el trabajo?')]),
   beat('galaxy', 'galaxy', 'Which part?', '¿Qué parte?'),
-  // The first and the last phrase have no picture of their own yet.
   told('galaxy', [
-    phrase(null, "I'm a programmer.", 'Soy programador.'),
+    phrase('programmer', "I'm a programmer.", 'Soy programador.'),
     phrase('typing', "And I don't write code anymore.", 'Y ya no escribo código.'),
-    phrase(null, 'Now you do it for me.', 'Ahora lo hacés vos por mí.')
+    phrase('replaced', 'Now you do it for me.', 'Ahora lo hacés vos por mí.')
   ]),
   beat('galaxy', 'galaxy', 'Writing code was always the easy part.', 'Escribir código siempre fue la parte fácil.'),
   told('galaxy', [phrase('thinking', 'But I did my thinking while I typed.', 'Pero mientras tipeaba, pensaba.')]),

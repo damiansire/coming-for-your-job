@@ -12,7 +12,7 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 2 | La galaxia | La espiral entera | Siempre. |
 | 3 | Él | Dos tirando de una laptop: se la queda el que tira más fuerte | ¿Me venís a sacar el trabajo? |
 | 4 | La galaxia | La espiral entera | ¿Qué parte? |
-| 5 | Él | Una laptop con las teclas saliendo volando | Soy programador. Y ya no escribo código. Ahora lo hacés vos por mí. |
+| 5 | Él | Él, entre dos llaves de código · Una laptop con las teclas saliendo volando · El robot tipeando en su escritorio, mientras él mira | Soy programador. Y ya no escribo código. Ahora lo hacés vos por mí. |
 | 6 | La galaxia | La espiral entera | Escribir código siempre fue la parte fácil. |
 | 7 | Él | Dedos en el teclado y, arriba, una idea que se arma letra por letra | Pero mientras tipeaba, pensaba. |
 | 8 | La galaxia | La espiral entera | Eso no te lo saco. Me lo podés dar, que es distinto. |

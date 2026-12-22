@@ -113,17 +113,16 @@ const WORRIED = line(OVER, 9, 'M-42 -180 Q-22 -200 -2 -180');
 const TALKING = fill(OVER, 'M-40 -192 C-30 -200 -10 -200 0 -192 C0 -174 -12 -168 -22 -168 C-32 -168 -40 -176 -40 -192Z');
 
 // The one who came for the job. Same height as a person, so the two can pull on the same thing.
-const ROBOT =
+const SEATED_ROBOT =
   line(PALE, 8, 'M0 -280 L0 -312') +
   disc(RED, 0, -318, 13) +
-  slab(OVER, -38, -64, 26, 64, 4) +
-  slab(OVER, 12, -64, 26, 64, 4) +
   slab(PALE, -54, -168, 108, 110, 18) +
   disc(ORANGE, 0, -116, 14) +
   slab(PALE, -68, -290, 136, 112, 26) +
   slab(OVER, -52, -266, 104, 62, 18) +
   disc(CANARY, -24, -236, 12) +
   disc(CANARY, 24, -236, 12);
+const ROBOT = slab(OVER, -38, -64, 26, 64, 4) + slab(OVER, 12, -64, 26, 64, 4) + SEATED_ROBOT;
 
 const balloon = (x: number, y: number, width: number, height: number, tailX: number): string =>
   slab(PAPER, x, y, width, height, Math.min(width, height) * 0.32) + fill(PAPER, `M${tailX - 22} ${y + height - 8} L${tailX + 22} ${y + height - 8} L${tailX - 18} ${y + height + 36}Z`);
@@ -176,6 +175,30 @@ const typing = scene(
   moving(key(380, 236, CANARY) + key(466, 130, PAPER), 5, 13, 0.6),
   moving(key(424, 176, RED) + key(392, 70, PALE), -6, -13, 0.5),
   moving(key(500, 44, CANARY) + key(330, 150, PAPER), 6, 10, 0.4)
+);
+
+const brace = (ink: string, x: number, side: 1 | -1): string =>
+  line(ink, 34, `M${x} 46 C${x - side * 62} 46 ${x - side * 44} 96 ${x - side * 44} 150 C${x - side * 44} 200 ${x - side * 56} 220 ${x - side * 92} 226 C${x - side * 56} 232 ${x - side * 44} 252 ${x - side * 44} 302 C${x - side * 44} 356 ${x - side * 62} 406 ${x} 406`);
+
+// What he is: himself, between braces.
+const programmer = scene(
+  still(put(standing(HIM, PALE, arm(PALE, 'M-34 -146 L-84 -112 L-50 -78', -46, -76) + arm(PALE, 'M38 -146 L88 -112 L52 -78', 48, -76)), 330, 424, 1.24)),
+  moving(brace(CANARY, 170, 1), -7, 0, 0.4),
+  moving(brace(CANARY, 490, -1), 7, 0, 0.4)
+);
+
+// The same desk, with somebody else at it: the robot types, the code comes out in order, and he looks on.
+const replaced = scene(
+  still(
+    put(SEATED_ROBOT, 118, 484, 1.3) +
+      slab(ORANGE, 20, 388, 440, 34, 10) +
+      slab(OVER, 212, 368, 160, 18, 6) +
+      fill(PAPER, 'M366 368 L418 206 L440 214 L388 374Z') +
+      put(standing({ ...HIM, eyes: OPEN_EYES }, PALE, arm(PALE, 'M-34 -146 L-58 -84', -60, -74) + arm(PALE, 'M38 -146 L62 -84', 64, -74)), 560, 424, 1.14)
+  ),
+  moving(line(PALE, 30, 'M178 346 L250 338') + disc(OVER, 262, 344, 20), 0, 10, 2.3),
+  moving(line(PALE, 30, 'M184 318 L310 324') + disc(OVER, 324, 336, 20), 0, -10, 2.3),
+  moving(slab(CANARY, 236, 34, 150, 22, 9) + slab(PAPER, 266, 74, 170, 22, 9) + slab(PALE, 266, 114, 110, 22, 9) + slab(CANARY, 236, 154, 80, 22, 9), 0, 7, 0.45)
 );
 
 const asks = (ink: string): string => line(ink, 56, 'M-92 -92 C-92 -186 92 -190 92 -84 C92 -8 0 -16 0 62') + disc(ink, 0, 146, 35);
@@ -756,7 +779,9 @@ const climbing = scene(
 export const SCENES: Readonly<Record<Picture, Scene>> = {
   sleeping,
   tugging,
+  programmer,
   typing,
+  replaced,
   asking,
   talking,
   fitting,

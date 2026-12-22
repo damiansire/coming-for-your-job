@@ -31,6 +31,8 @@ const SKIES: Readonly<Record<Sky, Words>> = {
 const PICTURES: Readonly<Record<Picture, Words>> = {
   sleeping: { en: 'The moon in a nightcap', es: 'La luna con gorro de dormir' },
   tugging: { en: 'Two pulling on a laptop: whoever pulls harder keeps it', es: 'Dos tirando de una laptop: se la queda el que tira más fuerte' },
+  programmer: { en: 'Him, between two braces', es: 'Él, entre dos llaves de código' },
+  replaced: { en: 'The robot typing at his desk, while he looks on', es: 'El robot tipeando en su escritorio, mientras él mira' },
   typing: { en: 'A laptop with its keys flying off', es: 'Una laptop con las teclas saliendo volando' },
   asking: { en: 'A question mark', es: 'Un signo de pregunta' },
   talking: { en: 'Two talking, and no telling yet to whom', es: 'Dos personas hablando, sin que se sepa todavía con quién' },
