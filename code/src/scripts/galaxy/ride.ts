@@ -141,7 +141,7 @@ function feetAt(disc: Disc, seconds: number): Spot {
 }
 
 /** From the heart to the corner of the screen that is farthest from it. */
-export const farthest = ({ width, height, heart }: Way): number => Math.hypot(Math.max(heart.x, width - heart.x), Math.max(heart.y, height - heart.y));
+export const farthest = ({ width, height, heart }: Pick<Way, 'width' | 'height' | 'heart'>): number => Math.hypot(Math.max(heart.x, width - heart.x), Math.max(heart.y, height - heart.y));
 
 /** How wide the edge of a colour is while its dots are still growing, and how much it bends with the turn of the galaxy. */
 const EDGE = { width: 0.34, bend: 0.3, arms: 2, twist: 5 } as const;

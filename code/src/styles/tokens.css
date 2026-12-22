@@ -1,6 +1,7 @@
 /* Two inks, one overprint and paper. No gradients, blend modes or filters: all tone on this page is dots, so it reads as
    print and stays cheap to paint. Canary and the pale blue came in with the pictures the stars draw, and the night with
-   the last screen. */
+   the last screen. The skies are the places she takes him to (scripts/galaxy/course.ts). None is as dark as the ink, or
+   what is drawn with it would be lost in them. */
 
 :root {
   color-scheme: light;
@@ -12,6 +13,11 @@
   --canary: #F4DF7E;
   --on-blue-2: #C9D3F7;
   --night: #0C1844;
+  --deep: #1D2C9A;
+  --storm: #5A2FB0;
+  --high: #0B6CB5;
+  --dusk: #83306E;
+  --evening: #20308F;
   --eye: #FFFDF6;
 
   --f-text: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
