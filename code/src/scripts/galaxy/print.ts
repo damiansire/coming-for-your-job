@@ -1,8 +1,8 @@
-// Turns a drawing into dots: his head, read from the same SVG that stands on the planet, his name in the display face,
-// and the scenes of what he says. Everything is drawn once on a small hidden canvas and read back cell by cell, like a halftone screen.
+// Turns a drawing into dots: his head, read from the same SVG that stands on the planet, and his name in the display face.
+// Both are drawn once on a small hidden canvas and read back cell by cell, like a halftone screen. What he tells is not
+// printed but acted out: see theatre.
 
 import { pitchFor } from './shapes';
-import { SCENE, type Scene, type Sway } from './scenes';
 
 /** Blue only shows at night: the rest of the time it is the sky itself. */
 export type Ink = 'paper' | 'orange' | 'over' | 'pale' | 'red' | 'canary' | 'blue';
@@ -12,8 +12,6 @@ export interface Dot {
   readonly x: number;
   readonly y: number;
   readonly ink: Ink;
-  /** How it moves with the rest of its layer, in the same units. */
-  readonly sway: Sway | null;
 }
 
 export interface Print {
@@ -22,8 +20,6 @@ export interface Print {
   readonly pitch: number;
   /** Width over height. */
   readonly aspect: number;
-  /** Built from the ground up, instead of everywhere at once. */
-  readonly rises: boolean;
 }
 
 export interface Expression {
@@ -73,27 +69,13 @@ function inkAt(reading: Reading, column: number, row: number): Ink {
   return reading;
 }
 
-interface Plate {
-  readonly context: CanvasRenderingContext2D;
-  readonly sway: Sway | null;
-}
-
-/** Reads a stack of drawn canvases, the last one on top, into about this many dots. */
-function screen(plates: readonly Plate[], dots: number, rises = false): Print {
-  const first = plates[0];
-  if (first === undefined) throw new Error('Nothing to print');
-  const { width, height } = first.context.canvas;
-  const stack = plates.map(({ context, sway }) => ({ sway, data: context.getImageData(0, 0, width, height).data })).reverse();
-  const isInked = (data: Uint8ClampedArray, at: number): boolean => (data[at + 3] ?? 0) > SEE_THROUGH;
-  /** What to print in one place: the top layer and, if that one moves, the still one it will uncover. */
-  const inkedAt = (at: number): typeof stack => {
-    const top = stack.find(({ data }) => isInked(data, at));
-    if (top === undefined) return [];
-    const under = top.sway === null ? undefined : stack.find(({ data, sway }) => sway === null && isInked(data, at));
-    return under === undefined ? [top] : [under, top];
-  };
+/** Reads what is drawn into about this many dots. */
+function screen(context: CanvasRenderingContext2D, dots: number): Print {
+  const { width, height } = context.canvas;
+  const { data } = context.getImageData(0, 0, width, height);
+  const isInked = (at: number): boolean => (data[at + 3] ?? 0) > SEE_THROUGH;
   let covered = 0;
-  for (let at = 0; at < width * height * 4; at += 4) covered += inkedAt(at).length;
+  for (let at = 0; at < width * height * 4; at += 4) covered += isInked(at) ? 1 : 0;
   const pitch = Math.max(1, pitchFor(covered, dots));
   const found: Dot[] = [];
   for (let row = 0; row * pitch < height; row += 1) {
@@ -101,13 +83,12 @@ function screen(plates: readonly Plate[], dots: number, rises = false): Print {
       const x = (column + 0.5) * pitch;
       const y = (row + 0.5) * pitch;
       const at = (Math.min(height - 1, Math.floor(y)) * width + Math.min(width - 1, Math.floor(x))) * 4;
-      for (const { data, sway } of inkedAt(at)) {
-        const reading = read(data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0);
-        found.push({ x: (x - width / 2) / height, y: (y - height / 2) / height, ink: inkAt(reading, column, row), sway });
-      }
+      if (!isInked(at)) continue;
+      const reading = read(data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0);
+      found.push({ x: (x - width / 2) / height, y: (y - height / 2) / height, ink: inkAt(reading, column, row) });
     }
   }
-  return { dots: found, pitch: pitch / height, aspect: width / height, rises };
+  return { dots: found, pitch: pitch / height, aspect: width / height };
 }
 
 function hiddenCanvas(width: number, height: number): CanvasRenderingContext2D {
@@ -152,39 +133,16 @@ function headMarkup(head: SVGGElement, expression: Expression): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${width} ${height}" ${pixels}>${new XMLSerializer().serializeToString(copy)}</svg>`;
 }
 
-async function drawn(svg: string, width: number, height: number, mirrored = false): Promise<CanvasRenderingContext2D> {
-  const image = new Image();
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await image.decode();
-  const context = hiddenCanvas(width, height);
-  if (mirrored) {
-    context.translate(context.canvas.width, 0);
-    context.scale(-1, 1);
-  }
-  context.drawImage(image, 0, 0, context.canvas.width, context.canvas.height);
-  return context;
-}
-
 /** His face in dots, turned to look the other way: the two of them face each other. */
 export async function printFace(head: SVGGElement, expression: Expression, dots: number): Promise<Print> {
-  const context = await drawn(headMarkup(head, expression), HEAD_BOX.width * HEAD_PIXELS_PER_UNIT, HEAD_BOX.height * HEAD_PIXELS_PER_UNIT, true);
-  return screen([{ context, sway: null }], dots);
-}
-
-// The dots are several units apart, so more pixels than this would only be read and thrown away.
-const SCENE_PIXELS_PER_UNIT = 1;
-
-/** One of the things he says, in dots. */
-export async function printScene(scene: Scene, dots: number): Promise<Print> {
-  const { width, height } = SCENE;
-  const pixels = { width: width * SCENE_PIXELS_PER_UNIT, height: height * SCENE_PIXELS_PER_UNIT };
-  const plates = await Promise.all(
-    scene.layers.map(async ({ markup, sway }): Promise<Plate> => {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${pixels.width}" height="${pixels.height}">${markup}</svg>`;
-      return { context: await drawn(svg, pixels.width, pixels.height), sway: sway === null ? null : { x: sway.x / height, y: sway.y / height, rate: sway.rate } };
-    })
-  );
-  return screen(plates, dots, scene.rises);
+  const image = new Image();
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(headMarkup(head, expression))}`;
+  await image.decode();
+  const context = hiddenCanvas(HEAD_BOX.width * HEAD_PIXELS_PER_UNIT, HEAD_BOX.height * HEAD_PIXELS_PER_UNIT);
+  context.translate(context.canvas.width, 0);
+  context.scale(-1, 1);
+  context.drawImage(image, 0, 0, context.canvas.width, context.canvas.height);
+  return screen(context, dots);
 }
 
 const NAME_SIZE = 220;
@@ -204,5 +162,5 @@ export function printName(lines: readonly string[], fontFamily: string, dots: nu
   context.textBaseline = 'alphabetic';
   context.textAlign = 'center';
   lines.forEach((line, index) => context.fillText(line, context.canvas.width / 2, NAME_SIZE * (NAME_LEADING * (index + 1) + 0.06)));
-  return screen([{ context, sway: null }], dots);
+  return screen(context, dots);
 }

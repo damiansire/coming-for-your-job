@@ -12,7 +12,7 @@ import { keepGoingUnseen } from '../core/unseen';
 import { countMilestone, countVisit } from '../core/visits';
 import { giveMouth } from '../cast/mouth';
 import { attachAllOperators, disposeAllOperators, FALL_SECONDS, operatorFor, type OperatorHandle } from '../cast/operator';
-import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase, type Place } from '../../content/galaxy-talk';
+import { COPY, FEARS, HOPES, TALK, WRITTEN, type Beat, type Lang, type Phrase, type Picture, type Place } from '../../content/galaxy-talk';
 import { DISPLAY } from '../../content/strings';
 import { createCarrier, type Room } from './carrier';
 import { PLACES } from './course';
@@ -20,10 +20,11 @@ import type { Polar, Standing } from './epilogue';
 import type { Start } from './lights';
 import type { Around, Way } from './ride';
 import { TALK_VIEW, type Point, type View } from './shapes';
-import { createSky, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle, type Writing } from './sky';
-import { printFace, printName, printScene, type Expression, type Print } from './print';
-import { extentOf, fitBeside, slideAside, type Lane } from './room';
-import { SCENE, SCENES } from './scenes';
+import { createSky, CURTAIN_SECONDS, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle, type Writing } from './sky';
+import { printFace, printName, type Expression, type Print } from './print';
+import { extentOf, fitBeside, slideAside, type Frame, type Lane } from './room';
+import { STAGED } from './theatre';
+import { rehearse, SCENE } from './theatre/pen';
 import { beatMilestone, endMilestone, placeOf, playMilestone } from './milestones';
 import { createTurn } from './turn';
 import { letterTimes, SILENT_LETTER_MS, spread, type Pace } from './typing';
@@ -87,7 +88,7 @@ const ROOMY_LINE = 45;
 const FAR_SHOULDER = '-36 -162';
 /** The mate takes this long to go up before the face can taste it. */
 const SIP_SECONDS = 1;
-/** A picture stands this long, formed and still, before the next one starts. The first bit is spent forming. */
+/** A picture is up for this long at least before the next one starts, and for as long as what happens in it. */
 const LOOK_MS = 2900;
 /** And this long after a phrase with no picture of its own. */
 const BREATHE_MS = 1500;
@@ -106,6 +107,8 @@ const INVITATION_LETTER_MS = 80;
 const VOICE_PATIENCE_SECONDS = 0.7;
 /** The silence after a line, before somebody answers it. With no voice to have followed, there is more to finish reading. */
 const GAP_MS = { voiced: 750, silent: 1500 } as const;
+/** What he was telling melts back into her before she says a word. It comes out of the silence, so the talk is as long. */
+const MELTS_MS = 460;
 /** The lines that fill the sky with things to read stay up this much longer. */
 const READING_MS = 3000;
 /** However short the line, what the stars make of it has to form and be looked at. A galaxy that only answers needs less. */
@@ -152,8 +155,9 @@ let at = SILENCE;
 /** Which address this is, for counting how far people get on each one. */
 const place = placeOf(location.pathname);
 let wentForwardAt = -Infinity;
-/** What the stars are showing, which a line told in pictures changes while it is being said. */
+/** What the stars are showing, which a line told in pictures changes while it is being said, and since when. */
 let shown: Figure = 'galaxy';
+let shownAt = 0;
 let still = false;
 let sky: SkyHandle | null = null;
 let him: OperatorHandle | null = null;
@@ -212,6 +216,9 @@ const ARROW_GAP = 46;
 let faceInk: Box = { left: -0.46, top: -0.5, width: 0.92, height: 1 };
 /** What the face keeps between itself and his balloon, tail included. */
 const BALLOON_GAP = 24;
+/** The room of a picture, from its middle, in its heights, and what it keeps between itself and his balloon. */
+const PICTURE_ROOM: Box = { left: -SCENE.width / SCENE.height / 2, top: -0.5, width: SCENE.width / SCENE.height, height: 1 };
+const PICTURE_GAP = 16;
 /** What the face keeps between itself and the galaxy's words, and the edge of the screen. */
 const WORDS_GAP = 48;
 const SCREEN_GAP = 16;
@@ -258,10 +265,13 @@ function measure(): Geometry {
   const geometry = layout();
   const inTheWay = balloon();
   if (inTheWay === null) return geometry;
-  // The face never goes under what he says. First it moves away from him, as far as the galaxy's words let it, and only
-  // what is left it makes up by getting smaller, from its side away from him.
-  const slid = slideAside(geometry.face, faceInk, inTheWay, BALLOON_GAP, laneOfTheFace(geometry.face, geometry.width));
-  return { ...geometry, face: fitBeside(slid, faceInk, inTheWay, BALLOON_GAP) };
+  // Neither the face nor a picture goes under what he says. First they move away from him, as far as the screen and the galaxy's
+  // words let them, and only what is left they make up by getting smaller, from their side away from him.
+  const outOfTheWay = (frame: Frame, ink: Box, gap: number, lane: Lane): Frame => fitBeside(slideAside(frame, ink, inTheWay, gap, lane), ink, inTheWay, gap);
+  const face = outOfTheWay(geometry.face, faceInk, BALLOON_GAP, laneOfTheFace(geometry.face, geometry.width));
+  // On a tall screen the pictures are over his balloon, and there is nothing beside them.
+  if (stage.dataset['shape'] === 'tall') return { ...geometry, face };
+  return { ...geometry, face, scene: outOfTheWay(geometry.scene, PICTURE_ROOM, PICTURE_GAP, { left: PICTURE_GAP, right: geometry.width }) };
 }
 
 function layout(): Geometry {
@@ -327,7 +337,7 @@ function lay(): void {
   const { face } = layout();
   // From where the face would be with nothing in its way, so the galaxy's words keep their width from line to line.
   stage.style.setProperty('--face-left', `${face.at.x - face.height * 0.46}px`);
-  placedFace = faceKey(geometry);
+  placed = geometry;
   sky?.resize(geometry);
   if (turned && sky !== null) learnTheName(sky).catch((error: unknown) => console.error(error));
   voyage.relay();
@@ -357,16 +367,18 @@ function whereHeStands(): Standing {
   return { ...home, tall, beside: Math.min(home.x, width - home.x) - SCREEN_GAP };
 }
 
-const faceKey = ({ face }: Geometry): string => `${face.at.x} ${face.at.y} ${face.height}`;
-let placedFace = '';
+const isSameFrame = (one: Frame, other: Frame): boolean => one.at.x === other.at.x && one.at.y === other.at.y && one.height === other.height;
+/** Where the sky was last told that everything is. */
+let placed: Geometry | null = null;
 
-/** A new line may come with a balloon of another width. If the face has to make room for it, the stars go there. */
+/** A new line may come with a balloon of another width. If what the stars draw has to make room for it, they go there. */
 function reframe(figure: Figure): void {
-  if (!isFaceName(figure)) return;
+  const drawn = isFaceName(figure) ? 'face' : isPicture(figure) ? 'scene' : null;
+  if (drawn === null) return;
   const geometry = measure();
-  if (faceKey(geometry) === placedFace) return;
-  placedFace = faceKey(geometry);
-  sky?.move(geometry);
+  if (placed !== null && isSameFrame(geometry[drawn], placed[drawn])) return;
+  placed = geometry;
+  sky?.move(geometry, figure === shown);
 }
 
 /**
@@ -434,8 +446,15 @@ function writingNow(): Writing {
   return { common: WRITTEN[lang], rare: [], tone: 'plain' };
 }
 
+const isPicture = (figure: Figure): figure is Picture => figure in STAGED;
+
+/** How long it takes for the stars to come and for everything they act out in a picture to have happened. */
+const actMs = (picture: Picture): number => (CURTAIN_SECONDS + STAGED[picture].told) * 1000;
+
 function turnInto(figure: Figure, closeness: Closeness): void {
+  reframe(figure);
   shown = figure;
+  shownAt = performance.now();
   makeRoom();
   sky?.show(figure, closeness, writingNow());
 }
@@ -532,7 +551,7 @@ function paceOf(text: string, phrases: readonly Phrase[] | null): Pace {
   }
   const looks = parts.map(({ picture }, index) => {
     const isBeforePunchline = index === parts.length - 2 && parts.at(-1)?.picture === null;
-    return (picture === null ? BREATHE_MS : LOOK_MS) + (isBeforePunchline ? PUNCHLINE_PAUSE_MS : 0);
+    return (picture === null ? BREATHE_MS : Math.max(LOOK_MS, actMs(picture))) + (isBeforePunchline ? PUNCHLINE_PAUSE_MS : 0);
   });
   if (clip?.phrases !== undefined) return spread(clip.phrases, clip.ms, looks);
   let clock = 0;
@@ -704,10 +723,13 @@ function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
     return;
   }
   const isReading = beat.sky === 'words' || beat.sky === 'few';
-  const gap = (isVoiced ? GAP_MS.voiced : GAP_MS.silent) + (isReading ? READING_MS : 0);
+  const next = TALK[at + 1];
+  const melts = stage.dataset['picture'] !== undefined && next?.who === 'galaxy' && next.place === beat.place && !still ? MELTS_MS : 0;
+  const gap = (isVoiced ? GAP_MS.voiced : GAP_MS.silent) + (isReading ? READING_MS : 0) - melts;
   const isAnswer = beat.who === 'galaxy' && shown === 'galaxy';
   const shortest = beat.sky === 'few' ? SHORTEST_MS.told : isAnswer ? SHORTEST_MS.galaxy : SHORTEST_MS.picture;
-  turn.finish(Math.max(gap, shortest - toldMs));
+  const acts = isPicture(shown) && !still ? actMs(shown) - (performance.now() - shownAt) : 0;
+  turn.finish(Math.max(gap, shortest - toldMs, acts));
 }
 
 /** Writes the line as its voice says it. When both are done the talk goes on. */
@@ -813,6 +835,7 @@ function markTimeline(index: number): void {
 }
 
 function say(index: number, how: 'live' | 'quiet' = 'live'): void {
+  const hadPicture = stage.dataset['picture'] !== undefined;
   settle();
   at = index;
   const beat = TALK[index];
@@ -873,7 +896,6 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   }
   const picture = (how === 'quiet' ? beat.phrases?.at(-1) : beat.phrases?.[0])?.picture ?? null;
   if (picture !== null) stage.dataset['picture'] = picture;
-  reframe(picture ?? figureOf(beat));
   // A picture is always seen from afar: close up, every star it borrows would bring its words along.
   turnInto(picture ?? figureOf(beat), picture === null ? closenessOf(beat) : 'far');
   sky?.frighten(beat.fear, beat.sky === 'few');
@@ -885,10 +907,22 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   // Whoever answers does it over a line that is already written.
   reveal(lettersOf(beat.who === 'galaxy' ? hisLine : galaxyLine), true);
   if (beat.who === 'him' && !still) gsap.fromTo(hisLine, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, transformOrigin: '85% 100%', duration: 0.25, ease: 'back.out(1.7)' });
-  if (beat.who === 'galaxy') sky?.speak();
   if (beat.sky === 'bitter') sipTheMate();
   act(beat);
-  speak(beat.who === 'galaxy' ? galaxyLine : hisLine, beat);
+  if (beat.who === 'him') {
+    speak(hisLine, beat);
+    return;
+  }
+  const answer = (): void => {
+    sky?.speak();
+    speak(galaxyLine, beat);
+  };
+  if (still || !hadPicture) {
+    answer();
+    return;
+  }
+  reveal(lettersOf(galaxyLine), false);
+  cues.push(gsap.delayedCall(MELTS_MS / 1000, answer));
 }
 
 /** Night falls while they are on the way, behind the colour they are going through. */
@@ -1074,30 +1108,49 @@ function inkOf({ dots, pitch }: Print): Box {
   return { left: ink.left - pitch / 2, top: ink.top - pitch / 2, width: ink.width + pitch, height: ink.height + pitch };
 }
 
-const isFaceName = (figure: Figure): figure is keyof typeof FACES => figure in FACES;
+type FaceName = keyof typeof FACES;
+const isFaceName = (figure: Figure): figure is FaceName => figure in FACES;
+
+/** What each frame can spare for what is coming, in milliseconds. */
+const SPARE_MS = 5;
+/** Does something long a little on every frame, so nothing on the screen waits for it. */
+async function meanwhile<T>(work: Iterator<void, T>): Promise<T> {
+  for (;;) {
+    const until = performance.now() + SPARE_MS;
+    do {
+      const step = work.next();
+      if (step.done === true) return step.value;
+    } while (performance.now() < until);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
+const picturesOf = ({ phrases }: Beat): readonly Picture[] => phrases?.flatMap(({ picture }) => (picture === null ? [] : [picture])) ?? [];
 
 /**
- * Prints everything the stars will be asked for, in the order of the talk, so the first pictures are ready first. One at
- * a time, with a breath between, or it would hold the first taps. Whatever is not ready yet just leaves the galaxy up.
+ * Gets everything the stars will be asked for ready, starting with what comes next in the talk. Whatever is asked for
+ * before it is ready leaves the galaxy up until it is.
  */
 async function learnTheTalk(handle: SkyHandle): Promise<void> {
   const head = find(world, '.g-head', SVGGElement);
   const dots = handle.dotsPerFigure();
-  const known = new Set<Figure>();
-  for (const beat of TALK) {
-    const pictures = beat.phrases?.flatMap(({ picture }) => (picture === null ? [] : [picture])) ?? [];
-    for (const picture of pictures) {
-      if (known.has(picture)) continue;
-      known.add(picture);
-      handle.learn(picture, await printScene(SCENES[picture], dots));
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    }
+  const waiting = new Map<Picture | FaceName, readonly number[]>();
+  TALK.forEach((beat, line) => {
     const figure = figureOf(beat);
-    if (!isFaceName(figure) || known.has(figure)) continue;
-    known.add(figure);
-    const print = await printFace(head, FACES[figure], dots);
-    handle.learn(figure, print);
-    if (figure !== 'face') continue;
+    for (const one of [...picturesOf(beat), ...(isFaceName(figure) ? [figure] : [])]) waiting.set(one, [...(waiting.get(one) ?? []), line]);
+  });
+  const linesTo = (lines: readonly number[]): number => (lines.find((line) => line >= at) ?? Infinity) - at;
+  while (waiting.size > 0) {
+    const [next] = [...waiting].sort(([, one], [, other]) => linesTo(one) - linesTo(other))[0] ?? [];
+    if (next === undefined) return;
+    waiting.delete(next);
+    if (!isFaceName(next)) {
+      handle.stage(next, await meanwhile(rehearse(STAGED[next], dots)));
+      continue;
+    }
+    const print = await printFace(head, FACES[next], dots);
+    handle.learn(next, print);
+    if (next !== 'face') continue;
     faceInk = inkOf(print);
     // A face already up was placed by the whole head. Now it knows where its ink is.
     if (isFaceName(shown)) reframe(shown);

@@ -41,7 +41,7 @@ export type Place = 'home' | 'aloft' | 'deep' | 'storm' | 'high' | 'dusk' | 'bac
  */
 export type Gesture = 'startle' | 'offer' | 'hop' | 'lap' | 'gust' | 'drop' | 'run' | 'alone' | null;
 
-/** What the stars draw while he talks. The drawings are in scripts/galaxy/scenes.ts. */
+/** What the stars act out while he talks. The scenes are in scripts/galaxy/theatre. */
 export type Picture =
   | 'sleeping'
   | 'tugging'
