@@ -77,6 +77,18 @@
       "file": "es-83fa50d0.mp3",
       "ms": 3544
     },
+    "¿Y vos quién sos?": {
+      "file": "es-7f8f3862.mp3",
+      "ms": 2176
+    },
+    "Programador.": {
+      "file": "es-2953341c.mp3",
+      "ms": 836
+    },
+    "Eso es lo que hacés.": {
+      "file": "es-ca7a5328.mp3",
+      "ms": 1710
+    },
     "Afuera nadie se pone de acuerdo. Unos dicen que sos humo. Otros, que nos vas a dejar sin trabajo. Y otros, que programar ya no es divertido.": {
       "file": "es-64059995.mp3",
       "ms": 7857,
@@ -128,6 +140,10 @@
       "file": "es-animo.mp3",
       "ms": 870
     },
+    "Reedito mis videos mirando las estadísticas.": {
+      "file": "es-d92cfaf0.mp3",
+      "ms": 2720
+    },
     "Envío PR de features sin trabarme dos horas con el nombre de una variable.": {
       "file": "es-envio-pr.mp3",
       "ms": 4750,
@@ -168,6 +184,10 @@
       "file": "es-647904a2.mp3",
       "ms": 2402
     },
+    "Como la tuya. Y la mía.": {
+      "file": "es-2e239a14.mp3",
+      "ms": 2152
+    },
     "¿Y el que hacía voces?": {
       "file": "es-dd6652b3.mp3",
       "ms": 1730
@@ -179,6 +199,22 @@
     "Vos no. Otros sí.": {
       "file": "es-508f24bd.mp3",
       "ms": 2282
+    },
+    "¿Y el que animaba? ¿Y el de marketing?": {
+      "file": "es-4586a5ec.mp3",
+      "ms": 2725
+    },
+    "Entonces el que vino a sacar el trabajo soy yo.": {
+      "file": "es-cf5d28d4.mp3",
+      "ms": 2660
+    },
+    "La fácil.": {
+      "file": "es-la-facil.mp3",
+      "ms": 567
+    },
+    "Eso te dije yo de la tuya.": {
+      "file": "es-0fbe852e.mp3",
+      "ms": 2690
     },
     "¿Y el día que yo no ande?": {
       "file": "es-f40f385f.mp3",
@@ -263,6 +299,30 @@
     "Esa parte no me la sacás.": {
       "file": "es-08fbee7a.mp3",
       "ms": 1380
+    },
+    "Le enseñaste a alguien que no conocías. Preguntaste por el que recién arranca. Me convidaste un mate.": {
+      "file": "es-2a5c4c28.mp3",
+      "ms": 8234
+    },
+    "Ese sos vos. Nunca fuiste tu trabajo.": {
+      "file": "es-03d7d269.mp3",
+      "ms": 3783
+    },
+    "Programé tanto que me olvidé.": {
+      "file": "es-8944c7bc.mp3",
+      "ms": 1930
+    },
+    "¿Y ahora? ¿Estás despierto?": {
+      "file": "es-805dd5f2.mp3",
+      "ms": 2194
+    },
+    "Ahora sí.": {
+      "file": "es-f737f0b7.mp3",
+      "ms": 1138
+    },
+    "Entonces creá. Probá. Viví, que un día se apaga todo. Hasta yo.": {
+      "file": "es-4d683015.mp3",
+      "ms": 7182
     },
     "Escribí las ganas. De eso tengo poco.": {
       "file": "es-e2444f47.mp3",
@@ -351,6 +411,18 @@
       "file": "en-346c2208.mp3",
       "ms": 4608
     },
+    "And who are you?": {
+      "file": "en-5354e93c.mp3",
+      "ms": 1462
+    },
+    "A programmer.": {
+      "file": "en-b44706c8.mp3",
+      "ms": 870
+    },
+    "That's what you do.": {
+      "file": "en-4289793a.mp3",
+      "ms": 1279
+    },
     "Out there nobody agrees. Some say you're all hype. Others, that you will leave us without work. And others, that coding is no fun anymore.": {
       "file": "en-7ca041f8.mp3",
       "ms": 8050,
@@ -402,6 +474,10 @@
       "file": "en-956efbca.mp3",
       "ms": 890
     },
+    "I re-edit my videos by the numbers.": {
+      "file": "en-f6021721.mp3",
+      "ms": 2930
+    },
     "I open feature PRs without getting stuck for two hours on a variable name.": {
       "file": "en-86ba7303.mp3",
       "ms": 4616,
@@ -442,6 +518,10 @@
       "file": "en-a0729412.mp3",
       "ms": 2762
     },
+    "Like yours. And mine.": {
+      "file": "en-0cfa2172.mp3",
+      "ms": 2229
+    },
     "And the person who used to do voices?": {
       "file": "en-6197f9dc.mp3",
       "ms": 2429
@@ -453,6 +533,22 @@
     "You couldn't. Others could.": {
       "file": "en-891d16e5.mp3",
       "ms": 2196
+    },
+    "And the animator? And the one in marketing?": {
+      "file": "en-6c3a2a9f.mp3",
+      "ms": 3242
+    },
+    "So the one coming for people's jobs is me.": {
+      "file": "en-83d9dd50.mp3",
+      "ms": 3220
+    },
+    "The easy part.": {
+      "file": "en-caab28e5.mp3",
+      "ms": 1010
+    },
+    "That's what I said about yours.": {
+      "file": "en-e3059975.mp3",
+      "ms": 2680
     },
     "And the day I'm down?": {
       "file": "en-edff6014.mp3",
@@ -537,6 +633,30 @@
     "That part you can't take from me.": {
       "file": "en-e16dfa07.mp3",
       "ms": 2090
+    },
+    "You taught a stranger. You asked about the one just starting out. You offered me mate.": {
+      "file": "en-16ca0094.mp3",
+      "ms": 7127
+    },
+    "That's you. You were never your job.": {
+      "file": "en-a28da0ef.mp3",
+      "ms": 3146
+    },
+    "I coded so much, I forgot.": {
+      "file": "en-2d10aabb.mp3",
+      "ms": 3250
+    },
+    "And now? Are you awake?": {
+      "file": "en-eb03deb9.mp3",
+      "ms": 2204
+    },
+    "I am now.": {
+      "file": "en-d372280e.mp3",
+      "ms": 1015
+    },
+    "Then make things. Try things. Live. One day it all goes dark. Even me.": {
+      "file": "en-571de677.mp3",
+      "ms": 8138
     },
     "Write down what you want to build. I'm short on that.": {
       "file": "en-84a56c5b.mp3",

@@ -57,7 +57,8 @@ describe('the voices (if this fails, the line needs a new recording: Damián rec
   it.each(LANGS)('has every line recorded exactly as it is printed (%s)', (lang) => {
     const lines = TALK.map(({ say }) => say[lang]);
     expect(lines.filter((line) => clipsOf[lang][line] === undefined)).toEqual([]);
-    expect(Object.keys(clipsOf[lang])).toHaveLength(lines.length);
+    // A line said twice has one recording.
+    expect(Object.keys(clipsOf[lang])).toHaveLength(new Set(lines).size);
   });
 
   it('points at files that are there, and leaves none over', () => {

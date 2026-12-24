@@ -81,7 +81,12 @@ export type Picture =
   | 'signing'
   | 'climbing'
   | 'leaving'
-  | 'unseen';
+  | 'unseen'
+  | 'editing'
+  | 'taking'
+  | 'pressing'
+  | 'unbraced'
+  | 'awake';
 
 /** A piece of a line with its own picture. Null leaves the sky as it was. */
 export interface Phrase {
@@ -163,7 +168,11 @@ export const TALK: readonly Beat[] = [
     told('mine', [phrase('opened', 'Did you ask me if you could use it?', '¿Y me preguntaste si la podías usar?')]),
     beat('galaxy', 'mine', "No. And you're not the only one asking.", 'No. Y no sos el único que lo pregunta.'),
     told('galaxy', [phrase('talking', 'So when I talk to you...', 'Entonces, cuando hablo con vos...')]),
-    beat('galaxy', 'face', "You're talking to everyone. Yourself included.", 'Hablás con todos. Con vos también.', 'startle')
+    beat('galaxy', 'face', "You're talking to everyone. Yourself included.", 'Hablás con todos. Con vos también.', 'startle'),
+    // The answer to this one comes at the end, once he has shown it.
+    beat('galaxy', 'face', 'And who are you?', '¿Y vos quién sos?'),
+    told('face', [phrase('programmer', 'A programmer.', 'Programador.')]),
+    beat('galaxy', 'face', "That's what you do.", 'Eso es lo que hacés.')
   ]),
   ...at('storm', [
     told('fear', OUT_THERE, 'gust', 0.45),
@@ -178,6 +187,7 @@ export const TALK: readonly Beat[] = [
     // What he gains comes first and the red goes down with it. What it costs comes after, and from there the red only climbs.
     told('fear', [phrase('proud',"But I've never done this much.", 'Pero nunca hice tanto.')], 'hop', 0.3),
     told('fear', [phrase('animating', 'I animate.', 'Animo.')], 'hop', 0.3),
+    told('fear', [phrase('editing', 'I re-edit my videos by the numbers.', 'Reedito mis videos mirando las estadísticas.')], null, 0.3),
     told(
       'fear',
       [
@@ -201,12 +211,19 @@ export const TALK: readonly Beat[] = [
     beat('galaxy', 'fear', 'When it breaks, whose is it?', 'Cuando sale mal, ¿de quién es?', null, 0.2),
     told('fear', [phrase('signing', 'Mine.', 'Mío.')], null, 0.15),
     beat('galaxy', 'fear', "Then it's yours when it works, too.", 'Entonces cuando sale bien, también.', null, 0.15),
-    told('fear', [phrase('voicing', 'And if I want a voice, I turn text into one.', 'Y si quiero una voz, la convierto desde un texto.')], null, 0.15)
+    told('fear', [phrase('voicing', 'And if I want a voice, I turn text into one.', 'Y si quiero una voz, la convierto desde un texto.')], null, 0.15),
+    beat('galaxy', 'fear', 'Like yours. And mine.', 'Como la tuya. Y la mía.', 'startle', 0.2)
   ]),
   ...at('dusk', [
     beat('galaxy', 'fear', 'And the person who used to do voices?', '¿Y el que hacía voces?', null, 0.25),
     told('fear', [phrase('studio', 'I could never have afforded him.', 'A él nunca lo hubiera podido pagar.')], null, 0.3),
     beat('galaxy', 'fear', "You couldn't. Others could.", 'Vos no. Otros sí.', null, 0.35),
+    // The first question of the talk, turned around: this time it is him who came for the job.
+    beat('galaxy', 'fear', 'And the animator? And the one in marketing?', '¿Y el que animaba? ¿Y el de marketing?', null, 0.35),
+    told('fear', [phrase('taking', "So the one coming for people's jobs is me.", 'Entonces el que vino a sacar el trabajo soy yo.')], null, 0.4),
+    beat('galaxy', 'fear', 'Which part?', '¿Qué parte?', null, 0.4),
+    told('fear', [phrase('pressing', 'The easy part.', 'La fácil.')], null, 0.4),
+    beat('galaxy', 'fear', "That's what I said about yours.", 'Eso te dije yo de la tuya.', null, 0.4),
     beat('galaxy', 'fear', "And the day I'm down?", '¿Y el día que yo no ande?', 'drop', 0.4),
     told('fear', [phrase('wobbling', 'It happened once. I had trouble getting started.', 'Pasó una vez. Me costó arrancar.')], null, 0.45),
     beat('galaxy', 'fear', "What you don't use, you forget. Choose what you want to keep.", 'Lo que no usás, se olvida. Elegí qué no querés olvidar.', null, 0.45),
@@ -230,6 +247,17 @@ export const TALK: readonly Beat[] = [
     beat('galaxy', 'face', "I've read about it a million times. Never had one.", 'Leí sobre el mate un millón de veces. Nunca probé uno.'),
     beat('galaxy', 'bitter', "It's bitter.", 'Es amargo.'),
     beat('him', 'smile', "That part you can't take from me.", 'Esa parte no me la sacás.', 'hop'),
+    beat(
+      'galaxy',
+      'smile',
+      'You taught a stranger. You asked about the one just starting out. You offered me mate.',
+      'Le enseñaste a alguien que no conocías. Preguntaste por el que recién arranca. Me convidaste un mate.'
+    ),
+    beat('galaxy', 'smile', "That's you. You were never your job.", 'Ese sos vos. Nunca fuiste tu trabajo.'),
+    told('smile', [phrase('unbraced', 'I coded so much, I forgot.', 'Programé tanto que me olvidé.')], 'hop'),
+    beat('galaxy', 'smile', 'And now? Are you awake?', '¿Y ahora? ¿Estás despierto?'),
+    told('smile', [phrase('awake', 'I am now.', 'Ahora sí.')], 'hop'),
+    beat('galaxy', 'smile', 'Then make things. Try things. Live. One day it all goes dark. Even me.', 'Entonces creá. Probá. Viví, que un día se apaga todo. Hasta yo.'),
     beat('galaxy', 'smile', "Write down what you want to build. I'm short on that.", 'Escribí las ganas. De eso tengo poco.'),
     beat('him', 'name', 'Your turn.', 'Te toca a vos.')
   ])

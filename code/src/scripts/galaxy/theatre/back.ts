@@ -1,14 +1,16 @@
 // The way back: what she needs him for, what she cannot be, and what he had forgotten. The light comes from him, and at the
 // end from outside.
 
+import type { Ink } from '../print';
 import type { Point } from '../shapes';
-import { blink, body, CANARY, DARK, HIM, ORANGE, PALE, PAPER, RED, SKIN, type Look } from './cast';
+import { blink, body, breath, CANARY, DARK, HIM, ORANGE, PALE, PAPER, RED, SKIN, STANDING, type Look } from './cast';
 import { chair, DESK_Y, floor, FLOOR, office, seatedAt, sitting } from './desk';
 import { standing } from './gait';
-import type { Scene } from './pen';
+import { brace, BRACE } from './home';
+import type { Cloth, Pattern, Scene } from './pen';
 import { bar, between, from, GOURD, hand, herHand, sideLaptop, steam } from './props';
-import { glint, ring } from './things';
-import { clamp, ease, hashed, mix, settle, sway, swell, through } from './time';
+import { burst, glint, ring } from './things';
+import { clamp, ease, fall, hashed, mix, settle, sway, swell, through, thrown } from './time';
 
 // ---------- What she needs him for: all of it is there but one ----------
 
@@ -222,4 +224,210 @@ const offering: Scene = {
   }
 };
 
-export const BACK = { fitting, turning, offering };
+// ---------- The same braces as at the start. This time he gets out ----------
+
+/** The same shape, once it has fallen this many degrees around its foot. */
+const fallen = (points: readonly Point[], foot: Point, degrees: number): readonly Point[] => {
+  const angle = (degrees * Math.PI) / 180;
+  return points.map(({ x, y }) => ({ x: foot.x + (x - foot.x) * Math.cos(angle) - (y - foot.y) * Math.sin(angle), y: foot.y + (x - foot.x) * Math.sin(angle) + (y - foot.y) * Math.cos(angle) }));
+};
+
+const unbraced: Scene = {
+  lasts: 5,
+  told: 3.3,
+  best: 2.5,
+  draw(pen, t) {
+    // He pushes and they close again. The second time he means it.
+    const first = swell(t, 0.12, 0.42, 0.66);
+    const push = ease(t, 0.72, 1.24);
+    const drops = fall(t, 1.2, 1.66);
+    const bounce = Math.abs(Math.sin(clamp((t - 1.66) / 0.62) * Math.PI * 2)) * (1 - clamp((t - 1.66) / 0.62)) * 9;
+    const strains = Math.max(first, push * (1 - ease(t, 1.24, 1.5)));
+    const free = ease(t, 1.3, 1.75);
+    const stretch = settle(t, 2.02, 2.7, 0.8) * (1 - ease(t, 3.3, 3.95));
+    const out = first * 13 + push * 44;
+    const shivers = sway(t, 8) * 1.1 * strains;
+    const tilt = push * 5 + drops * 81 - bounce;
+    const [left, right] = [206 - out + shivers, 454 + out + shivers];
+    pen.light({ at: { x: mix(-0.5, -0.3, free), y: mix(-0.7, -0.9, free) }, near: 0.78, rest: mix(0.24, 0.42, free) });
+    // Once down there is nothing to them: they were stars, and they go.
+    const undone = ease(t, 1.7, 2.75);
+    pen.ribbon('brace.left', fallen(brace(left, 1), { x: left + 4, y: 424 }, -tilt), 13.5, BRACE, { blown: undone, wind: { x: -90, y: -170 } }, { pieces: 34 });
+    pen.ribbon('brace.right', fallen(brace(right, -1), { x: right - 4, y: 424 }, tilt), 13.5, BRACE, { blown: undone, wind: { x: 90, y: -170 } }, { pieces: 34 });
+    floor(pen, 'floor', FLOOR + 6, 330, mix(140, 330, free));
+    const size = 1.32;
+    const hips: Point = { x: 330, y: FLOOR - STANDING * size + strains * 13 - stretch * 5 };
+    const spread = swell(t, 1.2, 1.6, 2.1);
+    const reach = { near: { x: left + 27, y: hips.y - 64 }, far: { x: right - 27, y: hips.y - 64 } };
+    const wide = { near: { x: hips.x - 128, y: hips.y - 78 }, far: { x: hips.x + 128, y: hips.y - 78 } };
+    const high = { near: { x: hips.x - 92, y: hips.y - 176 }, far: { x: hips.x + 92, y: hips.y - 176 } };
+    const calm = { near: { x: hips.x - 46, y: hips.y + 2 }, far: { x: hips.x + 46, y: hips.y + 2 } };
+    const armOf = (which: 'near' | 'far'): Point => {
+      const pushed = between(reach[which], wide[which], ease(t, 1.16, 1.4));
+      const rested = between(pushed, calm[which], ease(t, 2.8, 3.2));
+      return between(rested, high[which], stretch);
+    };
+    const chest = breath(t, 0.26);
+    const him = body(
+      pen,
+      'him',
+      {
+        at: hips,
+        size,
+        turn: 0.1,
+        lean: -3 * stretch,
+        hunch: mix(0.5, 0, free) + strains * 0.22 - stretch * 0.1,
+        head: { turn: through(t, [0, 0.1], [1.3, 0.1], [1.62, -0.5], [1.95, 0.5], [2.25, 0.05], [5, 0.1]), nod: mix(8, 0, free) + strains * 9 - stretch * 13 - chest * 2 * free, tilt: shivers * 1.4 + 4 * stretch },
+        face: {
+          eyes: t < 1.3 ? mix(blink(t, 2), 0.05, ease(strains, 0.3, 0.8)) : Math.min(blink(t, 7), 1 - ease(stretch, 0.3, 0.7)),
+          look: { x: through(t, [1.3, 0], [1.62, -0.8], [1.95, 0.8], [2.25, 0]), y: 0 },
+          brow: mix(mix(-0.4, 0.9, strains), 0, free),
+          raise: through(t, [0, 0], [1.25, 0], [1.55, 1], [2.3, 0.5], [5, 0.3]),
+          smile: through(t, [0, -0.4], [1.2, -0.5], [1.7, 0.2], [2.4, 0.8], [5, 0.9]),
+          mouth: 0.5 * spread + 0.95 * ease(stretch, 0.35, 0.8) * (1 - ease(t, 3.05, 3.4))
+        },
+        near: { ...armOf('near'), bend: { x: -0.4, y: 1 }, turn: strains * 60 },
+        far: { ...armOf('far'), bend: { x: 0.4, y: 1 }, turn: -strains * 60 },
+        nearFoot: { x: 304, y: FLOOR - 13 },
+        farFoot: { x: 356, y: FLOOR - 13 }
+      },
+      HIM
+    );
+    him.all();
+    // They hit the ground on both sides.
+    pen.specks('dust', 70, (index) => {
+      const life = clamp((t - 1.63 - (index % 5) * 0.02) / 1);
+      if (life <= 0 || life >= 1) return null;
+      const side = index % 2 === 0 ? -1 : 1;
+      const along = 180 + hashed(index) * 170;
+      return { x: 330 + side * (along + thrown(life, 0, 1) * 22), y: FLOOR - thrown(life, 0, 1) * (8 + hashed(index + 0.5) * 54), size: 3.2 * (1 - life), ink: index % 3 === 0 ? 'canary' : 'paper' };
+    });
+    burst(pen, 'free', { x: 330, y: hips.y - 90 }, clamp((t - 1.22) / 0.9), 230, ['paper', 'canary'], 34);
+  }
+};
+
+// ---------- Awake ----------
+
+const PANE = { left: 158, right: 502, middle: 146, half: 124 } as const;
+const glow = (ink: Ink): Cloth => ({ lit: ink, base: ink, shade: ink, flat: 1 });
+/** What the sky is made of, from the sun out. */
+const DAWN = [
+  { until: 74, cloth: glow('paper') },
+  { until: 158, cloth: glow('canary') },
+  { until: 262, cloth: glow('orange') },
+  { until: Infinity, cloth: glow('red') }
+] as const;
+const SHADED: Cloth = { lit: 'paper', base: 'pale', shade: 'pale', gain: 0.7, least: 0.16 };
+
+const awake: Scene = {
+  lasts: 6,
+  told: 3.8,
+  best: 2.9,
+  draw(pen, t) {
+    // The room of the first question, from the other side. He opens it himself.
+    const pulls = settle(t, 0.2, 0.86, 0.6);
+    const rises = ease(t, 0.4, 3.4);
+    const day = ease(t, 0.4, 1.7);
+    const breathes = ease(t, 1.15, 1.8) * (1 - ease(t, 2.5, 3.1));
+    const looks = ease(t, 2.05, 2.75);
+    const sun: Point = { x: 446, y: mix(246, 112, rises) };
+    const GROUND = 386;
+    const size = 0.96;
+    pen.view({ at: { x: mix(330, 340, looks), y: mix(220, 178, looks) }, zoom: mix(1, 1.2, looks) });
+    pen.light({ at: sun, reach: mix(70, 620, day), rest: mix(0.15, 0.36, day), dim: 'pale' });
+    const sky: Pattern = (along, across) => {
+      const [x, y] = [mix(PANE.left, PANE.right, along), PANE.middle - across * PANE.half];
+      const far = Math.hypot(x - sun.x, y - sun.y) * mix(1.7, 1, rises) + (hashed(along * 991 + across * 337) - 0.5) * 66;
+      return DAWN.find(({ until }) => far < until)?.cloth ?? DAWN[3].cloth;
+    };
+    pen.ribbon('out', [{ x: PANE.left, y: PANE.middle }, { x: PANE.right, y: PANE.middle }], PANE.half, sky, {}, { cut: true, pieces: 3, fine: 0.34 });
+    pen.ribbon('sun', [sun, { x: sun.x, y: sun.y - 0.01 }], mix(22, 31, rises), glow('paper'), {}, { pieces: 3, fine: 1.2 });
+    pen.ribbon('hills', [{ x: 160, y: 266 }, { x: 236, y: 246 }, { x: 330, y: 266 }, { x: 420, y: 251 }, { x: 502, y: 262 }], 22, DARK, {}, { pieces: 14, cut: true, fine: 0.5 });
+    // On everything in here it comes from behind: an edge of light until he turns his face to it.
+    pen.light({ at: sun, reach: mix(70, 620, day), near: mix(-0.34, 0.42, looks), rest: mix(0.15, 0.36, day), ink: 'canary', dim: 'pale' });
+    [0, 1, 2].forEach((index) => {
+      const x = 150 + ease(t, 1, 5.4) * 330 + index * 30;
+      const y = 84 - ease(t, 1, 5.4) * 40 + (index % 2) * 13;
+      const flap = 5 + 5 * sway(t, 2.3, index * 0.3);
+      const inside = x > 166 && x < 494 && t > 1;
+      pen.line(`bird-${index}`, [{ x: x - 10, y: y - flap }, { x, y }, { x: x + 10, y: y - flap }], { ink: 'over', size: inside ? 2.6 : 0, apart: 3.2, clears: inside });
+    });
+    bar(pen, 'frame.left', { x: 154, y: 16 }, { x: 154, y: 274 }, 6, PAPER);
+    bar(pen, 'frame.right', { x: 506, y: 16 }, { x: 506, y: 274 }, 6, PAPER);
+    pen.ribbon('frame.sill', [{ x: 138, y: 278 }, { x: 522, y: 278 }], 7, PAPER, {}, { pieces: 6 });
+    // The curtains go after his hands, and the cloth comes late.
+    const edge = (y: number, late: number): number => {
+      const at = t - late - Math.abs(y - 170) * 0.0011;
+      return mix(5, 176, settle(at, 0.2, 0.92, 0.7)) + 5 * sway(at, 1.2) * swell(at, 0.7, 1, 2.6);
+    };
+    const folds: Pattern = (_, across) => (Math.sin(across * 13) > 0 ? PALE : SHADED);
+    const curtain = (id: string, side: 1 | -1): void => {
+      const heights = [22, 90, 160, 230, 292];
+      const inner = heights.map((y) => 330 + side * edge(y, 0));
+      const outer = 330 + side * 212;
+      pen.ribbon(
+        id,
+        heights.map((y, index) => ({ x: ((inner[index] ?? 330) + outer) / 2, y })),
+        (along) => {
+          const step = clamp(along) * 4;
+          const low = Math.min(3, Math.floor(step));
+          return Math.abs(outer - mix(inner[low] ?? 330, inner[low + 1] ?? 330, step - low)) / 2;
+        },
+        folds,
+        {},
+        { pieces: 12, cut: true, fine: 0.2 }
+      );
+    };
+    curtain('curtain.left', -1);
+    curtain('curtain.right', 1);
+    pen.ribbon('rod', [{ x: 108, y: 14 }, { x: 552, y: 14 }], 4.4, ORANGE, {}, { pieces: 6 });
+    // The day comes in and lies down on the floor.
+    pen.specks('pool', 250, (index) => {
+      const row = Math.floor(index / 36);
+      const along = ((index % 36) + (row % 2) * 0.5) / 36;
+      const deep = row / 6;
+      const x = mix(mix(168, 96, deep), mix(492, 536, deep), along);
+      const shadow = Math.abs(x - mix(322, 292, deep)) < mix(34, 46, deep);
+      return { x, y: mix(GROUND + 4, 440, deep), size: shadow ? 0 : mix(3, 2.1, deep) * day * (1 - 0.7 * Math.abs(along - 0.5) ** 2), ink: 'canary' };
+    });
+    // And it fills the room.
+    pen.specks('beams', 324, (index) => {
+      const beam = index % 18;
+      const along = (Math.floor(index / 18) / 18 + t * 0.045 + hashed(beam) * 0.05) % 1;
+      const place = from(sun, (beam / 18) * 360 + 7 + 3 * sway(t, 0.05, hashed(beam + 0.5)), 130 + along * 380);
+      const inside = place.x > 112 && place.x < 548 && place.y < 290;
+      const comes = ease(day * 1.6 - along * 0.6, 0, 1);
+      return { ...place, size: inside ? 0 : (beam % 2 === 0 ? 3.3 : 2.1) * Math.sin(Math.PI * clamp(along * 0.86 + 0.14)) ** 0.7 * comes, ink: beam % 2 === 0 ? 'canary' : 'orange' };
+    });
+    // The bed he could not sleep in.
+    pen.ribbon('bed', [{ x: -30, y: 408 }, { x: 116, y: 408 }], 24, { lit: 'paper', base: 'pale', shade: 'pale', least: 0.22 }, {}, { pieces: 5, fine: 0.5 });
+    pen.ribbon('bed.blanket', [{ x: -20, y: 378 }, { x: 44, y: 370 }, { x: 96, y: 388 }, { x: 128, y: 426 }], (along) => through(along, [0, 20], [0.4, 25], [0.75, 18], [1, 11]), { lit: 'canary', base: 'orange', shade: 'orange', least: 0.26 }, {}, { pieces: 12, fine: 0.55 });
+    const legs = standing(322, GROUND, size, 17);
+    const chest = breathes * 6 + breath(t, 0.24) * 1.4;
+    const grip = (side: 1 | -1): Point => ({ x: 330 + side * mix(12, 112, pulls), y: mix(206, 176, pulls) });
+    const lets = ease(t, 1, 1.35);
+    const wide = (side: 1 | -1): Point => ({ x: 326 + side * (96 - 6 * sway(t, 0.3)), y: legs.at.y - 108 - breathes * 18 });
+    const down = ease(t, 2.6, 3.3);
+    const armOf = (side: 1 | -1): Point => between(between(grip(side), wide(side), lets), { x: 324 + side * 38, y: legs.at.y + 4 }, down);
+    const him = body(
+      pen,
+      'him',
+      {
+        ...legs,
+        at: { x: legs.at.x, y: legs.at.y - chest * 0.5 },
+        size,
+        turn: mix(0.08, 0.42, looks),
+        lean: -4 * breathes,
+        hunch: mix(0.32, 0, ease(t, 0.3, 1)) - 0.12 * breathes,
+        head: { turn: through(t, [0, 2], [2.05, 2], [2.85, 0.5], [6, 0.5]), nod: through(t, [0, 9], [0.7, 0], [1.7, -13], [2.8, -4], [6, -6]), tilt: 3 * looks },
+        face: { eyes: Math.min(blink(t, 3), 0.94), look: { x: 0.3, y: -0.1 }, raise: 0.7, smile: 1 },
+        near: { ...armOf(-1), bend: { x: -0.4, y: 1 }, turn: 0 },
+        far: { ...armOf(1), bend: { x: 0.4, y: 1 }, turn: 0 }
+      },
+      HIM
+    );
+    him.all();
+  }
+};
+
+export const BACK = { fitting, turning, offering, unbraced, awake };

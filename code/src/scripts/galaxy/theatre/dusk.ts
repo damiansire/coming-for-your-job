@@ -1,12 +1,12 @@
 // What it costs, and who pays for it. The sun is going down: the light in these goes out, or comes from something small.
 
 import type { Point } from '../shapes';
-import { blink, body, BOY, breath, CANARY, DARK, HIM, MASTER, ORANGE, PALE, PAPER, RED, type Look } from './cast';
+import { blink, body, BOY, breath, CANARY, DARK, HIM, MASTER, ORANGE, PALE, PAPER, RED, STANDING, type Look } from './cast';
 import { floor, FLOOR } from './desk';
 import { planted, running as runningLegs, standing, walking } from './gait';
 import type { Cloth, Form, Pattern, Pen, Scene } from './pen';
-import { bar, between, box, disc, from } from './props';
-import { ring, word } from './things';
+import { bar, between, box, disc, from, hand } from './props';
+import { glint, ring, word } from './things';
 import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown } from './time';
 
 const flat = (ink: 'paper' | 'over' | 'orange' | 'canary' | 'pale' | 'red', much = 0.8): Cloth => ({ lit: ink, base: ink, shade: ink, flat: much });
@@ -107,6 +107,172 @@ const studio: Scene = {
       const place0 = from({ x: actor.headAt.x + 34, y: actor.headAt.y + 34 }, angle - 6, 18 + life * 92);
       return { ...place0, size: gives * 2.8 * Math.sin(life * Math.PI), ink: 'canary' };
     });
+  }
+};
+
+// ---------- The first question, turned around: this time it is him who pulls ----------
+
+const DRAWN: Form = {
+  box: { left: -66, top: -50, width: 132, height: 100 },
+  pieces: [
+    { d: box(-64, -48, 128, 96, 5), cloth: flat('paper', 0.74), round: 0 },
+    { d: disc(0, 4, 27), cloth: { lit: 'canary', base: 'orange', shade: 'red', least: 0.4 } },
+    { d: `${disc(-8, -1, 4)} ${disc(8, -1, 4)}`, cloth: flat('over', 0), round: 0 }
+  ],
+  fine: 1.1
+};
+
+const taking: Scene = {
+  lasts: 4.8,
+  told: 2.8,
+  best: 1.1,
+  draw(pen, t) {
+    const grab = ease(t, 0, 0.35);
+    const yank = swell(t, 0.42, 0.66, 1.05);
+    const fight = ease(t, 0.8, 1.05) * (1 - ease(t, 1.42, 1.55));
+    const wins = settle(t, 1.45, 1.86, 1);
+    const knows = ease(t, 2.05, 2.6);
+    const pull = sway(t - 0.95, 0.9) * fight;
+    const strain = sway(t, 7.3) * 0.7 * fight;
+    const page: Point = { x: mix(mix(330, 312, grab) - yank * 34 - pull * 13, 236, wins), y: mix(236 + yank * 6 + pull * 3, mix(232, 258, knows), wins) };
+    const tilt = mix(yank * 8 + pull * 4 + strain, mix(-6, -2, knows), wins);
+    pen.light({ at: { x: 600, y: 40 }, reach: 620, near: 0.55, rest: mix(0.3, 0.24, knows) });
+    floor(pen, 'floor', FLOOR + 4, 330, 300);
+    const grip = (aside: number, down = 8): Point => ({ x: page.x + aside * Math.cos((tilt * Math.PI) / 180), y: page.y + down + aside * Math.sin((tilt * Math.PI) / 180) });
+    // The one it belongs to holds on with both hands, and then has nothing in them.
+    const size = 1.2;
+    const falls = swell(t, 1.45, 1.72, 2.2);
+    const lost = ease(t, 1.6, 2.2);
+    const hers: Point = { x: 474 - yank * 24 - pull * 9 - falls * 26, y: FLOOR - STANDING * size * mix(mix(0.97, 0.88, fight), 1, lost) + falls * 9 };
+    const other = body(
+      pen,
+      'other',
+      {
+        at: hers,
+        size,
+        turn: -0.52,
+        lean: mix(mix(3, -19, fight) + yank * 22 + pull * 5 + falls * 24, 5, lost * (1 - falls)),
+        hunch: 0.2 + 0.25 * lost,
+        head: { turn: -0.54, nod: through(t, [0, 2], [1.4, 2], [1.7, -8], [2.4, 20], [3.3, 20], [3.8, -4]), tilt: -strain },
+        face: { eyes: Math.min(blink(t, 3), mix(1, 0.76, fight)), look: { x: -0.6, y: through(t, [0, 0], [1.7, 0], [2.3, 0.9], [3.3, 0.9], [3.8, 0]) }, brow: mix(mix(-0.4, 0.8, fight), -1, lost), raise: 0.8 * falls + 0.4 * lost, smile: mix(-0.3, -0.7, grab), mouth: 0.3 * falls },
+        near: lost > 0 ? { ...between(grip(58), { x: hers.x - 30, y: hers.y - 44 }, lost), bend: { x: 0.3, y: 1 }, turn: 50 * lost } : { ...grip(58), bend: { x: 0.3, y: 1 } },
+        far: lost > 0 ? { ...between(grip(40), { x: hers.x - 56, y: hers.y - 48 }, lost), bend: { x: -0.2, y: 1 }, turn: 50 * lost } : { ...grip(40), bend: { x: -0.2, y: 1 } },
+        nearFoot: { x: 484 - yank * 18, y: FLOOR - 13, bend: { x: -1, y: -0.4 } },
+        farFoot: { x: 414 - yank * 18 - falls * 20, y: FLOOR - 13, turn: -10 * fight, bend: { x: -1, y: -0.4 } }
+      },
+      ANIMATOR
+    );
+    other.farLeg();
+    other.farArm();
+    other.nearLeg();
+    other.torso();
+    other.head();
+    // He does to somebody else what he thought was being done to him. It takes him a moment to see it.
+    const back = mix(0, 26, wins);
+    const his: Point = { x: 176 - yank * 14 - pull * 7 - back, y: FLOOR - STANDING * 1.28 * mix(0.98, 0.9, Math.max(fight, yank)) };
+    const him = body(
+      pen,
+      'him',
+      {
+        at: his,
+        size: 1.28,
+        turn: 0.52,
+        lean: mix(mix(6, -17, Math.max(fight, yank)), 0, wins),
+        hunch: 0.3 * knows,
+        head: { turn: 0.54, nod: through(t, [0, 2], [1.9, 0], [2.3, -4], [2.9, 18], [3.7, 18], [4.2, -2]), tilt: strain + knows * 4 },
+        face: {
+          eyes: Math.min(blink(t, 5), mix(1, 0.72, fight)),
+          look: { x: 0.7, y: through(t, [0, 0.1], [2.2, 0], [2.8, 0.8], [3.7, 0.8], [4.2, -0.1]) },
+          brow: mix(mix(0.6, 0.9, fight), -1, knows),
+          raise: 0.5 * swell(t, 1.9, 2.2, 2.8),
+          smile: through(t, [0, -0.2], [1.4, -0.4], [1.75, 0.8], [2.05, 0.7], [2.5, -0.7])
+        },
+        near: { ...grip(-60), bend: { x: -0.3, y: 1 } },
+        far: { ...grip(-34, 22), bend: { x: 0.2, y: 1 } },
+        nearFoot: { x: 152 - back * 0.9, y: FLOOR - 14, bend: { x: 1, y: -0.4 } },
+        farFoot: { x: 226 - back * 0.6, y: FLOOR - 14, turn: -10 * fight, bend: { x: 1, y: -0.4 } }
+      },
+      HIM
+    );
+    him.farLeg();
+    him.farArm();
+    him.nearLeg();
+    him.torso();
+    him.head();
+    pen.form('page', DRAWN, { ...page, turn: tilt, size: 1.04 });
+    other.nearArm();
+    him.nearArm();
+    pen.specks('dust', 16, (index) => {
+      const life = clamp((t - 0.52 - (index % 4) * 0.03) / 0.7);
+      if (life === 0 || life === 1) return null;
+      return { x: 430 - (index % 2) * -60 - thrown(life, 0, 1) * (10 + index * 2), y: FLOOR - thrown(life, 0, 1) * (4 + (index % 5) * 7), size: 2.6 * (1 - life), ink: 'paper' };
+    });
+  }
+};
+// ---------- The easy part has a button ----------
+
+const pressing: Scene = {
+  lasts: 4.4,
+  told: 2.8,
+  best: 1.2,
+  draw(pen, t) {
+    const size = 1.5;
+    const click = 1.78;
+    // It was going to be quick. The finger stops just over it.
+    const comes = settle(t, 0, 0.5, 0.5);
+    const doubts = ease(t, 0.5, 0.75) * (1 - ease(t, click - 0.14, click));
+    const down = ease(t, click - 0.12, click);
+    const rises = ease(t, click + 0.3, click + 0.9);
+    const press = down * (1 - ease(t, click + 0.16, click + 0.36));
+    const shakes = sway(t, 8.5) * 1.6 * doubts;
+    const looksAway = ease(t, 1.15, 1.5) * (1 - ease(t, 2.35, 2.75));
+    const button: Point = { x: 236, y: 372 };
+    const lit = ease(t, click, click + 0.12) * (1 - 0.5 * ease(t, click + 0.6, click + 1.6));
+    pen.veil({ at: { x: 330, y: 206 }, wide: 420, tall: 262, soft: 0.3 });
+    pen.light({ at: { x: button.x + 10, y: button.y - 40 }, reach: mix(170, 330, lit), near: 0.55, rest: mix(0.34, 0.3, lit), ink: 'paper' });
+    pen.ribbon('table', [{ x: 30, y: 412 }, { x: 640, y: 412 }], 9, PALE, {}, { pieces: 6 });
+    pen.ribbon('button.top', [{ x: button.x - 36, y: button.y + press * 15 }, { x: button.x + 36, y: button.y + press * 15 }], 21, press > 0.4 || lit > 0.4 ? { lit: 'canary', base: 'orange', shade: 'red', gain: 1.25, least: 0.4 } : { lit: 'orange', base: 'red', shade: 'red', least: 0.4 }, {}, { pieces: 5 });
+    pen.ribbon('button.base', [{ x: button.x - 62, y: 394 }, { x: button.x + 62, y: 394 }], 12, PAPER, {}, { pieces: 4 });
+    const tipTo: Point = { x: button.x + 6 + shakes, y: mix(mix(150, button.y - 44, comes), button.y - 22 + press * 15, down) - rises * 92 };
+    const him = body(
+      pen,
+      'him',
+      {
+        at: { x: 512, y: 446 },
+        size,
+        turn: -0.5,
+        lean: mix(12, 5, looksAway),
+        hunch: 0.18 + 0.12 * looksAway,
+        head: { turn: mix(-0.58, 0.34, looksAway), nod: mix(12, 2, looksAway), tilt: mix(-4, 7, looksAway) },
+        face: {
+          eyes: looksAway > 0.5 ? [t > click + 0.32 ? 0.62 : 0.06, 0.06] : blink(t, 4),
+          look: { x: mix(-0.8, -0.9, looksAway), y: mix(0.6, 0.3, looksAway) },
+          brow: mix(0, -0.9, ease(t, 0.55, 1.1)),
+          raise: 0.4 * doubts,
+          smile: mix(0.3, -0.5, ease(t, 0.5, 1))
+        },
+        near: { x: 470, y: 402, bend: { x: 1, y: 0.3 } },
+        far: { x: tipTo.x + 88, y: tipTo.y - 24, bend: { x: 0.2, y: 1 } }
+      },
+      HIM
+    );
+    him.torso();
+    him.head();
+    him.nearArm();
+    const wrist = him.far.hand;
+    hand(
+      pen,
+      'finger',
+      { at: wrist, turn: (Math.atan2(tipTo.y - wrist.y, tipTo.x - wrist.x) * 180) / Math.PI - 6, size: 1.04, curl: [0.1, 0.7, 0.84, 0.9], thumb: 0.2, flip: true, spread: 0.6, arm: [him.far.shoulder, him.far.elbow] },
+      { lit: 'paper', base: 'paper', shade: 'orange', gain: 1.25, least: 0.38 },
+      {},
+      PALE
+    );
+    // That easy: something finished jumps out of it.
+    const out = clamp((t - click) / 1.1);
+    glint(pen, 'made', { x: button.x - 20 - Math.sin(out * 2.4) * 34, y: button.y - 30 - thrown(out, 0, 1) * 214 }, out > 0 ? mix(2.5, 1.2, out) : 0, 'canary', t * 90);
+    ring(pen, 'click-a', { x: button.x, y: button.y - 6 }, clamp((t - click) / 0.8), 190, 'canary', 52);
+    ring(pen, 'click-b', { x: button.x, y: button.y - 6 }, clamp((t - click - 0.14) / 0.9), 260, 'paper', 52);
   }
 };
 
@@ -606,4 +772,4 @@ const raining: Scene = {
   }
 };
 
-export const DUSK = { studio, wobbling, climbing, leaving, running, unseen, raining };
+export const DUSK = { studio, taking, pressing, wobbling, climbing, leaving, running, unseen, raining };

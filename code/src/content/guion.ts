@@ -67,7 +67,12 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   signing: { en: 'His hand signs the paper', es: 'Su mano firma la hoja' },
   climbing: { en: 'Somebody young jumps, and does not reach a ladder that has lost its first rungs', es: 'Alguien joven salta, y no llega a una escalera que perdió los primeros escalones' },
   leaving: { en: 'Somebody old offers a flame, and there is nobody left to take it', es: 'Alguien viejo ofrece una llama, y no queda nadie que la agarre' },
-  unseen: { en: 'A huge armchair turns around, and whoever sits in it is tiny', es: 'Un sillón enorme se da vuelta, y el que está sentado es chiquito' }
+  unseen: { en: 'A huge armchair turns around, and whoever sits in it is tiny', es: 'Un sillón enorme se da vuelta, y el que está sentado es chiquito' },
+  editing: { en: 'He gets his shoulder under the curve of his numbers and lifts it', es: 'Él se mete abajo de la curva de sus números y la levanta' },
+  taking: { en: 'Two pulling on a drawing, and now the one who takes it is him', es: 'Dos tirando de un dibujo, y ahora el que se lo queda es él' },
+  pressing: { en: 'He presses a button, and a star comes out all made', es: 'Él aprieta un botón, y sale una estrella ya hecha' },
+  unbraced: { en: 'He pushes the two braces until they fall and turn into stars, and stretches', es: 'Él empuja las dos llaves hasta que se caen y se vuelven estrellas, y se estira' },
+  awake: { en: 'He opens the curtains, and it is dawn', es: 'Él abre las cortinas, y amanece' }
 };
 
 const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string }>> = {

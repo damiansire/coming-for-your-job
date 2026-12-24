@@ -179,6 +179,68 @@ const animating: Scene = {
 };
 const BALL_FORM: Form = { box: { left: -BALL - 1, top: -BALL - 1, width: BALL * 2 + 2, height: BALL * 2 + 2 }, pieces: [{ d: disc(0, 0, BALL), cloth: { lit: 'paper', base: 'orange', shade: 'red', gain: 1.15, least: 0.4 } }] };
 
+// ---------- He looks at the numbers and does it again: he puts his shoulder under the curve ----------
+
+const editing: Scene = {
+  lasts: 4.4,
+  told: 2.6,
+  best: 2.4,
+  draw(pen, t) {
+    const size = 1.02;
+    // It is heavy. It goes up, comes down a bit, and then all the way.
+    const lift = through(t, [0, 0], [0.55, 0], [0.95, 0.3], [1.15, 0.22], [1.9, 1.03], [2.15, 1]);
+    const strain = swell(t, 0.5, 1.1, 2) * sway(t, 9) * 1.2;
+    const his = 452;
+    const curve = (x: number): number => {
+      const gone = clamp((x - 40) / 590);
+      const falls = 84 + 262 * gone ** 0.72;
+      const held = ease(x, 250, his - 24) * (1 - 0.18 * ease(x, his + 60, 640));
+      return falls - lift * held * 118 - Math.exp(-(((x - his) / 90) ** 2)) * 6 * ease(t, 0.3, 0.6);
+    };
+    pen.light({ at: { x: -0.3, y: -0.9 }, near: 0.62, rest: 0.32 });
+    floor(pen, 'floor', FLOOR + 6, 330, 330);
+    for (let index = 0; index < 11; index += 1) {
+      const x = 64 + index * 54;
+      const top = curve(x) + 18;
+      const shown = ease(t, index * 0.03, 0.42 + index * 0.03);
+      pen.ribbon(`bar-${index}`, [{ x, y: FLOOR - 4 }, { x, y: mix(FLOOR - 8, top, shown) }], 15, { lit: 'pale', base: 'pale', shade: 'pale', flat: 0.12, least: 0.17 }, {}, { cut: true, pieces: 3, fine: 0.8 });
+    }
+    pen.ribbon('curve', Array.from({ length: 15 }, (_, step) => ({ x: 40 + step * 42, y: curve(40 + step * 42) })), 9.5, { lit: 'paper', base: 'canary', shade: 'orange', least: 0.34 }, {}, { pieces: 34, fine: 1.2 });
+    const hips: Point = { x: his - 2, y: FLOOR - STANDING * size * mix(0.62, 1, clamp(lift)) + 2 };
+    const palms = (out: number): Point => ({ x: his + out, y: curve(his + out) + 8 + strain });
+    const him = body(
+      pen,
+      'him',
+      {
+        at: hips,
+        size,
+        turn: -0.22,
+        lean: mix(8, 0, lift),
+        hunch: mix(0.4, 0, lift),
+        head: { turn: -0.34, nod: mix(4, -12, lift), tilt: strain * 0.8 },
+        face: { eyes: mix(0.5, blink(t, 2), ease(t, 1.7, 2.1)), look: { x: -0.7, y: -0.4 }, brow: mix(0.9, 0, ease(t, 1.7, 2.1)), smile: mix(-0.7, 1, ease(t, 1.7, 2.2)), raise: ease(t, 1.8, 2.2) * 0.6 },
+        near: { ...palms(58), bend: { x: 1, y: 0.8 }, turn: 0 },
+        far: { ...palms(-58), bend: { x: -1, y: 0.8 }, turn: 0 },
+        ...planted(his, FLOOR, size, 25, -1)
+      },
+      HIM
+    );
+    him.legs();
+    him.torso();
+    him.head();
+    him.farArm();
+    him.nearArm();
+    // The ones who watch. At first they leave where it falls.
+    pen.specks('people', 20, (index) => {
+      const along = (index / 20 + t * 0.13) % 1;
+      const x = 46 + along * 580;
+      const stays = Math.max(ease(lift, 0.5, 1), 1 - ease(x, 210, 330));
+      return { x, y: curve(x) - 18 - Math.abs(sway(t, 1.6, index * 0.37)) * 6 + (1 - stays) * 60, size: 5 * stays * Math.sin(Math.PI * clamp(along * 1.02)) ** 0.3, ink: index % 3 === 0 ? 'orange' : 'paper' };
+    });
+    glint(pen, 'good', { x: 596, y: curve(596) - 30 }, swell(t, 2.1, 2.35, 3.2) * 1.8, 'paper', t * 20);
+  }
+};
+
 // ---------- He sends his part, and it becomes part of the whole ----------
 
 const TRUNK = 384;
@@ -644,4 +706,4 @@ const voicing: Scene = {
   }
 };
 
-export const HIGH = { proud, animating, merging, naming, polished, details, sharing, signing, voicing };
+export const HIGH = { proud, animating, editing, merging, naming, polished, details, sharing, signing, voicing };
