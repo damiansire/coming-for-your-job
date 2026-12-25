@@ -23,6 +23,7 @@ import { createSky, CURTAIN_SECONDS, type Box, type Closeness, type Figure, type
 import { printFace, printName, type Expression, type Print } from './print';
 import { ALWAYS, BREEZE, FORMS, GUST, heardAround, HIS_STAR, HOP, LEAVES, lit, MELTS, RISES, SETTLES, SIP, UNDRAWN as UNDRAWN_SOUND, windForce } from './score';
 import { dipUnder, extentOf, fitBeside, slideAside, type Frame, type Lane } from './room';
+import { createSameFinger } from './same-finger';
 import { createSounds } from './sounds';
 import { STAGED } from './theatre';
 import type { Cue, Heard } from './theatre/heard';
@@ -122,7 +123,7 @@ const MELTS_MS = 460;
 const READING_MS = 3000;
 /** However short the line, what the stars make of it has to form and be looked at. A galaxy that only answers needs less. */
 const SHORTEST_MS = { picture: 3000, galaxy: 1900 } as const;
-/** A double tap on the arrow asks for one line, not two. */
+/** A double tap on the key asks for one line, not two. */
 const FORWARD_REST_MS = 600;
 /** Before going to the talks: what is written fades and the galaxy closes. If the stars were drawing, they go back first. */
 const LEAVING_MS = { galaxy: 420, picture: 1050 } as const;
@@ -185,6 +186,7 @@ let stopTalking: (() => void) | null = null;
 let cues: gsap.core.Tween[] = [];
 /** What is still to be heard in this line. Apart from the cues, which are what the line waits for. */
 let soundCues: gsap.core.Tween[] = [];
+const finger = createSameFinger();
 /** The step to the next line, once this one is over. */
 let onward: gsap.core.Tween | null = null;
 /** The silence some lines ask for after them. Nobody can skip it. */
@@ -250,6 +252,8 @@ const WORDS_GAP = 48;
 /** And her words, between themselves and his balloon. */
 const LINES_GAP = 10;
 const SCREEN_GAP = 16;
+/** Between the keys and what she says: over them, and beside them. */
+const KEYS_GAP = { over: 6, beside: 12 } as const;
 
 /** His balloon where it is going to be, before any entrance scales it. */
 function balloon(): Box | null {
@@ -323,7 +327,7 @@ function layout(): Geometry {
     const ring: Ring = { radius: Math.min(nameWidth * 0.71, height * 0.94), view: HORIZON, room: { x: 1.12, y: 2.1 }, lights: isShort ? LIGHTS_FLAT : LIGHTS_BESIDE, air: isShort ? AIR.small : AIR.usual };
     const radius = Math.min(width * 0.4, height * 0.82);
     const heart = { x: along(0.39), y: height * 0.46 };
-    // On a phone on its side the two keys are right under it, so it goes up a little.
+    // On a phone on its side his balloon and what she says leave less room under it, so it goes up a little.
     const his = { x: heart.x - radius * 0.2, y: heart.y + radius * (height < SHORT ? 0.3 : 0.42) };
     return {
       width,
@@ -420,18 +424,20 @@ function reframe(figure: Figure): void {
 }
 
 /**
- * Before the talk the star waits on his phone, under what he wrote. From then on it keeps one place, below everything the
- * stars do, so nobody has to chase it from touch to touch.
+ * Where the middle of what moves the talk is. Before it, a star on his phone, under what he wrote. From then on, the two keys,
+ * on the bottom edge of the screen: they keep one place, so nobody has to chase them from touch to touch.
  */
-function starPlace({ width, height, heart, scene }: Geometry): Point {
+function keysPlace({ width, height, scene }: Geometry): Point {
   if (at === SILENCE) {
     const size = scene.height / SCENE.height;
     return { x: scene.at.x + (SEND.x - SCENE.width / 2) * size, y: scene.at.y + (SEND.y - SCENE.height / 2) * size };
   }
-  if (stage.dataset['shape'] === 'tall') return { x: width * 0.3, y: height * (height < SQUAT ? 0.725 : 0.745) };
-  // On its side a phone has the links where the star would go, so it waits between the figure and him.
-  if (height < SHORT) return { x: width * 0.58, y: height * 0.85 };
-  return { x: heart.x, y: height * 0.895 };
+  const half = { width: steps.offsetWidth / 2, height: steps.offsetHeight / 2 };
+  // On a phone, however it is held, the corner across from him: a thumb is there already, and what she says is not. If not, right
+  // under what the stars draw, and what she says about it.
+  const isOnAPhone = stage.dataset['shape'] === 'tall' || height < SHORT;
+  const left = isOnAPhone ? Math.max(SCREEN_GAP, width * 0.026) : scene.at.x - half.width;
+  return { x: Math.round(left) + half.width, y: height - half.height };
 }
 
 let isNameComing = false;
@@ -452,15 +458,15 @@ function centreTheLine(): void {
 }
 
 /**
- * What is written under a picture goes in the middle of it, unless the keys are there too, as on a phone on its side. Then
- * it moves away from them.
+ * What is written under a picture goes in the middle of it, unless the keys are there too, as on the smallest phones on their
+ * side. Then it moves away from them.
  */
-function clearTheKeys(line: HTMLElement, star: Point): void {
+function clearTheKeys(line: HTMLElement, keys: Point): void {
   line.style.removeProperty('--aside');
-  const words = wordsBetween(line, star.y - steps.offsetHeight / 2, Infinity);
+  const words = wordsBetween(line, keys.y - steps.offsetHeight / 2 - KEYS_GAP.over, Infinity);
   if (words === null) return;
-  const over = Math.min(words.right - (star.x - steps.offsetWidth / 2), words.left - SCREEN_GAP);
-  if (over > 0) line.style.setProperty('--aside', `${-over}px`);
+  const under = keys.x + steps.offsetWidth / 2 + KEYS_GAP.beside - words.left;
+  if (under > 0) line.style.setProperty('--aside', `${under}px`);
 }
 
 /** Him, and where her hand is thickest: nothing can be read there either. */
@@ -469,11 +475,12 @@ const withHerHand = ({ left, top, width, height }: Box): Box => ({ left: left - 
 /** Keeps the stars off everything that has to be read. Offsets for the line, because they ignore words still moving in. */
 function makeRoom(): void {
   centreTheLine();
-  const star = starPlace(measure());
-  steps.style.setProperty('--star-x', `${star.x}px`);
-  steps.style.setProperty('--star-y', `${star.y}px`);
-  clearTheKeys(galaxyLine, star);
-  clearTheKeys(unheardLine, star);
+  // From where the picture would be with nothing in its way: it makes room for his balloon, and the keys do not follow it.
+  const keys = keysPlace(layout());
+  steps.style.setProperty('--star-x', `${keys.x}px`);
+  steps.style.setProperty('--star-y', `${keys.y}px`);
+  clearTheKeys(galaxyLine, keys);
+  clearTheKeys(unheardLine, keys);
   const from = stage.getBoundingClientRect();
   const onStageBox = (box: DOMRect, ahead: Point = { x: 0, y: 0 }): Box => ({ left: box.left - from.left + ahead.x, top: box.top - from.top + ahead.y, width: box.width, height: box.height });
   // What he says may still be on its way up with him, and what counts is where it is going.
@@ -486,9 +493,8 @@ function makeRoom(): void {
     .map((node) => ({ box: node.getBoundingClientRect(), goesWithHim: hisPlace.contains(node) }))
     .filter(({ box }) => box.width > 0)
     .map(({ box, goesWithHim }) => onStageBox(box, goesWithHim ? ahead : undefined));
-  // Where the star is going, not where it is: it may still be on its way.
-  const { offsetWidth: starWidth, offsetHeight: starHeight } = steps;
-  if (!voyage.isUnderWay() && starWidth > 0) printed.push({ left: star.x - starWidth / 2, top: star.y - starHeight / 2, width: starWidth, height: starHeight });
+  const { offsetWidth: keysWidth, offsetHeight: keysHeight } = steps;
+  if (!voyage.isUnderWay() && keysWidth > 0) printed.push({ left: keys.x - keysWidth / 2, top: keys.y - keysHeight / 2, width: keysWidth, height: keysHeight });
   const him = onStageBox(figure.getBoundingClientRect(), ahead);
   sky?.keepQuiet(printed, [onStageBox(planet.getBoundingClientRect()), PLACES[whereNow()].stance.held === 0 ? him : withHerHand(him)]);
   // Only the galaxy can open up. A face with a clearing in it would just look bitten.
@@ -861,11 +867,16 @@ function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
 /** She takes her time, and the key that goes on says what he would. It does not hurry her. */
 function makeThemWait(wait: Waiting): void {
   waiting = wait;
-  // As wide as it was, or the key would move from under the finger that is on it.
-  forwardKey.style.width = `${forwardKey.offsetWidth}px`;
   steps.dataset['waiting'] = '';
   delete steps.dataset['hurried'];
-  forwardLabel.textContent = wait.ask[lang];
+  sayOnTheKey(wait.ask[lang]);
+}
+
+/** Over the key, in the sky, so the stars leave room for it. */
+function sayOnTheKey(text: string): void {
+  forwardLabel.textContent = text;
+  forwardLabel.dataset['quiet'] = '';
+  makeRoom();
 }
 
 function stopWaiting(): void {
@@ -873,9 +884,9 @@ function stopWaiting(): void {
   silence = null;
   if (waiting === null) return;
   waiting = null;
-  forwardKey.style.width = '';
   delete steps.dataset['waiting'];
   delete steps.dataset['answered'];
+  delete forwardLabel.dataset['quiet'];
   forwardLabel.textContent = COPY[lang].forward;
 }
 
@@ -884,9 +895,9 @@ let answered: gsap.core.Tween | null = null;
 function answerThem(wait: Waiting): void {
   const text = wait.answer[lang];
   const clip = clipOf(lang, 'galaxy', text);
-  forwardLabel.textContent = text;
   heard.textContent = text;
   steps.dataset['answered'] = '';
+  sayOnTheKey(text);
   sky?.speak();
   talker = 'galaxy';
   if (clip !== null) voice.say(clip, { starts: [0], spoken: [clip.ms], ms: clip.ms }, { start: () => undefined, end: () => undefined });
@@ -894,7 +905,7 @@ function answerThem(wait: Waiting): void {
   answered = gsap.delayedCall(ANSWER_SECONDS, () => {
     if (waiting !== wait) return;
     delete steps.dataset['answered'];
-    forwardLabel.textContent = wait.ask[lang];
+    sayOnTheKey(wait.ask[lang]);
   });
 }
 
@@ -1067,6 +1078,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
     return;
   }
   if (index === ENDING) {
+    if (how === 'live') finger.startsAt(performance.now());
     wishForm.greet(how === 'live');
     showTheLights();
     isNameComing = how === 'live' && !still;
@@ -1233,7 +1245,7 @@ const goHome = (): void => {
 };
 /**
  * The talk goes on by itself. This is for whoever does not want to wait: it starts a talk that has not started, and one
- * that has goes on as soon as this line has been heard and drawn to its end. The arrow stays pressed until then.
+ * that has goes on as soon as this line has been heard and drawn to its end. The key stays down until then.
  */
 const goForward = (): void => {
   const now = performance.now();
@@ -1489,6 +1501,17 @@ addEventListener('pageshow', (event) => {
   say(SILENCE);
 });
 forwardKey.addEventListener('click', goForward);
+stage.addEventListener(
+  'click',
+  (event) => {
+    const now = performance.now();
+    if (event.target instanceof Node && forwardKey.contains(event.target)) finger.startsAt(now);
+    if (at !== ENDING || !finger.isStill(now)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  },
+  { capture: true }
+);
 langKey.addEventListener('click', () => {
   lang = lang === 'en' ? 'es' : 'en';
   // On the way there is nothing written but the keys.
@@ -1501,15 +1524,38 @@ gsap.ticker.add(followTheVoice);
 gsap.ticker.add(followTheStar);
 // Whoever goes to another tab keeps hearing the talk, up to its last word.
 keepGoingUnseen(gsap.ticker, document, () => at !== SILENCE && (at !== ENDING || stopTalking !== null));
+/** The key on the screen goes down with the one on the keyboard, or on the remote of whoever gives this talk on a stage. */
+const KEY_FOR: ReadonlyMap<string, HTMLButtonElement> = new Map([
+  ['ArrowLeft', backKey],
+  ['PageUp', backKey],
+  ['ArrowRight', forwardKey],
+  ['PageDown', forwardKey]
+]);
 addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   // Whoever is writing moves along their line, not along the talk.
   if (event.target instanceof HTMLInputElement) return;
   // A cursor is blinking there: whatever is typed goes to it, touched or not.
   if (at === ENDING && Array.from(event.key).length === 1 && event.key !== ' ') wishForm.focus();
-  if (event.key === 'ArrowLeft') goBack();
-  if (event.key === 'ArrowRight' && !event.repeat) goForward();
+  const key = KEY_FOR.get(event.key);
+  if (key === undefined) return;
+  // With the page zoomed in until it does not fit, these two are still for moving along it.
+  const isAPage = event.key.startsWith('Page');
+  if (isAPage && document.documentElement.scrollHeight > innerHeight) return;
+  if (isAPage) event.preventDefault();
+  // Held down it asks for one line, not for all of them.
+  if (event.repeat) return;
+  key.dataset['down'] = '';
+  if (key === backKey) goBack();
+  else goForward();
 });
+const letTheKeysUp = (): void => {
+  for (const key of KEY_FOR.values()) delete key.dataset['down'];
+};
+addEventListener('keyup', letTheKeysUp);
+addEventListener('blur', letTheKeysUp);
+// An iPhone only shows a key going down where somebody listens to fingers.
+steps.addEventListener('touchstart', () => undefined, { passive: true });
 countVisit();
 new ResizeObserver(lay).observe(stage);
 // What there is to do on the last screen is measured before it has finished coming up, when it is still a little lower.
