@@ -422,8 +422,8 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
   }
   /* She has him: his shadow stays on the ground, and on the way nobody can grab him. What is written gets the outline that
      everything drawn on this page has, because it is over several colours in a row. */
-  .stage[data-aloft] :is(.sign, .figure :global(.op-shadow)) { visibility: hidden; }
-  .stage[data-ride] :is(.sign, .figure :global(.op-hit)) { pointer-events: none; }
+  .stage[data-aloft] .sign, .stage[data-aloft] .figure :global(.op-shadow) { visibility: hidden; }
+  .stage[data-ride] .sign, .stage[data-ride] .figure :global(.op-hit) { pointer-events: none; }
   .stage[data-ride] :is(.star, .quiet) { text-shadow: 1.5px 0 var(--over), -1.5px 0 var(--over), 0 1.5px var(--over), 0 -1.5px var(--over); }
 
   /* On his right, where there is only sky. When the edge would cut it there, it goes on his left. */
