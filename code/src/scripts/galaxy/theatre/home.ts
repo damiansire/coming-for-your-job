@@ -3,6 +3,7 @@
 import type { Point } from '../shapes';
 import { blink, body, breath, HIM, ORANGE, PALE, PAPER, SKIN, STANDING, type Face } from './cast';
 import { codeUp, DESK_Y, floor, FLOOR, KEYS, office, seatedAt, sitting } from './desk';
+import { cue, cues } from './heard';
 import type { Cloth, Pattern, Pen, Scene } from './pen';
 import { herHand, LAPTOP, sideLaptop } from './props';
 import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown } from './time';
@@ -159,6 +160,7 @@ const sleeping: Scene = {
   lasts: 3.6,
   told: 1.7,
   best: 1.2,
+  heard: [cue(0.4, 'tap'), cue(0.5, 'whoosh', { take: 0 }), cue(1.95, 'note', { take: 5, level: 0.7 })],
   draw(pen, t) {
     pen.view({ at: { x: mix(322, 312, ease(t, 0, 3)), y: 218 }, zoom: mix(1.08, 1.15, ease(t, 0, 3.6)) });
     // The phone of the first screen, over his face. What he had written leaves it as one more star.
@@ -183,6 +185,7 @@ const tugging: Scene = {
   lasts: 4.6,
   told: 2.3,
   best: 1.7,
+  heard: [cue(0.62, 'tug', { take: 0, level: 1.6 }), cue(0.72, 'rub', { take: 1 }), cue(1.35, 'tug', { take: 1, level: 0.7 }), cue(2.9, 'tug', { take: 2, level: 0.6 })],
   draw(pen, t) {
     // She takes hold of it, pulls once and nearly gets it. He digs his heels in, and from there nobody wins.
     const grab = ease(t, 0.05, 0.5);
@@ -259,6 +262,7 @@ const programmer: Scene = {
   lasts: 3.6,
   told: 1.9,
   best: 1.4,
+  heard: [cue(0.6, 'snap')],
   draw(pen, t) {
     const shut = settle(t, 0.12, 0.72, 1.2);
     const hit = swell(t, 0.5, 0.62, 1.05);
@@ -299,6 +303,7 @@ const typing: Scene = {
   lasts: 3.8,
   told: 2.4,
   best: 0.7,
+  heard: [cue(0, 'keys', { take: 0 })],
   draw(pen, t) {
     // Fast, then a last word, then nothing. The hands stay in the air for a moment before they give up.
     const works = 1 - ease(t, 0.95, 1.25);
@@ -334,6 +339,7 @@ const replaced: Scene = {
   lasts: 4.4,
   told: 2.3,
   best: 1.8,
+  heard: [cue(0.5, 'roll'), ...cues([0.75, 1.9, 3.05], 'keys', { level: 0.6, rate: 1.12 })],
   draw(pen, t) {
     const push = ease(t, 0.5, 1.35);
     const seat = mix(470, 540, push);

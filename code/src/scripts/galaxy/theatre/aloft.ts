@@ -3,6 +3,7 @@
 import type { Point } from '../shapes';
 import { blink, body, HIM, PALE } from './cast';
 import { DESK_Y, floor, FLOOR, KEYS, office, seatedAt, sitting } from './desk';
+import { cue } from './heard';
 import type { Scene } from './pen';
 import { between, hand, herHand, sideLaptop } from './props';
 import { glint, ring } from './things';
@@ -24,17 +25,21 @@ const IDEA: readonly { readonly at: Point; readonly to: number }[] = [
 ];
 const LEAVES_EVERY = 0.24;
 const FLIGHT = 0.5;
+const landsAt = (index: number): number => 0.12 + index * LEAVES_EVERY + FLIGHT;
+const DONE = landsAt(IDEA.length);
+/** An idea goes up, but not straight up. */
+const THOUGHT = [1, 3, 2, 4, 5, 4, 6, 8, 9] as const;
 
 const thinking: Scene = {
   lasts: 4.2,
   told: 3.2,
   best: 3.1,
+  heard: [...THOUGHT.map((take, index) => cue(landsAt(index), 'note', { take, level: 0.8 })), ...[2, 5, 8].map((take, index) => cue(DONE + index * 0.05, 'note', { take }))],
   draw(pen, t) {
-    const done = 0.12 + IDEA.length * LEAVES_EVERY + FLIGHT;
-    const works = 1 - ease(t, done - 0.3, done);
+    const works = 1 - ease(t, DONE - 0.3, DONE);
     const tap = (phase: number): number => Math.max(0, sway(t, 4.2, phase)) * works;
-    const got = settle(t, done - 0.1, done + 0.4, 1.2);
-    pen.light({ at: { x: 250, y: 150 }, reach: mix(230, 420, clamp(t / done)), near: 0.55, rest: 0.24 });
+    const got = settle(t, DONE - 0.1, DONE + 0.4, 1.2);
+    pen.light({ at: { x: 250, y: 150 }, reach: mix(230, 420, clamp(t / DONE)), near: 0.55, rest: 0.24 });
     floor(pen, 'floor', FLOOR + 6, 330, 270);
     office(pen, 470);
     const him = body(
@@ -44,7 +49,7 @@ const thinking: Scene = {
         lean: mix(13, 6, got),
         hunch: mix(0.34, 0.12, got),
         head: { turn: -0.58, nod: mix(2, -13, ease(t, 0.2, 1.4)), tilt: sway(t, 0.4) * 2 },
-        face: { eyes: Math.min(blink(t, 4), 0.95), look: { x: mix(-0.6, -0.75, got), y: mix(0.1, -0.75, ease(t, 0.2, 1)) }, smile: mix(0.25, 0.95, ease(t, 0.4, done)), raise: 0.45 * ease(t, 0.3, 1.2) + 0.4 * got, brow: -0.1 },
+        face: { eyes: Math.min(blink(t, 4), 0.95), look: { x: mix(-0.6, -0.75, got), y: mix(0.1, -0.75, ease(t, 0.2, 1)) }, smile: mix(0.25, 0.95, ease(t, 0.4, DONE)), raise: 0.45 * ease(t, 0.3, 1.2) + 0.4 * got, brow: -0.1 },
         near: { x: KEYS.x + 16 + tap(0.25) * 3, y: KEYS.y - 18 - tap(0) * 10, turn: 18 },
         far: { x: KEYS.x - 12 - tap(0.7) * 3, y: KEYS.y - 18 - tap(0.5) * 10, turn: 18 }
       }),
@@ -52,21 +57,20 @@ const thinking: Scene = {
     );
     seatedAt(him, () => sideLaptop(pen, 'laptop', { x: 236, y: DESK_Y - 10 }, 1, 1.12));
     // The threads first, so the lights are over them.
-    const lands = (index: number): number => 0.12 + index * LEAVES_EVERY + FLIGHT;
     IDEA.forEach(({ at, to }, index) => {
       const root = IDEA[to]?.at ?? at;
-      if (index > 0) pen.line(`thread-${index}`, [root, at], { ink: 'pale', size: 1.7, apart: 5.6, until: ease(t, lands(index) - 0.05, lands(index) + 0.3), shown: t < lands(index) - 0.05 ? 0 : 1 });
+      if (index > 0) pen.line(`thread-${index}`, [root, at], { ink: 'pale', size: 1.7, apart: 5.6, until: ease(t, landsAt(index) - 0.05, landsAt(index) + 0.3), shown: t < landsAt(index) - 0.05 ? 0 : 1 });
     });
     IDEA.forEach(({ at }, index) => {
-      const left = lands(index) - FLIGHT;
+      const left = landsAt(index) - FLIGHT;
       const gone = clamp((t - left) / FLIGHT);
       const key: Point = { x: KEYS.x + (index % 2 === 0 ? 10 : -14), y: KEYS.y - 6 };
       const eased = 1 - (1 - gone) ** 2.2;
       const bent = Math.sin(gone * Math.PI) * (index % 2 === 0 ? 34 : -22);
       const place = between(key, at, eased);
       // When the last one is up, a wave of light goes through all of them.
-      const last = swell(t, done + index * 0.045, done + 0.14 + index * 0.045, done + 0.5 + index * 0.045);
-      const size = gone === 0 ? 0 : gone < 1 ? mix(3, 5, gone) : 6.4 + 4 * swell(t, lands(index), lands(index) + 0.08, lands(index) + 0.34) + last * 4 + sway(t, 0.5, index * 0.3) * 0.6;
+      const last = swell(t, DONE + index * 0.045, DONE + 0.14 + index * 0.045, DONE + 0.5 + index * 0.045);
+      const size = gone === 0 ? 0 : gone < 1 ? mix(3, 5, gone) : 6.4 + 4 * swell(t, landsAt(index), landsAt(index) + 0.08, landsAt(index) + 0.34) + last * 4 + sway(t, 0.5, index * 0.3) * 0.6;
       pen.dot(`idea-${index}`, place.x + bent, place.y, size, index % 3 === 1 ? 'paper' : 'canary');
       pen.specks(`idea-${index}.tail`, 5, (step) => {
         const late = clamp((t - left - 0.035 * (step + 1)) / FLIGHT);
@@ -75,7 +79,7 @@ const thinking: Scene = {
         return { x: spot.x + Math.sin(late * Math.PI) * (index % 2 === 0 ? 34 : -22), y: spot.y, size: 2.6 * (1 - step / 6), ink: 'canary' };
       });
     });
-    ring(pen, 'got', IDEA[4]?.at ?? KEYS, clamp((t - done) / 0.9), 190, 'canary', 54);
+    ring(pen, 'got', IDEA[4]?.at ?? KEYS, clamp((t - DONE) / 0.9), 190, 'canary', 54);
   }
 };
 
@@ -85,6 +89,7 @@ const asking: Scene = {
   lasts: 4.2,
   told: 2.7,
   best: 2.35,
+  heard: [cue(2.08, 'bowl')],
   draw(pen, t) {
     // He reaches out, thinks better of it, and it is her who comes the rest of the way.
     const comes = settle(t, 0, 0.55, 0.7);

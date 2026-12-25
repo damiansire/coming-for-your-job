@@ -3,7 +3,8 @@
 import type { Point } from '../shapes';
 import { blink, body, DARK, HER, HIM, ORANGE, PALE, PAPER, RED, SKIN, type Look, type Reach } from './cast';
 import { floor, FLOOR } from './desk';
-import { standing, walking } from './gait';
+import { footfalls, standing, walking, type Going } from './gait';
+import { cue, cues, every } from './heard';
 import type { Cloth, Form, Scene } from './pen';
 import { bar, between, box, from, herHand } from './props';
 import { clock, CRATE, plant } from './things';
@@ -22,6 +23,7 @@ const crowd: Scene = {
   lasts: 4,
   told: 2.5,
   best: 1.6,
+  heard: [cue(0, 'crowd')],
   draw(pen, t) {
     const gust = 0.6 + 0.4 * sway(t, 0.4);
     pen.light({ at: { x: -0.5, y: -0.8 }, near: 0.6, rest: 0.3 });
@@ -98,6 +100,7 @@ const vanishing: Scene = {
   lasts: 4.2,
   told: 2.7,
   best: 1.75,
+  heard: [cue(0.85, 'stars', { level: 1.3 })],
   draw(pen, t) {
     const size = 1.3;
     const takes = settle(t, 0, 0.55, 0.8);
@@ -159,19 +162,24 @@ const vanishing: Scene = {
 
 // ---------- Others, that there will be no work. He goes, and the lamp on his desk goes out ----------
 
+/** He walks, stops to look back, and goes on. */
+const LEAVES: Going = { size: 1.16, gone: (t) => through(t, [0, 0], [1.85, 172], [2.15, 180], [3.05, 180], [4.6, 262]) };
+/** The lamp he leaves behind comes back for a moment. */
+const LAMP = { out: 1.42, back: 1.5, gone: 1.58 } as const;
+
 const dismissed: Scene = {
   lasts: 4.6,
   told: 2.9,
   best: 2.5,
+  heard: [...cues(footfalls('walk', LEAVES, 4.6), 'step'), cue(LAMP.out, 'lamp', { take: 1 }), cue(LAMP.gone, 'lamp', { take: 0 })],
   draw(pen, t) {
-    const size = 1.16;
+    const { size } = LEAVES;
     const start = 392;
-    // He walks, stops to look back, and goes on.
-    const gone = through(t, [0, 0], [1.85, 172], [2.15, 180], [3.05, 180], [4.6, 262]);
+    const gone = LEAVES.gone(t);
     const x = start - gone;
     const walk = walking(x, gone, FLOOR, size, -1);
     const stops = ease(t, 1.8, 2.15) * (1 - ease(t, 3, 3.4));
-    const isOn = t < 1.42 || (t > 1.5 && t < 1.58);
+    const isOn = t < LAMP.out || (t > LAMP.back && t < LAMP.gone);
     const lit = isOn ? 1 : 0;
     const lamp: Point = { x: 560, y: 196 };
     pen.light(isOn ? { at: { x: lamp.x - 14, y: lamp.y + 10 }, reach: 250, near: 0.5, rest: 0.26, ink: 'canary', dim: 'pale' } : { at: { x: -0.3, y: -0.9 }, near: 0.4, rest: 0.2, dim: 'pale' });
@@ -226,6 +234,7 @@ const stamping: Scene = {
   lasts: 4.4,
   told: 2.4,
   best: 1.55,
+  heard: cues(every(BLOWS, BLOWS * 0.55, 4.4), 'stamp'),
   draw(pen, t) {
     const round = t / BLOWS;
     const done = Math.floor(round + 0.45);
@@ -305,6 +314,7 @@ const weighing: Scene = {
   lasts: 4,
   told: 2.5,
   best: 0.95,
+  heard: [cue(0.4, 'scale', { take: 1 }), cue(1.5, 'scale', { take: 0 }), cue(2.55, 'scale', { take: 2 }), cue(2.95, 'scale', { take: 1, level: 0.6 })],
   draw(pen, t) {
     const size = 1.24;
     // First one side is heavier, then the other, and in the end neither.
@@ -361,6 +371,7 @@ const riding: Scene = {
   lasts: 5,
   told: 2.6,
   best: 1.5,
+  heard: [cue(0, 'wave'), cue(1.9, 'splash')],
   draw(pen, t) {
     const water = (x: number): number => 350 + Math.sin(x / 112 - t * 2.3) * 28 + Math.sin(x / 47 - t * 3.6) * 6;
     const x = through(t, [0, 236], [1.1, 350], [2.4, 318], [3.6, 356], [5, 330]);

@@ -3,6 +3,7 @@
 
 import manifest from '../../content/galaxy-voices.json';
 import type { Lang, Speaker } from '../../content/galaxy-talk';
+import { publicFolder } from '../core/public-folder';
 import { hashBetween } from '../core/seed';
 import type { Pace } from './typing';
 
@@ -18,6 +19,12 @@ const CLIPS: Readonly<Partial<Record<Lang, Readonly<Partial<Record<Speaker, Read
 /** The recording of exactly this text by whoever says it, or null when there is none. */
 export const clipOf = (lang: Lang, who: Speaker, text: string): Clip | null => CLIPS[lang]?.[who]?.[text] ?? null;
 
+/** Where everything else is heard. */
+export interface Mix {
+  readonly context: BaseAudioContext;
+  readonly out: AudioNode;
+}
+
 export interface Voice {
   /** Sounds a clip, each phrase in its turn. onStart runs when it is really heard, and neither runs if another line took over meanwhile. */
   say(clip: Clip, pace: Pace, on: { readonly start: () => void; readonly end: () => void }): void;
@@ -28,17 +35,20 @@ export interface Voice {
   warm(clip: Clip): void;
   /** One key of the machine that writes the lines. Silent until the browser lets the page sound. */
   tick(): void;
+  /** Under whoever is talking, and out of the meter. Null until the browser lets the page sound. */
+  mix(): Mix | null;
   /** How loud it is right now, 0 to 1. Mouths and stars move with it. */
   level(): number;
 }
 
-/** The folder of the clips, under wherever the page is served from ('/' or the repo's folder on GitHub Pages). */
-const VOICES = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}voices/`;
+const VOICES = publicFolder('voices');
 const FADE_SECONDS = 0.06;
 /** A phrase is cut this much before its first word, inside the breath, so the word keeps its attack. */
 const LEAD_SECONDS = 0.04;
 // A speaking voice averages about this much of full scale after the clean-up the clips get when they are recorded.
 const SPEAKING_RMS = 0.2;
+/** How much of the rest is left while somebody talks, how fast it steps aside and how slowly it comes back. */
+const UNDER_VOICE = { level: 0.8, steps: 0.05, returns: 0.3 } as const;
 
 // A key is a click of noise and a short knock under it. Under the voices it drops, or it would chew the words.
 const KEY = { seconds: 0.03, clickHz: [2100, 3100], knockHz: [170, 230], alone: 0.16, underVoice: 0.055, apartSeconds: 0.045 } as const;
@@ -75,6 +85,7 @@ function noiseFor(context: BaseAudioContext): AudioBuffer {
 export function createVoice(): Voice {
   let context: AudioContext | null = null;
   let meter: AnalyserNode | null = null;
+  let rest: GainNode | null = null;
   let samples = new Float32Array(0);
   let sounding: { readonly sources: readonly AudioBufferSourceNode[]; readonly gain: GainNode } | null = null;
   // Each line takes a number. One that finds a later number when its audio arrives has missed its turn.
@@ -104,8 +115,15 @@ export function createVoice(): Voice {
       meter.fftSize = 1024;
       samples = new Float32Array(meter.fftSize);
       meter.connect(context.destination);
+      rest = context.createGain();
+      rest.connect(context.destination);
     }
     return { context, meter };
+  };
+
+  const stepAside = (isTalking: boolean): void => {
+    if (context === null) return;
+    rest?.gain.setTargetAtTime(isTalking ? UNDER_VOICE.level : 1, context.currentTime, isTalking ? UNDER_VOICE.steps : UNDER_VOICE.returns);
   };
 
   const hush = (): void => {
@@ -113,6 +131,7 @@ export function createVoice(): Voice {
     if (sounding === null || context === null) return;
     const { sources, gain } = sounding;
     sounding = null;
+    stepAside(false);
     gain.gain.setTargetAtTime(0, context.currentTime, FADE_SECONDS / 3);
     for (const source of sources) {
       source.onended = null;
@@ -150,10 +169,12 @@ export function createVoice(): Voice {
         if (last !== undefined) {
           last.onended = () => {
             sounding = null;
+            stepAside(false);
             on.end();
           };
         }
         sounding = { sources, gain };
+        stepAside(true);
         on.start();
       };
       play().catch((error: unknown) => {
@@ -180,6 +201,7 @@ export function createVoice(): Voice {
       // Straight out, past the meter: his mouth follows the voice, not the keys.
       strike(woken.context, noise, woken.context.destination, struck, sounding === null ? KEY.alone : KEY.underVoice);
     },
+    mix: () => (context === null || rest === null || context.state !== 'running' ? null : { context, out: rest }),
     level() {
       if (sounding === null || meter === null) return 0;
       meter.getFloatTimeDomainData(samples);

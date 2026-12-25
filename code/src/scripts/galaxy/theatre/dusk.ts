@@ -3,7 +3,8 @@
 import type { Point } from '../shapes';
 import { ANIMATOR, blink, body, BOY, breath, CANARY, DARK, HER, HIM, MANAGER, MASTER, ORANGE, PALE, PAPER, RED, SKIN, type Body, type Look } from './cast';
 import { floor, FLOOR } from './desk';
-import { planted, running as runningLegs, standing, walking } from './gait';
+import { footfalls, planted, running as runningLegs, standing, walking, type Going } from './gait';
+import { cue, cues, every } from './heard';
 import type { Cloth, Form, Pattern, Pen, Scene } from './pen';
 import { bar, between, box, disc, from, hand, STARLIGHT } from './props';
 import { glint, ring, word } from './things';
@@ -38,16 +39,20 @@ function phones(pen: Pen, middle: Point, r: number, { turn, wide }: { readonly t
   };
 }
 
+/** The light goes out, comes back for a moment, and that was it. */
+const OUT = 1.24;
+const LAST_FLASH = { from: OUT + 0.09, until: OUT + 0.16 } as const;
+
 const studio: Scene = {
   lasts: 4.6,
   told: 3.2,
   best: 0.8,
+  heard: [cue(OUT, 'lamp', { take: 1 }), cue(LAST_FLASH.until, 'lamp', { take: 0 }), cue(3.05, 'cup', { take: 1, level: 0.7 })],
   draw(pen, t) {
     const size = 1.24;
-    const off = 1.24;
-    const isOn = t < off || (t > off + 0.09 && t < off + 0.16);
+    const isOn = t < OUT || (t > LAST_FLASH.from && t < LAST_FLASH.until);
     // He gives it everything until the light goes out. Then there is only what he does with his hands.
-    const gives = 1 - ease(t, off, off + 0.3);
+    const gives = 1 - ease(t, OUT, OUT + 0.3);
     const lifts = ease(t, 1.95, 2.3);
     const hangs = ease(t, 2.4, 3.05);
     const lets = ease(t, 3.05, 3.5);
@@ -128,6 +133,7 @@ const taking: Scene = {
   lasts: 5.6,
   told: 3.9,
   best: 3.6,
+  heard: [cue(0.62, 'page', { take: 2 }), cue(0.74, 'tug', { take: 0, level: 1.4 }), cue(1.14, 'page', { take: 0 })],
   draw(pen, t) {
     // A hand made of stars comes for her drawing, as one came for his laptop. Then we follow the arm to see whose it is.
     const comes = settle(t, 0.1, 0.62, 0.6);
@@ -266,6 +272,7 @@ const pressing: Scene = {
   lasts: 4.4,
   told: 2.8,
   best: 1.2,
+  heard: [cue(1.78, 'press')],
   draw(pen, t) {
     const size = 1.5;
     const click = 1.78;
@@ -385,11 +392,27 @@ const RUNG_GAP = 44;
 const LAST_RUNG = 6;
 const rungAt = (index: number): number => 372 - index * RUNG_GAP;
 const HIGH_UP: Point = { x: 524, y: -60 };
+/** First we look for who is at the foot of it. What happens there starts then. */
+const STARTS = 0.6;
+/** What was the easy part comes off, from the bottom up, and takes this long to fall. */
+const goesAt = (index: number): number => 0.42 + index * 0.13;
+const FALLS_IN = 0.7;
+const rungLands = (index: number): number => STARTS + goesAt(index) + FALLS_IN * Math.sqrt((FLOOR + 4 - rungAt(index)) / (FLOOR + 30 - rungAt(index)));
+const JUMPS = [
+  { from: 1.42, until: 1.98, high: 52 },
+  { from: 2.55, until: 3.17, high: 66 }
+] as const;
+const COMES: Going = { size: 0.84, gone: (t) => through(t - STARTS, [0, 0], [0.75, 142], [0.95, 146]) };
 
 const climbing: Scene = {
   lasts: 5.6,
   told: 2.9,
   best: 2.3,
+  heard: [
+    ...cues(footfalls('walk', COMES, STARTS + 1), 'step', { level: 0.7, rate: 1.15 }),
+    ...Array.from({ length: LAST_RUNG }, (_, index) => cue(rungLands(index), 'block', { take: 1 + (index % 2), level: 0.8, rate: 0.72 + index * 0.05 })),
+    ...cues(JUMPS.map(({ until }) => STARTS + until), 'land', { level: 0.6, rate: 1.2 })
+  ],
   draw(pen, t) {
     // It starts on him, where the picture before this one left him, and goes down to whoever is at the foot of all that.
     const down = ease(t, 0.4, 1.45);
@@ -397,22 +420,16 @@ const climbing: Scene = {
     pen.view({ at: { x: mix(HIGH_UP.x, 356, down), y: mix(HIGH_UP.y + 78, 138, down) }, zoom: mix(1.23, 0.76, down) });
     pen.light({ at: { x: 470, y: -120 }, reach: 560, near: 0.6, rest: 0.32 });
     floor(pen, 'floor', GROUND, 370, 270);
-    const below = t - 0.6;
-    const size = 0.84;
-    const comes = through(below, [0, 0], [0.75, 142], [0.95, 146]);
+    const below = t - STARTS;
+    const { size } = COMES;
+    const comes = COMES.gone(t);
     const start = 184;
-    const jumps = [
-      { from: 1.42, until: 1.98, high: 52 },
-      { from: 2.55, until: 3.17, high: 66 }
-    ] as const;
-    const air = jumps.map(({ from: from0, until, high }) => Math.sin(clamp((below - from0) / (until - from0)) * Math.PI) * high);
+    const air = JUMPS.map(({ from: from0, until, high }) => Math.sin(clamp((below - from0) / (until - from0)) * Math.PI) * high);
     const up = Math.max(...air);
     const squat = Math.max(swell(below, 1.12, 1.36, 1.47), swell(below, 1.94, 2.04, 2.26), swell(below, 2.26, 2.49, 2.6), swell(below, 3.13, 3.24, 3.5));
     // The arms go up a little before the rest of the body, and that is what lifts it.
-    const reaches = Math.max(...jumps.map(({ from: from0, until }) => ease(below, from0 - 0.08, from0 + 0.24) * (1 - ease(below, until - 0.16, until + 0.14))));
+    const reaches = Math.max(...JUMPS.map(({ from: from0, until }) => ease(below, from0 - 0.08, from0 + 0.24) * (1 - ease(below, until - 0.16, until + 0.14))));
     const gives = ease(below, 3.4, 4);
-    // What was the easy part comes off, from the bottom up.
-    const goes = (index: number): number => 0.42 + index * 0.13;
     const [left, right] = [424, 506];
     const rail = (id: string, x: number): void => {
       bar(pen, `${id}.up`, { x, y: rungAt(LAST_RUNG) + 22 }, { x: x + 3, y: 2 }, 6.4, CANARY);
@@ -422,12 +439,12 @@ const climbing: Scene = {
     rail('right', right);
     for (let index = 0; index < RUNGS; index += 1) {
       const y = rungAt(index);
-      const drop = index < LAST_RUNG ? clamp((below - goes(index)) / 0.7) : 0;
+      const drop = index < LAST_RUNG ? clamp((below - goesAt(index)) / FALLS_IN) : 0;
       const falls = drop * drop * (FLOOR + 30 - y);
       const turn = drop * (index % 2 === 0 ? 34 : -42);
       const middle: Point = { x: 466 + drop * (index % 2 === 0 ? 24 : -20), y: Math.min(FLOOR + 4, y + falls) };
       const half = { x: Math.cos((turn * Math.PI) / 180) * 38, y: Math.sin((turn * Math.PI) / 180) * 38 };
-      bar(pen, `rung-${index}`, { x: middle.x - half.x, y: middle.y - half.y }, { x: middle.x + half.x, y: middle.y + half.y }, 5.4, PAPER, { blown: index < LAST_RUNG ? clamp((below - goes(index) - 0.42) / 0.75) : 0, wind: { x: 40, y: 40 } });
+      bar(pen, `rung-${index}`, { x: middle.x - half.x, y: middle.y - half.y }, { x: middle.x + half.x, y: middle.y + half.y }, 5.4, PAPER, { blown: index < LAST_RUNG ? clamp((below - goesAt(index) - 0.42) / 0.75) : 0, wind: { x: 40, y: 40 } });
     }
     armchair(pen, HIGH_UP, chairSize, { isFront: true });
     // He looks over the arm of it.
@@ -504,6 +521,7 @@ const teaching: Scene = {
   lasts: 6,
   told: 2.6,
   best: 2.6,
+  heard: [cue(0, 'fire'), cue(1.35, 'match'), cue(2.3, 'fire', { level: 0.6 })],
   draw(pen, t) {
     const gives = settle(t, 0.05, 0.6, 0.6);
     const leaves = clamp((t - 0.8) / 1.2);
@@ -625,21 +643,29 @@ const COIN: Form = {
   fine: 1.4
 };
 
+const DOUBLES = 1.36;
+/** From that moment on, twice as fast. */
+const RUNS: Going = {
+  size: 0.98,
+  gone(t) {
+    const slow = 236;
+    const faster = Math.max(0, t - DOUBLES);
+    return t * slow + faster * slow * ease(faster, 0, 0.5) * 0.98;
+  }
+};
+
 const running: Scene = {
   lasts: 5,
   told: 2.5,
   best: 2.6,
+  heard: [...cues(footfalls('run', RUNS, 5), 'shoe'), cue(DOUBLES, 'whoosh', { take: 3 })],
   draw(pen, t) {
-    const size = 0.98;
-    const doubles = 1.36;
-    const slow = 236;
-    // How far he has run. From one moment on, twice as fast.
-    const faster = Math.max(0, t - doubles);
-    const gone = t * slow + faster * slow * ease(faster, 0, 0.5) * 0.98;
-    const pushes = ease(t, doubles, doubles + 0.4);
-    const late = ease(t, doubles, 4);
+    const { size } = RUNS;
+    const gone = RUNS.gone(t);
+    const pushes = ease(t, DOUBLES, DOUBLES + 0.4);
+    const late = ease(t, DOUBLES, 4);
     const turn = gone / RIM;
-    const jolt = swell(t, doubles - 0.02, doubles + 0.07, doubles + 0.42);
+    const jolt = swell(t, DOUBLES - 0.02, DOUBLES + 0.07, DOUBLES + 0.42);
     pen.view({ at: { x: 330, y: 220 - jolt * 5 } });
     pen.light({ at: { x: -0.45, y: -0.8 }, near: 0.62, rest: 0.32 });
     bar(pen, 'stand-a', HUB, { x: HUB.x - 128, y: FLOOR + 14 }, 6, PALE);
@@ -683,9 +709,9 @@ const running: Scene = {
       const life = (t * mix(1.3, 2, pushes) + index / 26) % 1;
       return { x: him.headAt.x - 30 - life * (60 + (index % 5) * 9), y: him.headAt.y - 30 + ((index * 13) % 40) + life * life * 40, size: 3 * (1 - life) * mix(0.25, 1, pushes), ink: 'paper' };
     });
-    const pops = settle(t, doubles, doubles + 0.3, 2.4);
-    word(pen, 'twice', 'x2', { x: 90 - pops * 8, y: 66 }, 40 * Math.max(0.01, pops), 'canary', t < doubles ? 0 : 1, 0.12);
-    ring(pen, 'faster', { x: 112, y: 46 }, clamp((t - doubles) / 0.8), 120, 'canary', 40);
+    const pops = settle(t, DOUBLES, DOUBLES + 0.3, 2.4);
+    word(pen, 'twice', 'x2', { x: 90 - pops * 8, y: 66 }, 40 * Math.max(0.01, pops), 'canary', t < DOUBLES ? 0 : 1, 0.12);
+    ring(pen, 'faster', { x: 112, y: 46 }, clamp((t - DOUBLES) / 0.8), 120, 'canary', 40);
   }
 };
 
@@ -749,6 +775,7 @@ const blaming: Scene = {
   lasts: 5,
   told: 2.4,
   best: 2.4,
+  heard: cues([0.2, 0.5, 0.8, 1.1, 2.1], 'whoosh'),
   draw(pen, t) {
     pen.light({ at: { x: -0.4, y: -0.85 }, near: 0.6, rest: 0.32 });
     floor(pen, 'floor', GROUND, 330, 330);
@@ -804,17 +831,21 @@ const blaming: Scene = {
 
 // ---------- Whoever talks like that has a chair like that ----------
 
+/** His fingers on the arm of it, over and over, until he sees where he is. */
+const DRUMS = 0.86;
+
 const throned: Scene = {
   lasts: 7,
   told: 4.9,
   best: 4.9,
+  heard: [...cues(every(DRUMS, 0, 2.7), 'fingers'), cue(2.9, 'creak', { take: 0 })],
   draw(pen, t) {
     // From behind, and somebody's fingers on it. It turns once he has said who used to sit there.
     const turns = ease(t, 2.9, 3.9);
     const isFront = turns > 0.5;
     const wide = Math.max(0.07, Math.abs(Math.cos(turns * Math.PI)));
     const sees = ease(t, 4, 4.5);
-    const drums = t % 0.86;
+    const drums = t % DRUMS;
     const drum = Math.max(0, Math.sin(clamp(drums / 0.42) * Math.PI * 3)) * 7 * (1 - ease(t, 2.6, 2.9));
     pen.view({ at: { x: 330, y: 214 }, zoom: mix(1.02, 1.16, ease(t, 3.4, 6.4)) });
     pen.light({ at: { x: 330, y: isFront ? -40 : 420 }, reach: 430, near: 0.6, rest: 0.34 });
@@ -862,6 +893,7 @@ const dangling: Scene = {
   lasts: 5.2,
   told: 1.9,
   best: 1.4,
+  heard: [cue(2.4, 'creak', { take: 1, level: 0.7 }), cue(3.5, 'creak', { take: 3, level: 0.5 })],
   draw(pen, t) {
     // He lets himself down as far as his arms go, and there is still a lot of chair left.
     const down = ease(t, 0, 0.95);

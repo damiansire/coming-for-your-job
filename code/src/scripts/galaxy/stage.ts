@@ -21,8 +21,11 @@ import type { Start } from './lights';
 import { TALK_VIEW, type Point, type View } from './shapes';
 import { createSky, CURTAIN_SECONDS, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle } from './sky';
 import { printFace, printName, type Expression, type Print } from './print';
+import { ALWAYS, BREEZE, FORMS, GUST, heardAround, HIS_STAR, HOP, LEAVES, lit, MELTS, RISES, SETTLES, SIP, UNDRAWN as UNDRAWN_SOUND, windForce } from './score';
 import { extentOf, fitBeside, slideAside, type Frame, type Lane } from './room';
+import { createSounds } from './sounds';
 import { STAGED } from './theatre';
+import type { Cue, Heard } from './theatre/heard';
 import { PHONE, SEND } from './theatre/home';
 import { SHUTS_AT } from './theatre/late';
 import { rehearse, SCENE } from './theatre/pen';
@@ -134,6 +137,8 @@ const RISING_GAP = 5;
 const ANSWER_SECONDS = 1.4;
 /** While she says that she is drawing him, he is only his dots: from this share of the line on, how fast they come apart, and how long they stay. */
 const UNDRAWN = { from: 0.5, seconds: 0.45, stays: 1.15, whole: 0.76, least: 0.33 } as const;
+/** His star rings once he has said that it does. */
+const RINGS_AFTER = 0.05;
 /** Her voice is a wave, and in her hand he feels it: when it gets to him, and how much, next to a gust. */
 const HER_VOICE = { after: 0.32, strength: 0.4 } as const;
 
@@ -176,6 +181,8 @@ let skyNow: TokenName = PLACES.home.sky;
 const openMouth = giveMouth(world);
 let stopTalking: (() => void) | null = null;
 let cues: gsap.core.Tween[] = [];
+/** What is still to be heard in this line. Apart from the cues, which are what the line waits for. */
+let soundCues: gsap.core.Tween[] = [];
 /** The step to the next line, once this one is over. */
 let onward: gsap.core.Tween | null = null;
 /** The silence some lines ask for after them. Nobody can skip it. */
@@ -183,6 +190,7 @@ let silence: gsap.core.Tween | null = null;
 /** What the key that goes on says and answers while she takes her time. */
 let waiting: Waiting | null = null;
 const voice = createVoice();
+const sounds = createSounds(voice.mix);
 const turn = createTurn(
   (ms) => {
     onward?.kill();
@@ -474,6 +482,15 @@ function makeRoom(): void {
   sky?.clear({ left: offsetLeft, top: offsetTop, width: offsetWidth, height: offsetHeight });
 }
 
+/** Whoever asked for less motion sees nothing move, so there is nothing to hear. */
+const hear = (heard: Heard): void => {
+  if (!still) sounds.play(heard);
+};
+/** Things that will be heard in this line, if it gets there. */
+function hearLater(later: readonly Cue[], after = 0): void {
+  soundCues.push(...later.map(({ at: seconds, ...heard }) => gsap.delayedCall(after + seconds, () => hear(heard))));
+}
+
 const isPicture = (figure: Figure): figure is Picture => figure in STAGED;
 
 /** How long it takes for the stars to come and for everything they act out in a picture to have happened. */
@@ -481,8 +498,12 @@ const actMs = (picture: Picture): number => (CURTAIN_SECONDS + STAGED[picture].t
 
 function turnInto(figure: Figure, closeness: Closeness): void {
   reframe(figure);
-  // One that was already up goes on from where it is.
-  if (figure !== shown) shownAt = performance.now();
+  // One that was already up goes on from where it is, and so does what it sounds like.
+  if (figure !== shown) {
+    shownAt = performance.now();
+    sounds.fade();
+    hear(figure === 'galaxy' ? MELTS : FORMS);
+  }
   shown = figure;
   makeRoom();
   sky?.show(figure, closeness, WRITTEN[lang]);
@@ -565,8 +586,9 @@ function typeOut(letters: readonly HTMLElement[], text: string, startMs: number,
 }
 
 function cancelCues(): void {
-  for (const cue of cues) cue.kill();
+  for (const cue of [...cues, ...soundCues]) cue.kill();
   cues = [];
+  soundCues = [];
 }
 
 /** How a line is spaced: its voice sets the words and the pictures set the silences. With no voice, the writing does. */
@@ -607,7 +629,9 @@ function tell(line: HTMLElement, phrases: readonly Phrase[], pace: Pace): void {
       gsap.delayedCall(start / 1000, () => {
         stage.dataset['picture'] = picture;
         turnInto(picture, 'far');
-        if (TALK[at]?.gesture === 'gust' && !still) carrier.gust(index % 2 === 0 ? 1 : -1, 1);
+        if (TALK[at]?.gesture !== 'gust' || still) return;
+        carrier.gust(index % 2 === 0 ? 1 : -1, 1);
+        hear(GUST);
       })
     );
   });
@@ -682,12 +706,14 @@ function act(beat: Beat): void {
       return;
     case 'hop':
       carrier.hop();
+      hear(HOP);
       return;
     case 'lap':
       carrier.lap();
       return;
     case 'gust':
       carrier.gust(1, 1);
+      hear(GUST);
       return;
     case 'run':
       carrier.run();
@@ -724,7 +750,10 @@ function undraw(lineSeconds: number): void {
         repeat: 1,
         yoyo: true,
         repeatDelay: UNDRAWN.stays,
-        onStart: () => figure.toggleAttribute('data-undrawn', true),
+        onStart: () => {
+          figure.toggleAttribute('data-undrawn', true);
+          hear(UNDRAWN_SOUND);
+        },
         onComplete: drawAgain
       }
     )
@@ -760,9 +789,12 @@ function sipTheMate(): void {
     const box = stage.getBoundingClientRect();
     return { x: gourd.x - box.left, y: gourd.y - box.top };
   });
-  gsap.delayedCall(SIP_SECONDS, () => {
-    if (TALK[at]?.sky === 'bitter') sky?.shudder();
-  });
+  soundCues.push(
+    gsap.delayedCall(SIP_SECONDS, () => {
+      sky?.shudder();
+      hear(SIP);
+    })
+  );
 }
 
 /** Once he has said that it is your turn there is nothing left for him to do but look at the sky. */
@@ -917,17 +949,25 @@ function speak(line: HTMLElement, beat: Beat): void {
   });
 }
 
-/** Fetches the next line's voice while this one is being read, so a tap answers at once. */
+/** What may be heard in a line besides its voice. */
+function heardIn(line: number): readonly Heard[] {
+  const beat = TALK[line];
+  return beat === undefined ? [] : [...picturesOf(beat).flatMap((picture) => STAGED[picture].heard ?? []), ...heardAround(beat)];
+}
+
+/** Fetches what is heard in the next line while this one is being read, so a tap answers at once. */
 function warmNext(): void {
   const next = TALK[at + 1];
   const answer = TALK[at]?.waiting?.answer[lang];
   const clips = [next === undefined ? null : clipOf(lang, next.who, next.say[lang]), answer === undefined ? null : clipOf(lang, 'galaxy', answer)];
   for (const clip of clips) if (clip !== null) voice.warm(clip);
+  if (!still) sounds.warm([...ALWAYS, ...[at, at + 1, at + SOON].flatMap(heardIn)]);
 }
 
 /** Nobody has spoken yet, or everybody has been asked to be quiet. */
 function settle(): void {
   voyage.stop();
+  sounds.blow(0);
   isNameComing = false;
   gsap.killTweensOf([galaxyLine, hisLine]);
   gsap.set([galaxyLine, hisLine], { clearProps: 'opacity,transform' });
@@ -1011,6 +1051,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
     showTheLights();
     isNameComing = how === 'live' && !still;
     if (isNameComing) {
+      hearLater(RISES);
       cues.push(
         gsap.delayedCall(NAME_FIRST_SECONDS, () => {
           isNameComing = false;
@@ -1034,6 +1075,8 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   reveal(lettersOf(beat.who === 'galaxy' ? hisLine : galaxyLine), true);
   if (beat.who === 'him' && !still) gsap.fromTo(hisLine, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, transformOrigin: '85% 100%', duration: 0.25, ease: 'back.out(1.7)' });
   if (beat.sky === 'bitter') sipTheMate();
+  if (beat.place === 'storm' && beat.phrases === null) hear(BREEZE);
+  if (beat.sky === 'mine' && beat.who === 'him' && beat.phrases === null) hearLater([{ at: RINGS_AFTER, ...HIS_STAR }], paceOf(beat).ms / 1000);
   act(beat);
   if (beat.who !== 'galaxy') {
     speak(beat.who === 'him' ? hisLine : unheardLine, beat);
@@ -1080,7 +1123,10 @@ const carrier = createCarrier({
   },
   hold: (grip) => sky?.hold(grip),
   tint: (tide) => sky?.tint(tide),
-  blow: (wind, whirling) => sky?.blow(wind, whirling),
+  blow(wind, whirling) {
+    sky?.blow(wind, whirling);
+    sounds.blow(windForce(wind, whirling));
+  },
   entered: enterPlace
 });
 
@@ -1122,7 +1168,11 @@ function firstLine(): number {
   return Number.isInteger(asked) && asked > 0 && asked <= ENDING ? asked : 0;
 }
 /** Says this line again, the way it is now. The ends stay quiet: nothing is being said there. */
-const restate = (): void => say(at, at === SILENCE || at === ENDING ? 'quiet' : 'live');
+const restate = (): void => {
+  // What was sounding belongs to the line that is about to start again.
+  sounds.fade();
+  say(at, at === SILENCE || at === ENDING ? 'quiet' : 'live');
+};
 const goBack = (): void => {
   if (voyage.isUnderWay()) voyage.turnBack(() => say(at));
   else if (at > 0) say(at - 1);
@@ -1167,8 +1217,10 @@ const wishForm = createWishForm({
       const { x, y } = from();
       return { from: { x: x - box.left, y: y - box.top }, him: whereHeStands() };
     };
+    hear(LEAVES);
     sky.receive(wish, start, () => {
       if (!still) him?.kick(NOD);
+      hearLater(SETTLES);
       landed();
     });
     if (!still) cues.push(gsap.delayedCall(MOVED.after, takeHimUp));
@@ -1332,7 +1384,10 @@ onMotionBranch((branch) => {
   still = branch.still;
   attachAllOperators({ still: branch.still, fine: branch.fine });
   him = operatorFor('cover');
-  const handle = createSky({ sky: canvas, dots: dotsCanvas, over }, { still: branch.still });
+  const handle = createSky(
+    { sky: canvas, dots: dotsCanvas, over },
+    { still: branch.still, acted: ({ heard = [] }, from, to) => sounds.follow(heard, from, to), told: (seconds) => hearLater(lit(seconds)) }
+  );
   sky = handle;
   lay();
   // Once GSAP is done with this branch. What starts inside of it is undone when a phone is turned, and he would go back to his

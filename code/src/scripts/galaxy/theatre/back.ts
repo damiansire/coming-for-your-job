@@ -3,6 +3,7 @@
 import type { Point } from '../shapes';
 import { blink, body, breath, COWORKER, HIM, ORANGE, SKIN, type Stance } from './cast';
 import { behind, chair, DESK_Y, floor, FLOOR, office, seatedAt, sitting } from './desk';
+import { cue } from './heard';
 import type { Pen, Scene, State } from './pen';
 import { between, hand, herHand, mate, sideLaptop, steam, thermos, type HandPose } from './props';
 import { clamp, ease, fall, mix, settle, sway, swell, through } from './time';
@@ -28,6 +29,7 @@ const turning: Scene = {
   lasts: 5.6,
   told: 3.3,
   best: 1.1,
+  heard: [cue(0.05, 'creak', { take: 0 })],
   draw(pen, t) {
     // Two people at the same screen, laughing at something. Then one, and a chair.
     const laughs = swell(t, 0.5, 0.8, 1.7);
@@ -95,6 +97,7 @@ const leaning: Scene = {
   lasts: 6.4,
   told: 2.1,
   best: 1.4,
+  heard: [cue(1.7, 'stars')],
   draw(pen, t) {
     // The hand comes back for as long as it takes to lean on it. Then there is nothing there, and he stays like that.
     const gone = Math.max(1 - ease(t, 0.12, 0.62), ease(t, 1.7, 2.7));
@@ -135,6 +138,7 @@ const offering: Scene = {
   lasts: 4.8,
   told: 1.9,
   best: 1.9,
+  heard: [cue(0.15, 'creak', { take: 1, level: 0.7 }), cue(0.8, 'stars', { level: 0.7 })],
   draw(pen, t) {
     const turns = ease(t, 0.1, 0.7);
     const gives = settle(t, 0.25, 0.95, 0.5);
@@ -218,6 +222,7 @@ const reaching: Scene = {
   lasts: 5.6,
   told: 2.5,
   best: 2.6,
+  heard: [cue(0.88, 'whoosh', { take: 1, level: 0.7 }), cue(1.24, 'cup', { take: 0 })],
   draw(pen, t) {
     const lets = ease(t, 0.42, 0.72) * (1 - ease(t, 1.06, 1.26));
     const drops = fall(t, 0.86, 1.28) * 92;
@@ -240,6 +245,7 @@ const returning: Scene = {
   lasts: 4.2,
   told: 1.6,
   best: 1.1,
+  heard: [cue(0.55, 'cup', { take: 0 })],
   draw(pen, t) {
     // She pushes it back to him, and her hand goes away open.
     const gives = settle(t, 0.1, 0.8, 0.4);
@@ -302,6 +308,7 @@ const refilling: Scene = {
   lasts: 5,
   told: 1.9,
   best: 1.8,
+  heard: [cue(0.5, 'cup', { take: 1 }), cue(0.95, 'pour')],
   draw(pen, t) {
     // She brings it nearer, on the table, which is how she can.
     const nears = settle(t, 0.1, 0.7, 0.4);
