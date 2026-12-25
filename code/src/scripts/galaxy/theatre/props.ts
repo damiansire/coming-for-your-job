@@ -2,7 +2,7 @@
 // loose stars that does it. It is the same hand that carries him.
 
 import type { Point } from '../shapes';
-import { ORANGE, PALE, PAPER } from './cast';
+import { CANARY, ORANGE, PALE, PAPER } from './cast';
 import type { Cloth, Form, Pattern, Pen, RibbonMake, State } from './pen';
 import { clamp, mix } from './time';
 
@@ -47,6 +47,8 @@ export interface HandPose {
   readonly flip?: boolean;
   /** How far apart the fingers are, 0 to 1. Seen from the side they are one behind the other. */
   readonly spread?: number;
+  /** Open upwards and seen from the side: the thumb is over the palm, where the fingers close. */
+  readonly cupped?: boolean;
   /** Where the arm comes from. */
   readonly arm?: readonly Point[];
   /** Draws what it holds, over its fingers and under its thumb. */
@@ -92,7 +94,7 @@ export const tipOf = (pose: Shape): Point => fingersOf(pose)[0]?.at(-1) ?? pose.
 
 /** Draws a hand and says where the tip of its first finger is. */
 export function hand(pen: Pen, id: string, pose: HandPose, cloth: Cloth, state: State = {}, sleeve?: Cloth | Pattern): Point {
-  const { size, thumb = 0.5, arm, holds } = pose;
+  const { size, thumb = 0.5, cupped = false, arm, holds } = pose;
   const place = (along: number, aside: number): Point => onHand(pose, along, aside);
   if (arm !== undefined) pen.ribbon(`${id}.arm`, [...arm, place(2, 0)], (along) => size * mix(sleeve === undefined ? 22 : 19, 13.5, along), sleeve ?? cloth, state, { pieces: 12 });
   // The fingers farthest from the thumb go first, so the others are over them when they close.
@@ -104,11 +106,12 @@ export function hand(pen: Pen, id: string, pose: HandPose, cloth: Cloth, state: 
   }
   pen.ribbon(`${id}.palm`, [place(-2, 0), place(16, 0), place(32, 0)], (along) => size * mix(13, 17.5, clamp(along * 1.4)), cloth, state, { pieces: 6, close: true });
   holds?.();
-  pen.ribbon(`${id}.thumb`, [place(8, -10), place(24, -mix(15, 25, thumb)), place(39, -mix(13, 33, thumb))], (along) => size * mix(7, 5.2, along), cloth, state, { pieces: 8 });
+  const side = cupped ? 1 : -1;
+  pen.ribbon(`${id}.thumb`, [place(8, side * 10), place(24, side * mix(15, 25, thumb)), place(39, side * mix(13, 33, thumb))], (along) => size * mix(7, 5.2, along), cloth, state, { pieces: 8 });
   return tipOf(pose);
 }
 
-const withoutArm = ({ at, turn, size, curl, thumb = 0.5, flip = false, spread = 1 }: HandPose): HandPose => ({ at, turn, size, curl, thumb, flip, spread });
+const withoutArm = ({ at, turn, size, curl, thumb = 0.5, flip = false, spread = 1, cupped = false, holds }: HandPose): HandPose => ({ at, turn, size, curl, thumb, flip, spread, cupped, ...(holds === undefined ? {} : { holds }) });
 
 /** Her hand. What is behind the wrist is lost among the stars it comes from. */
 export function herHand(pen: Pen, id: string, pose: HandPose, seconds: number, state: State = {}): Point {
@@ -163,7 +166,7 @@ export function sideLaptop(pen: Pen, id: string, hinge: Point, facing: 1 | -1, s
   return { screen: between(hinge, top, 0.6), keys: { x: mix(hinge.x, keys.x, 0.62), y: hinge.y - 6 * size } };
 }
 
-export const GOURD: Form = {
+const GOURD: Form = {
   box: { left: -28, top: -34, width: 56, height: 64 },
   pieces: [
     { d: 'M-17 -28 C-24 -18 -28 -8 -26 6 C-24 20 -13 28 0 28 C13 28 24 20 26 6 C28 -8 24 -18 17 -28Z', cloth: { lit: 'paper', base: 'paper', shade: 'orange', least: 0.36 } },
@@ -172,6 +175,32 @@ export const GOURD: Form = {
   ],
   fine: 1.2
 };
+
+const THERMOS: Form = {
+  box: { left: -24, top: -64, width: 48, height: 124 },
+  pieces: [
+    { d: box(-20, -36, 40, 94, 8), cloth: { lit: 'orange', base: 'red', shade: 'red', least: 0.34 }, round: 9 },
+    { d: box(-20, -16, 40, 9), cloth: PAPER, round: 0 },
+    { d: box(-14, -50, 28, 15, 4), cloth: PALE, round: 4 },
+    { d: 'M-8 -62 H8 L12 -49 H-12Z', cloth: { lit: 'over', base: 'over', shade: 'over' }, round: 0 }
+  ],
+  fine: 1.1
+};
+/** What the water comes out of. Says where from, which is what turns. */
+export function thermos(pen: Pen, { x, y }: Point, size: number, turn = 0): Point {
+  const angle = (turn * Math.PI) / 180;
+  pen.form('thermos', THERMOS, { x, y, size, turn });
+  return { x: x + Math.sin(angle) * 62 * size, y: y - Math.cos(angle) * 62 * size };
+}
+
+/** The gourd, the leaves in it and its straw. */
+export function mate(pen: Pen, at: Point, size: number, turn = 0): void {
+  const angle = (turn * Math.PI) / 180;
+  const on = (x: number, y: number): Point => ({ x: at.x + (x * Math.cos(angle) - y * Math.sin(angle)) * size, y: at.y + (x * Math.sin(angle) + y * Math.cos(angle)) * size });
+  pen.form('gourd', GOURD, { ...at, size, turn });
+  pen.ribbon('leaves', [on(-12.5, -29), on(9, -30)], Math.max(1.6, 2.3 * size), CANARY, {}, { pieces: 4 });
+  bar(pen, 'straw', on(3, -28), on(18, -61), Math.max(1.9, 1.9 * size), PALE);
+}
 
 /** Steam, or smoke: threads that go up and are gone. */
 export function steam(pen: Pen, id: string, { x, y }: Point, seconds: number, size = 1, shown = 1): void {

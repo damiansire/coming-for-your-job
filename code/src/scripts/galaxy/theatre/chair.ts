@@ -1,0 +1,450 @@
+// The turn of the talk: he asks for things the way somebody used to ask him, and his chair grows while he does.
+
+import type { Point } from '../shapes';
+import { ANIMATOR, blink, body, CANARY, COWORKER, DARK, HIM, MANAGER, ORANGE, PALE, PAPER, RED, SKIN, type Look, type Stance } from './cast';
+import { behind, chair, DESK_Y, floor, FLOOR, office, seatedAt, sitting } from './desk';
+import { standing } from './gait';
+import type { Cloth, Form, Pen, Scene, State } from './pen';
+import { bar, between, box, from, hand, herHand, sideLaptop, tipOf } from './props';
+import { ball, clock, glint, question, rays, ring, SHEET_OF_PAPER } from './things';
+import { clamp, ease, hashed, mix, settle, sway, swell, through } from './time';
+
+/** The same sheet in smaller: one frame of many. */
+const FRAME: Form = { ...SHEET_OF_PAPER, fine: 0.9 };
+
+/** What somebody draws with, held by whoever has this hand. */
+function pencil(pen: Pen, id: string, tip: Point, away: Point, long = 34): void {
+  const goes = Math.atan2(away.y, away.x);
+  pen.ribbon(id, [tip, { x: tip.x + Math.cos(goes) * long, y: tip.y + Math.sin(goes) * long }], (along) => mix(1.2, 3.4, clamp(along * 4)), CANARY, {}, { pieces: 4, fine: 1.3, cut: true });
+}
+
+// ---------- Somebody works, and somebody else is over their shoulder ----------
+
+/**
+ * Both scenes have the same desk, the same clock and the same place behind the chair. The first time he is the one who
+ * sits, with his manager behind him. The second time he is the one who stands there.
+ */
+const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
+  lasts: 4.6,
+  told: 2.6,
+  best: 1.5,
+  draw(pen, t) {
+    const seat = 420;
+    const taps = Math.max(0, sway(t, 2.2)) * (isHis ? ease(t, 0.3, 0.5) : 1 - ease(t, 1.2, 1.5));
+    const looks = isHis ? 0 : ease(t, 1.35, 1.75);
+    const sinks = isHis ? 0.5 + 0.5 * ease(t, 0.8, 1.8) : ease(t, 1.7, 2.5);
+    pen.light({ at: { x: 250, y: 90 }, reach: 460, near: 0.6, rest: 0.3 });
+    floor(pen, 'floor', FLOOR + 6, 350, 300);
+    clock(pen, 'clock', { x: 168, y: 84 }, 1.04, 1 + (isHis ? 1.6 : 0.5) * t);
+    // Whoever is in a hurry, behind the chair.
+    const size = 1.2;
+    const legs = standing(546, FLOOR, size, 17, -1);
+    const says = Math.max(0, sway(t, 3.4)) * mix(0.8, 0.25, looks);
+    const over = body(
+      pen,
+      'over',
+      {
+        ...legs,
+        size,
+        turn: -0.52,
+        lean: mix(15, 9, looks) + taps * 2,
+        head: { turn: mix(-0.56, -0.4, looks), nod: mix(6, 20, looks) - taps * 3, tilt: mix(-5, 4, looks) },
+        face: { eyes: blink(t, 4), look: { x: -0.8, y: mix(0.4, 0.9, looks) }, brow: isHis ? 0.5 : mix(-0.7, 0.4, looks), raise: isHis ? 0.7 : 0.3, smile: isHis ? 0.1 : mix(0.5, -0.2, looks), mouth: says },
+        near: isHis ? { x: legs.at.x - 40, y: legs.at.y - 118, bend: { x: 0.8, y: 1 }, turn: -30 } : { x: mix(legs.at.x + 26, legs.at.x - 52, looks), y: mix(legs.at.y + 4, legs.at.y - 74, looks), bend: { x: 0.8, y: 1 }, turn: -20 * looks },
+        far: { x: seat + 12, y: 226 - taps * 14, bend: { x: 0.2, y: 1 }, turn: 30 }
+      },
+      stands
+    );
+    over.farLeg();
+    over.nearLeg();
+    over.torso();
+    over.head();
+    // Somebody is asking him, too.
+    if (isHis) pen.ribbon('phone', [{ x: over.near.hand.x + 7, y: over.near.hand.y - 20 }, { x: over.near.hand.x - 5, y: over.near.hand.y + 13 }], 6.4, RED, {}, { pieces: 3 });
+    over.nearArm();
+    if (!isHis) pen.ribbon('watch', [between(over.near.hand, over.near.elbow, 0.2), between(over.near.hand, over.near.elbow, 0.36)], 9, CANARY, {}, { cut: true, pieces: 3 });
+    office(pen, seat);
+    const works = 1 - sinks * 0.6;
+    const drawing: Point = { x: 262 + Math.cos(t * 5) * 9 * works, y: 246 + Math.sin(t * 5) * 9 * works };
+    const who = body(
+      pen,
+      'sits',
+      sitting(seat, t, {
+        lean: mix(9, 20, sinks),
+        hunch: mix(0.2, 0.62, sinks) + taps * 0.05,
+        head: { turn: isHis ? -0.52 : through(t, [0, -0.5], [0.5, -0.2], [1.2, -0.2], [1.8, -0.55]), nod: mix(isHis ? 6 : 2, 20, sinks) + taps * 3, tilt: isHis ? 0 : through(t, [0, 0], [0.5, 8], [1.2, 8], [1.8, -4]) },
+        face: {
+          eyes: isHis ? mix(blink(t, 3), 0.5, swell(t, 0.7, 1.1, 2.6)) : Math.min(blink(t, 3), mix(1, 0.6, sinks)),
+          look: { x: isHis ? through(t, [0, -0.7], [0.7, 0.8], [2.2, 0.8], [2.6, -0.7]) : through(t, [0, -0.6], [0.4, 0.8], [1.2, 0.8], [1.8, -0.7]), y: isHis ? -0.5 : through(t, [0, 0.3], [0.4, -0.7], [1.2, -0.7], [1.8, 0.6]) },
+          brow: isHis ? 0.6 : -0.8,
+          raise: isHis ? 0 : swell(t, 0.2, 0.6, 1.6),
+          smile: isHis ? -0.7 : through(t, [0, 0], [0.6, 0.6], [1.3, 0.5], [2, -0.7])
+        },
+        near: isHis ? { x: 322 + sway(t, 3.1) * 3, y: DESK_Y - 8, turn: 8 } : { x: drawing.x + 32, y: drawing.y + 10, bend: { x: -0.1, y: 1 } },
+        far: { x: 306 + sway(t, 2.7, 0.3) * 3, y: DESK_Y - 9, turn: 8 }
+      }),
+      sits
+    );
+    seatedAt(who, () => {
+      if (isHis) {
+        sideLaptop(pen, 'laptop', { x: 236, y: DESK_Y - 10 }, 1, 1.12);
+        return;
+      }
+      pen.form('sheet', FRAME, { x: 244, y: 236, size: 0.84, turn: -7 });
+      ball(pen, 'ball', { x: 240, y: 236 }, 0.86, 0, { x: 0.6, y: mix(-0.6, 0.6, sinks) }, blink(t, 6));
+      pencil(pen, 'pencil', drawing, { x: 1, y: -0.35 });
+    });
+    // The hand that will not stay still, over everything.
+    over.farArm();
+    for (const [index, starts] of [0.35, 1.05, 1.75].entries()) {
+      const life = isHis ? t - starts : -1;
+      question(pen, `asks-${index}`, { x: 452 - index * 70, y: 62 - (index % 2) * 9 - clamp(life) * 5 }, 38, clamp(life / 0.28) * (life > 0 ? 1 : 0));
+    }
+  }
+});
+
+const hurrying = overTheShoulder(HIM, MANAGER, true);
+const patting = overTheShoulder(ANIMATOR, HIM, false);
+
+// ---------- How it is made does nothing for him ----------
+
+/** How high the ball is on each frame of its jump, 0 to 1. */
+const highOn = (frame: number): number => Math.abs(Math.sin((((frame % 8) + 8) % 8) * (Math.PI / 8)));
+
+const yawning: Scene = {
+  lasts: 5,
+  told: 2.6,
+  best: 1.7,
+  draw(pen, t) {
+    const yawn = swell(t, 0.7, 1.45, 2.5);
+    const size = 1.46;
+    pen.light({ at: { x: 0.2, y: -0.9 }, near: 0.6, rest: 0.34 });
+    // Frame after frame, each one a bit further on. They go by in front of him.
+    const gone = t * 0.82;
+    const first = Math.floor(gone);
+    for (let slot = 0; slot < 6; slot += 1) {
+      // Each sheet keeps its name on its whole way, and takes it again once it is out of sight on the other side.
+      const frame = first + ((((slot - first) % 6) + 6) % 6);
+      const x = -66 + (frame - gone) * 146;
+      const place: Point = { x, y: 92 + Math.sin(x / 90) * 5 };
+      const there = clamp((x + 60) / 60) * clamp((760 - x) / 60);
+      pen.form(`frame-${slot}`, FRAME, { ...place, size: 0.98, turn: sway(t, 0.3, slot * 0.2) * 1.6 }, { shown: there });
+      ball(pen, `ball-${slot}`, { x, y: place.y + 34 - highOn(frame) * 66 }, there < 0.5 ? 0 : 0.6, 0, { x: 0.4, y: 0 });
+    }
+    const him = body(
+      pen,
+      'him',
+      {
+        at: { x: 356, y: 452 },
+        size,
+        turn: -0.14,
+        lean: 5,
+        hunch: 0.34 - yawn * 0.2,
+        head: { turn: through(t, [0, -0.3], [0.6, -0.2], [2.4, -0.1], [3.2, 0.36], [5, 0.3]), nod: mix(6, -13, yawn), tilt: mix(15, 5, yawn) },
+        face: { eyes: Math.min(mix(0.5, 0.04, ease(yawn, 0.25, 0.7)), 0.5), look: { x: 0, y: -0.4 }, brow: -0.2, raise: 0.6 * yawn, smile: -0.25, mouth: yawn },
+        near: { x: mix(404, 372, yawn), y: mix(330, 316, yawn), bend: { x: 1, y: 0.5 }, turn: -60 },
+        far: { x: 286, y: 396, bend: { x: -1, y: 0.4 }, turn: 10 }
+      },
+      HIM
+    );
+    behind(pen, 410, () => {
+      him.torso();
+      him.head();
+    });
+    pen.ribbon('table', [{ x: 60, y: 408 }, { x: 600, y: 408 }], 9, ORANGE, {}, { pieces: 6 });
+    him.farArm();
+    him.nearArm();
+  }
+};
+
+const SPARE = Array.from({ length: 9 }, (_, index) => ({ x: 40 + ((index * 233) % 590), late: hashed(index + 3) * 0.7, spin: (hashed(index + 7) - 0.5) * 220, size: 0.5 + hashed(index) * 0.16 }));
+
+const keeping: Scene = {
+  lasts: 4.4,
+  told: 2.3,
+  best: 1.8,
+  draw(pen, t) {
+    // All of them fall, and he only has eyes for the last one.
+    const lifts = settle(t, 0.35, 1.05, 1);
+    const shines = ease(t, 0.85, 1.3);
+    const size = 1.26;
+    const legs = standing(248, FLOOR, size, 18);
+    const holds: Point = { x: mix(338, 404, lifts), y: mix(262, 176, lifts) };
+    pen.light({ at: { x: 0.5, y: -0.8 }, near: 0.7, rest: mix(0.26, 0.36, shines) });
+    rays(pen, 'shine', holds, 86, 214, t, shines, 14);
+    floor(pen, 'floor', FLOOR + 6, 330, 310);
+    SPARE.forEach(({ x, late, spin, size: small }, index) => {
+      // Each one goes down in the air from side to side, and lies down when it lands.
+      const life = clamp((t - late * 0.8) / 1.5);
+      const lies = ease(life, 0.7, 1);
+      const turn = ((spin * (1 - life)) / 180) * Math.PI;
+      const middle: Point = { x: x + Math.sin(life * 6 + index) * 22 * (1 - life), y: mix(-70, FLOOR + 1 + (index % 3) * 6, life * life * 0.4 + life * 0.6) };
+      const long = 58 * small;
+      pen.ribbon(`spare-${index}`, [from(middle, (turn * 180) / Math.PI + 180, long), from(middle, (turn * 180) / Math.PI, long)], mix(44 * small, 3.4, lies), PAPER, { shown: life > 0 ? 1 : 0 }, { cut: true, pieces: 3 });
+    });
+    const him = body(
+      pen,
+      'him',
+      {
+        ...legs,
+        size,
+        turn: 0.5,
+        lean: mix(9, -4, lifts),
+        head: { turn: 0.55, nod: mix(12, -9, lifts), tilt: 3 * sway(t, 0.4) },
+        face: { eyes: blink(t, 5), look: { x: 0.8, y: mix(0.4, -0.3, lifts) }, raise: 0.7 * shines, smile: mix(0.2, 1, shines), mouth: 0.4 * swell(t, 0.9, 1.3, 2.2) },
+        near: { x: holds.x - 46, y: holds.y + 40, bend: { x: -0.2, y: 1 } },
+        far: { x: holds.x - 46, y: holds.y - 6, bend: { x: 0.2, y: 1 } }
+      },
+      HIM
+    );
+    him.legs();
+    him.farArm();
+    him.torso();
+    him.head();
+    pen.form('last', SHEET_OF_PAPER, { ...holds, size: 1.12, turn: sway(t, 0.5) * 2 });
+    ball(pen, 'ball', { x: holds.x, y: holds.y + 10 - Math.abs(sway(t, 0.8)) * 26 * shines }, 1.2, 0, { x: -0.9, y: 0.1 }, blink(t, 2));
+    him.nearArm();
+    ring(pen, 'done', holds, clamp((t - 1) / 1), 240, 'canary', 60);
+  }
+};
+
+// ---------- Who did care: whoever sat there, and now whoever sits here ----------
+
+const FRIEND: Look = { hair: 'long', hairCloth: DARK, shirt: PALE, legs: DARK, shoes: PAPER, sleeve: 0.42 };
+
+const laughing: Scene = {
+  lasts: 6.4,
+  told: 4.7,
+  best: 1.5,
+  draw(pen, t) {
+    const [seat, beside] = [396, 552];
+    // First he reads it alone, and smiles. Then somebody else sees why.
+    const changes = clamp((t - 2.5) / 0.9);
+    const first = swell(t, 0.75, 1.15, 2.6);
+    const second = swell(t, 3.35, 3.8, 5.9);
+    const laugh = (much: number, phase: number): number => Math.max(0, sway(t, 2.6, phase)) * much;
+    const pats = ease(t, 0.7, 1);
+    const patsToo = ease(t, 3.5, 3.8);
+    pen.light({ at: { x: 330, y: -30 }, reach: 560, near: 0.55, rest: 0.34 });
+    floor(pen, 'floor', FLOOR + 6, 380, 300);
+    chair(pen, 'other', beside);
+    const leaves: State = { blown: changes, wind: { x: 60, y: -230 }, loose: 0.7 * changes };
+    const comes: State = { shown: ease(t, 2.9, 3.5) };
+    const besideThem = (id: string, look: Look, much: number, arrives: number, state: State): ReturnType<typeof body> =>
+      body(
+        pen,
+        id,
+        sitting(beside, t, {
+          turn: -0.5,
+          lean: mix(-4, -15, arrives) + laugh(much, 0.1) * 6,
+          head: { turn: -0.52, nod: mix(4, -9, much) - laugh(much, 0.1) * 8, tilt: -6 * much },
+          face: { eyes: mix(blink(t, 4), 0.05, ease(much, 0.4, 0.9)), look: { x: -0.8, y: 0.3 }, raise: 0.5, smile: mix(0.3, 1, much), mouth: 0.8 * much },
+          near: { x: beside - 34, y: 306, turn: -20 },
+          far: { x: mix(beside - 50, seat + 56, arrives), y: mix(300, 214, arrives) + laugh(much, 0.1) * 5, bend: { x: 0.2, y: 1 }, turn: -20 }
+        }),
+        look,
+        state
+      );
+    const seatedThere = (id: string, look: Look, much: number, state: State): ReturnType<typeof body> =>
+      body(
+        pen,
+        id,
+        sitting(seat, t, {
+          turn: -0.56,
+          lean: 5 + laugh(much, 0) * 6,
+          hunch: 0.16,
+          head: { turn: mix(-0.56, -0.3, much), nod: mix(7, -8, much) - laugh(much, 0) * 8, tilt: 6 * much },
+          face: { eyes: mix(blink(t, 5), 0.05, ease(much, 0.5, 0.95)), look: { x: -0.8, y: 0.3 }, raise: 0.5, smile: mix(0.6, 1, much), mouth: 0.75 * much },
+          near: { x: mix(seat - 66, 306, 0.7), y: DESK_Y - 12, turn: 10 },
+          far: { x: 296, y: DESK_Y - 13, turn: 10 }
+        }),
+        look,
+        state
+      );
+    const backRow = (who: ReturnType<typeof body>): void => {
+      who.farLeg();
+      who.nearLeg();
+      who.torso();
+      who.head();
+      who.nearArm();
+    };
+    const friend = besideThem('friend', COWORKER, first, pats, leaves);
+    const pal = besideThem('pal', FRIEND, second, patsToo, comes);
+    backRow(friend);
+    backRow(pal);
+    office(pen, seat);
+    const him = seatedThere('him', HIM, first, leaves);
+    const her = seatedThere('her', ANIMATOR, second, comes);
+    const front = (who: ReturnType<typeof body>): void => {
+      who.farLeg();
+      who.nearLeg();
+      who.farArm();
+      who.torso();
+      who.head();
+    };
+    front(him);
+    front(her);
+    sideLaptop(pen, 'laptop', { x: 236, y: DESK_Y - 10 }, 1, 1.12, 1, leaves);
+    // The line that made them laugh goes up from his screen. What makes the other two laugh jumps on the same desk.
+    const code = ease(t, 0.15, 0.7) * (1 - ease(t, 2.3, 2.7));
+    pen.line('joke-a', [{ x: 116, y: 150 }, { x: 214, y: 150 }], { ink: 'canary', size: 3.6 * code, apart: 6, until: ease(t, 0.15, 0.6) });
+    pen.line('joke-b', [{ x: 138, y: 172 }, { x: 254, y: 172 }], { ink: 'paper', size: 3.6 * code, apart: 6, until: ease(t, 0.35, 0.8) });
+    pen.line('joke-c', [{ x: 116, y: 194 }, { x: 166, y: 194 }], { ink: 'orange', size: 3.6 * code, apart: 6, until: ease(t, 0.55, 0.95) });
+    const jumps = Math.abs(sway(t, 0.75));
+    const flat = clamp(1 - jumps * 5) * ease(t, 3.5, 3.6);
+    ball(pen, 'ball', { x: 214, y: DESK_Y - 30 - jumps * 108 + flat * 6 }, ease(t, 3.05, 3.5), flat, { x: 0.8, y: -0.2 }, blink(t, 1));
+    him.nearArm();
+    her.nearArm();
+    friend.farArm();
+    pal.farArm();
+  }
+};
+
+// ---------- She may have one. Not two ----------
+
+const PURSE: Form = {
+  box: { left: -62, top: -58, width: 124, height: 120 },
+  pieces: [
+    { d: 'M-22 -34 C-56 -16 -62 24 -46 46 C-34 60 34 60 46 46 C62 24 56 -16 22 -34Z', cloth: { lit: 'canary', base: 'orange', shade: 'red', least: 0.34 } },
+    { d: box(-27, -46, 54, 15, 7), cloth: PAPER, round: 5 }
+  ]
+};
+
+const rationing: Scene = {
+  lasts: 4.8,
+  told: 2.9,
+  best: 1,
+  draw(pen, t) {
+    const purse: Point = { x: 548, y: 236 };
+    const palm: Point = { x: 226, y: 300 + sway(t, 0.3) * 3 };
+    // One. Another one, and he thinks better of it.
+    const first = ease(t, 0.15, 0.72);
+    const goes = ease(t, 1.1, 1.56);
+    const takes = ease(t, 1.86, 2.4);
+    const second = goes * (1 - takes);
+    const isFirst = t < 1.04;
+    const out = isFirst ? first * (1 - ease(t, 0.76, 1.02)) : second;
+    pen.veil({ at: { x: 330, y: 220 }, wide: 420, tall: 270, soft: 0.3 });
+    pen.light({ at: { x: palm.x + 20, y: palm.y - 70 }, reach: 380, near: 0.6, rest: 0.36 });
+    herHand(pen, 'her', { at: { x: palm.x - 92, y: palm.y + 58 }, turn: -26, size: 1.9, curl: [0.3 - second * 0.1, 0.34, 0.4, 0.46], thumb: 0.85, flip: false, spread: 0.9, arm: [{ x: -110, y: 430 }] }, t);
+    glint(pen, 'kept', { x: palm.x + 8, y: mix(palm.y - 84, palm.y - 22, ease(t, 0.7, 0.94)) }, t < 0.7 ? 0 : 1.25 + 0.14 * sway(t, 0.8), 'canary', t * 24);
+    pen.form('purse', PURSE, { ...purse, size: 1.12, turn: 6 + swell(t, 2.3, 2.5, 2.9) * -7 });
+    const grip: Point = { x: mix(purse.x - 20, palm.x + 14, out), y: mix(purse.y - 74, palm.y - 78, out) - Math.sin(out * Math.PI) * 30 };
+    // Pinched between his first finger and his thumb, so the hand goes where the star is.
+    const pinch = { turn: 138, size: 1.5, curl: [0.52, 0.66, 0.8, 0.9], flip: true, spread: 0.6 } as const;
+    const reach = tipOf({ at: { x: 0, y: 0 }, ...pinch });
+    const wrist: Point = { x: grip.x - reach.x + 4, y: grip.y - reach.y - 8 };
+    const isHeld = isFirst ? t < 0.7 : t > 1.06 && t < 2.5;
+    hand(
+      pen,
+      'his',
+      {
+        at: wrist,
+        ...pinch,
+        thumb: 0.34,
+        arm: [{ x: wrist.x + 200, y: wrist.y - 190 }, { x: wrist.x + 90, y: wrist.y - 86 }],
+        holds: () => glint(pen, 'held', grip, isHeld ? 1.2 : 0, 'canary', t * 30)
+      },
+      SKIN,
+      {},
+      PALE
+    );
+    pen.specks('saved', 26, (index) => {
+      const twinkles = 0.5 + 0.5 * sway(t, 0.7 + hashed(index) * 0.6, hashed(index + 0.4));
+      return { x: purse.x - 34 + hashed(index + 0.2) * 68, y: purse.y - 58 - hashed(index + 0.7) * 20, size: 1.6 + twinkles * 1.9, ink: index % 3 === 0 ? 'paper' : 'canary' };
+    });
+  }
+};
+
+// ---------- How much longer? His chair grows, and he is the last to notice ----------
+
+/** When it grows, and how much of the way it is by then. */
+const GROWS = [1.2, 2.6, 4.2, 6.4, 8.8, 11.2] as const;
+const grownAt = (t: number): number => GROWS.reduce((sum, at) => sum + settle(t, at, at + 0.55, 1.9), 0) / GROWS.length;
+/** How long she takes with each frame. */
+const EACH = 1.55;
+const EASEL: Point = { x: 178, y: 210 };
+
+const waiting: Scene = {
+  lasts: 15,
+  told: 4.4,
+  best: 4.9,
+  draw(pen, t) {
+    // The last of these is the one he has when he finds out.
+    const grown = grownAt(t);
+    const seatY = mix(318, 226, grown);
+    const x = 482;
+    const size = mix(1.1, 0.9, grown);
+    pen.view({ at: { x: 330, y: mix(222, 214, grown) }, zoom: mix(1.06, 0.94, grown) });
+    pen.light({ at: { x: 240, y: 60 }, reach: 520, near: 0.6, rest: 0.32 });
+    floor(pen, 'floor', FLOOR + 6, 330, 320);
+    clock(pen, 'clock', { x: 330, y: 56 }, 0.8, 5 + t * 0.09);
+    // She draws the ball again, a bit further on each time. What is done goes to the row at the bottom.
+    const frame = Math.floor(t / EACH);
+    const into = t / EACH - frame;
+    bar(pen, 'easel.leg-a', { x: EASEL.x - 34, y: EASEL.y + 70 }, { x: EASEL.x - 58, y: FLOOR }, 4.4, ORANGE);
+    bar(pen, 'easel.leg-b', { x: EASEL.x + 34, y: EASEL.y + 70 }, { x: EASEL.x + 58, y: FLOOR }, 4.4, ORANGE);
+    pen.form('sheet', SHEET_OF_PAPER, { ...EASEL, size: 1.12, turn: -2 });
+    pen.ribbon('easel.tray', [{ x: EASEL.x - 70, y: EASEL.y + 76 }, { x: EASEL.x + 70, y: EASEL.y + 76 }], 5, ORANGE, {}, { pieces: 4 });
+    const centre: Point = { x: EASEL.x, y: EASEL.y + 36 - highOn(frame) * 72 };
+    const drawn = ease(into, 0.08, 0.72);
+    const lead = (share: number): Point => from(centre, share * 360 - 80, 24);
+    const circle = Array.from({ length: 17 }, (_, step) => lead(step / 16));
+    pen.line('drawing', circle, { ink: 'over', size: 2.6, apart: 4.2, until: drawn, shown: into < 0.94 ? 1 : 0 });
+    for (let index = 0; index < 9; index += 1) {
+      const isDone = index < frame;
+      const place: Point = { x: 34 + index * 36, y: 388 };
+      pen.form(`done-${index}`, FRAME, { ...place, size: 0.3 }, { shown: isDone ? 1 : 0 });
+      pen.dot(`done-${index}.ball`, place.x, place.y + 9 - highOn(index) * 19, isDone ? 4 : 0, 'orange');
+    }
+    const tip = lead(drawn);
+    herHand(pen, 'her', { at: { x: tip.x - 66, y: tip.y - 58 }, turn: 41, size: 1.02, curl: [0.24, 0.5, 0.7, 0.78], thumb: 0.3, spread: 0.6, arm: [{ x: -80, y: -40 }] }, t);
+    pencil(pen, 'pencil', tip, { x: -0.6, y: -1 }, 40);
+    // The chair, from the one everybody has to the one nobody else does.
+    const cloth: Cloth = grown > 0.42 ? RED : PAPER;
+    const wide = mix(9, 25, grown);
+    const tall = mix(98, 192, grown);
+    bar(pen, 'chair.post', { x: x + 6, y: seatY + 10 }, { x: x + 6, y: 392 }, mix(4.5, 8, grown), PALE);
+    pen.ribbon('chair.foot', [{ x: x - mix(34, 62, grown), y: 406 }, { x: x + 6, y: 390 }, { x: x + mix(46, 74, grown), y: 406 }], mix(4.5, 7, grown), PALE, {}, { pieces: 8 });
+    pen.ribbon('chair.back', [{ x: x + mix(48, 60, grown), y: seatY - tall }, { x: x + mix(56, 72, grown), y: seatY - tall * 0.5 }, { x: x + mix(46, 54, grown), y: seatY - 6 }], (along) => wide * mix(1.12, 0.86, along), cloth, {}, { pieces: 7 });
+    pen.ribbon('chair.seat', [{ x: x - mix(38, 52, grown), y: seatY }, { x: x + 48, y: seatY }], mix(9, 17, grown), cloth, {}, { pieces: 6 });
+    // He looks at the clock, at her, and at the clock. His fingers do not stop.
+    const drums = t % 0.86;
+    const drum = Math.max(0, Math.sin(clamp(drums / 0.42) * Math.PI * 3)) * 6;
+    const jolt = GROWS.reduce((sum, at) => sum + swell(t, at, at + 0.14, at + 0.6), 0);
+    const looksUp = through(t, [0, 0], [0.6, 1], [1.5, 1], [2, 0], [3.4, 0], [3.8, 1], [4.6, 1], [5, 0], [7, 0], [7.4, 1], [8.2, 1], [8.6, 0], [10.6, 0], [11, 1]);
+    const hips: Point = { x: x - 2, y: seatY - 16 };
+    const dangles = ease(grown, 0.1, 0.5);
+    const footY = mix(FLOOR - 13, seatY + 62 * size, dangles);
+    const swings = sway(t, 0.9) * 9 * dangles;
+    const armRest: Point = { x: x - mix(48, 58, grown), y: seatY - mix(26, 48, grown) };
+    const stance: Stance = {
+      at: hips,
+      size,
+      turn: -0.58,
+      lean: mix(13, 2, grown),
+      hunch: 0.1,
+      head: { turn: mix(-0.6, -0.34, looksUp), nod: mix(2, -14, looksUp) + jolt * 5, tilt: sway(t, 0.5) * 3 },
+      face: { eyes: Math.min(blink(t, 4), mix(0.86, 1, looksUp)), look: { x: mix(-0.9, -0.6, looksUp), y: mix(0.1, -0.8, looksUp) }, brow: 0.6, raise: 0.4 * looksUp + 0.5 * jolt, smile: -0.4, mouth: 0.6 * Math.max(0, sway(t, 3.2)) * (1 - ease(t, 2.6, 3)) },
+      near: { x: armRest.x + 6, y: armRest.y - 8 - drum, bend: { x: 1, y: 0.4 }, turn: 6 },
+      far: { x: x - 34, y: seatY - 26, bend: { x: 0.4, y: 1 } },
+      nearFoot: { x: x - mix(66, 48, dangles) + swings, y: footY, bend: { x: -1, y: -0.6 } },
+      farFoot: { x: x - mix(44, 34, dangles) - swings, y: footY, bend: { x: -1, y: -0.6 } }
+    };
+    const him = body(pen, 'him', stance, HIM);
+    him.farLeg();
+    him.farArm();
+    him.nearLeg();
+    him.torso();
+    him.head();
+    // The arm of the chair is only there once the chair is somebody's.
+    pen.ribbon('chair.arm', [{ x: armRest.x, y: armRest.y + 8 }, { x: x + 44, y: armRest.y + 8 }], mix(5, 11, grown), cloth, { shown: ease(t, 1.3, 1.9) }, { pieces: 5 });
+    him.nearArm();
+    pen.specks('drums', 18, (index) => {
+      const life = clamp((drums - 0.06 * (index % 3)) / 0.5);
+      return life <= 0 || life >= 1 ? null : { x: armRest.x - 6 - index * 2.4 * life, y: armRest.y - 6 - (index % 6) * 5 * life, size: 2.2 * (1 - life), ink: 'canary' };
+    });
+  }
+};
+
+export const CHAIR = { hurrying, patting, yawning, keeping, laughing, rationing, waiting };

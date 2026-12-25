@@ -1,12 +1,12 @@
-name: Mis ganas
+name: Lo que seguiría haciendo
 description: Esto se publica en GitHub con tu usuario. Si la comunidad lo elige, entra al cielo de la charla.
-title: Mis ganas
+title: Lo que seguiría haciendo
 labels: [ganas]
 body:
   - type: textarea
     id: ganas
     attributes:
-      label: Lo que tengo ganas de hacer
+      label: Lo que seguiría haciendo aunque la IA lo haga más rápido
       description: Esto se publica en GitHub con tu usuario. Si la comunidad lo elige, entra al cielo de la charla.
     validations:
       required: true

@@ -1,12 +1,12 @@
 // What he has won: he has never done this much. Everything here goes up, and he does it with his hands.
 
 import type { Point } from '../shapes';
-import { blink, body, breath, CANARY, DARK, HIM, ORANGE, PALE, PAPER, RED, STANDING } from './cast';
-import { DESK_Y, floor, FLOOR, office, sitting } from './desk';
-import { planted, standing, walking } from './gait';
-import type { Cloth, Form, Pattern, Pen, Scene } from './pen';
-import { between, box, disc, hand, herHand, onHand, sideLaptop, tipOf } from './props';
-import { burst, clock, glint, longOf, ring, SHEET_OF_PAPER, word } from './things';
+import { blink, body, breath, CANARY, DARK, HIM, ORANGE, PALE, PAPER, RED, STANDING, type Stance } from './cast';
+import { behind, DESK_Y, floor, FLOOR, office, sitting } from './desk';
+import { planted, standing } from './gait';
+import type { Cloth, Form, Pattern, Pen, Scene, Veil } from './pen';
+import { between, box, hand, herHand, onHand, sideLaptop, tipOf } from './props';
+import { ball, burst, clock, glint, longOf, ring, SHEET_OF_PAPER, word } from './things';
 import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown } from './time';
 
 // ---------- He has never done this much: he climbs on what he makes ----------
@@ -85,71 +85,84 @@ const proud: Scene = {
   }
 };
 
-// ---------- He animates: what he draws gets up from the paper ----------
+// ---------- In that time, now: three things in the air at once ----------
 
-const BALL = 25;
-/** Where it bounces, and how high it goes on the way there. */
-const HOPS = [
-  { from: 0.62, until: 1.06, to: { x: 342, y: FLOOR - BALL }, high: 60 },
-  { from: 1.06, until: 1.5, to: { x: 458, y: FLOOR - BALL }, high: 150 },
-  { from: 1.5, until: 1.92, to: { x: 562, y: FLOOR - BALL }, high: 110 },
-  { from: 1.92, until: 2.66, to: { x: 196, y: 176 }, high: 210 }
-] as const;
-const PAGE: Point = { x: 214, y: 236 };
-function ballAt(t: number): Point {
-  let start: Point = PAGE;
-  for (const { from: from0, until, to, high } of HOPS) {
-    if (t < from0) return start;
-    if (t < until) {
-      const gone = (t - from0) / (until - from0);
-      return { x: mix(start.x, to.x, gone), y: mix(start.y, to.y, gone) - Math.sin(gone * Math.PI) * high };
-    }
-    start = to;
+/** A piece of film, and what one shouts through. The third one is the ball somebody drew. */
+const FILM: Form = {
+  box: { left: -40, top: -27, width: 80, height: 54 },
+  pieces: [
+    { d: box(-39, -26, 78, 52, 4), cloth: DARK, round: 4 },
+    { d: [-31, -17, -3, 11, 25].map((x) => `${box(x, -23, 7, 6, 1)} ${box(x, 17, 7, 6, 1)}`).join(' '), cloth: flat('paper'), round: 0 },
+    { d: box(-32, -13, 64, 26, 2), cloth: flat('canary'), round: 0 },
+    { d: 'M-7 -9 L10 0 L-7 9Z', cloth: flat('over', 0), round: 0 }
+  ]
+};
+const HORN: Form = {
+  box: { left: -44, top: -34, width: 88, height: 74 },
+  pieces: [
+    { d: 'M-8 10 L8 10 L12 38 L-1 38Z', cloth: DARK, round: 4 },
+    { d: 'M-34 -9 L28 -31 L28 31 L-34 11Z', cloth: RED, round: 9 },
+    { d: box(27, -33, 11, 66, 5), cloth: PAPER, round: 5 },
+    { d: box(-43, -9, 12, 20, 4), cloth: PAPER, round: 5 }
+  ]
+};
+/** One is thrown every beat, first with one hand and then with the other, and stays this long in the air. */
+const BEAT = 0.4;
+const AIR = 0.76;
+const TURN = BEAT * 3;
+const HANDS: Point = { x: 330, y: 288 };
+const [INSIDE, OUTSIDE] = [84, 120] as const;
+/** Where a hand is: it throws from inside, and catches further out. */
+function juggles(side: number, t: number): Point {
+  const cycle = BEAT * 2;
+  const since = (((t - (side < 0 ? 0 : BEAT)) % cycle) + cycle) % cycle;
+  const empty = AIR - BEAT;
+  const out = since < empty ? ease(since, 0, empty) : 1 - ease(since, empty, cycle);
+  const dip = since < empty ? 0 : Math.sin(clamp((since - empty) / (cycle - empty)) * Math.PI) * 26;
+  return { x: HANDS.x + side * mix(INSIDE, OUTSIDE, out), y: HANDS.y + dip };
+}
+/** Where the thing that was thrown on this beat is by now, and how far it has turned. */
+function thrownOn(index: number, t: number): { readonly at: Point; readonly turn: number; readonly hit: number } {
+  const since = t + TURN * 4 - index * BEAT;
+  const throws = Math.floor(since / TURN);
+  const gone = since - throws * TURN;
+  const side = (index + throws * 3) % 2 === 0 ? -1 : 1;
+  const turns = throws + clamp(gone / AIR);
+  if (gone >= AIR) {
+    const palm = juggles(-side, t);
+    return { at: { x: palm.x, y: palm.y - 26 }, turn: turns, hit: 1 - clamp((gone - AIR) / 0.14) };
   }
-  return start;
+  const flies = gone / AIR;
+  // Over his head, not in front of his face.
+  return { at: { x: HANDS.x + side * mix(INSIDE, -OUTSIDE, ease(flies, 0, 1)), y: HANDS.y - 26 - 4 * 204 * flies * (1 - flies) }, turn: turns, hit: 0 };
 }
 
-const animating: Scene = {
-  lasts: 4.2,
-  told: 3.1,
-  best: 1.3,
+const juggling: Scene = {
+  lasts: 6,
+  told: 2.8,
+  best: 1.9,
   draw(pen, t) {
-    const size = 1.16;
-    const legs = standing(92, FLOOR, size, 16);
-    const drawn = ease(t, 0.02, 0.4);
-    const wakes = ease(t, 0.4, 0.52);
-    const caught = settle(t, 2.66, 3, 1.5);
-    const at = ballAt(t);
-    const soon = ballAt(t + 0.02);
-    const [goesX, goesY] = [(soon.x - at.x) / 0.02, (soon.y - at.y) / 0.02];
-    const fast = Math.hypot(goesX, goesY);
-    const isFlying = t > 0.62 && t < 2.66;
-    // It gets long when it goes fast, and flat when it hits the ground.
-    const hit = Math.max(...HOPS.slice(0, 3).map(({ until }) => swell(t, until - 0.035, until, until + 0.11)), swell(t, 0.42, 0.55, 0.64) * 0.8, swell(t, 2.64, 2.7, 2.86));
-    const long = isFlying ? clamp(fast / 1500) * 0.42 * clamp(1 - hit * 4) : 0;
-    const flat = clamp((hit - 0.25) / 0.75);
-    const ready = swell(t, 2.1, 2.5, 2.8);
-    pen.light({ at: { x: -0.4, y: -0.8 }, near: 0.66, rest: 0.32 });
-    floor(pen, 'floor', FLOOR + 6, 330, 320);
-    pen.form('page', SHEET_OF_PAPER, { ...PAGE, x: PAGE.x + 14, size: 1.02, turn: 5 + sway(t, 0.4) + swell(t, 0.55, 0.68, 1.1) * -7 });
-    pen.line(
-      'drawing',
-      Array.from({ length: 13 }, (_, step) => ({ x: PAGE.x + 14 + Math.cos((step / 12) * Math.PI * 2 - 1.2) * (BALL + 1), y: PAGE.y + Math.sin((step / 12) * Math.PI * 2 - 1.2) * (BALL + 1) })),
-      { ink: 'over', size: 1.9, apart: 3.6, until: drawn }
-    );
+    const size = 0.98;
+    const legs = standing(HANDS.x, FLOOR, size, 19);
+    const all = [0, 1, 2].map((index) => thrownOn(index, t));
+    const highest = all.reduce((top, one) => (one.at.y < top.at.y ? one : top));
+    const bounce = Math.abs(Math.sin((t / BEAT) * Math.PI)) * 4;
+    pen.light({ at: { x: 0.1, y: -0.9 }, near: 0.64, rest: 0.32 });
+    floor(pen, 'floor', FLOOR + 6, 330, 260);
+    clock(pen, 'clock', { x: 560, y: 92 }, 0.96, 7 + t * 0.12);
     const him = body(
       pen,
       'him',
       {
         ...legs,
-        at: { x: legs.at.x + ready * 5, y: legs.at.y + ready * 12 - swell(t, 2.6, 2.8, 3.1) * 6 },
+        at: { x: legs.at.x + sway(t, 1 / (BEAT * 4)) * 5, y: legs.at.y + bounce },
         size,
-        turn: 0.5,
-        lean: mix(6, -5, ease(t, 0.5, 1)),
-        head: { turn: 0.54, nod: clamp((at.y - 230) / 14, -16, 14), tilt: caught * 5 },
-        face: { eyes: blink(t, 4), look: { x: 0.8, y: clamp((at.y - 230) / 120, -1, 1) }, smile: mix(0.3, 1, ease(t, 0.5, 0.9)), raise: ease(t, 0.5, 0.8) * 0.9, mouth: 0.5 * swell(t, 0.6, 0.9, 1.6) + 0.6 * caught },
-        near: { x: legs.at.x - 40, y: mix(legs.at.y - 4, 210, ready * 0.6) },
-        far: { x: mix(PAGE.x - 30 + Math.cos(drawn * 6.28 - 1.2) * 16 * (1 - wakes), 184, ease(t, 1.9, 2.5)), y: mix(PAGE.y + 16 + Math.sin(drawn * 6.28 - 1.2) * 16 * (1 - wakes), 212 + (1 - caught) * 4, ease(t, 1.9, 2.5)), bend: { x: 0.2, y: 1 }, turn: mix(0, -50, ease(t, 1.9, 2.5)) }
+        turn: 0.06,
+        lean: sway(t, 1 / (BEAT * 4), 0.1) * 2.4,
+        head: { turn: clamp((highest.at.x - HANDS.x) / 220, -0.4, 0.4), nod: -13, tilt: sway(t, 1 / (BEAT * 4), 0.2) * 5 },
+        face: { eyes: blink(t, 7), look: { x: clamp((highest.at.x - HANDS.x) / 90, -1, 1), y: -0.9 }, raise: 0.8, smile: 1 },
+        near: { ...juggles(-1, t), bend: { x: -1, y: 0.7 }, turn: 60 },
+        far: { ...juggles(1, t), bend: { x: 1, y: 0.7 }, turn: -60 }
       },
       HIM
     );
@@ -158,153 +171,17 @@ const animating: Scene = {
     him.head();
     him.nearArm();
     him.farArm();
-    // Where it has just been: that is how it is done.
-    pen.specks('before', 22 * 12, (index) => {
-      const ghost = Math.floor(index / 12);
-      const when = 0.68 + ghost * 0.088;
-      const old = t - when;
-      if (old < 0.04 || old > 1.05) return null;
-      const place = ballAt(when);
-      const angle = ((index % 12) / 12) * Math.PI * 2;
-      return { x: place.x + Math.cos(angle) * BALL, y: place.y + Math.sin(angle) * BALL, size: 1.7 * (1 - old / 1.05), ink: 'pale' };
+    const [round, film, horn] = all;
+    if (!round || !film || !horn) return;
+    ball(pen, 'ball', round.at, 1.2, round.hit * 0.6, { x: 0, y: -0.6 }, blink(t, 1));
+    pen.form('film', FILM, { ...film.at, size: 1.06, turn: film.turn * 360 - 8 });
+    pen.form('horn', HORN, { ...horn.at, size: 1.02, turn: horn.turn * 360 - 14 });
+    // The way each one has just come.
+    pen.specks('trails', 54, (index) => {
+      const old = 0.03 + (Math.floor(index / 3) / 18) * 0.3;
+      const { at, hit } = thrownOn(index % 3, t - old);
+      return hit > 0 || at.y > HANDS.y - 76 ? null : { x: at.x + (hashed(index) - 0.5) * 16, y: at.y + (hashed(index + 0.5) - 0.5) * 16, size: 2.6 * (1 - old / 0.34), ink: index % 2 === 0 ? 'canary' : 'paper' };
     });
-    const seat = t > 2.66 ? { x: 196 + 14 * caught, y: 176 + 2 * caught } : at;
-    const turn = isFlying ? (Math.atan2(goesY, goesX) * 180) / Math.PI : 0;
-    const shown = ease(t, 0.36, 0.5);
-    pen.form('ball', BALL_FORM, { x: seat.x + (t < 0.62 ? 14 : 0), y: seat.y + hit * 7, size: Math.max(0.01, shown), pull: flat > 0 ? 0 : turn, squash: 1 + long * 1.1 + flat * 0.7 });
-    const gaze = isFlying ? { x: (goesX / Math.max(1, fast)) * 9, y: (goesY / Math.max(1, fast)) * 5 } : { x: t < 0.62 ? 5 : -8, y: 0 };
-    const isLooking = shown > 0.8 ? 1 : 0;
-    for (const side of [-1, 1]) pen.dot(`ball.eye-${side}`, seat.x + (t < 0.62 ? 14 : 0) + gaze.x + side * 6, seat.y + hit * 8 - 4 + gaze.y, 3.3 * isLooking * (blink(t, 3) > 0.4 ? 1 : 0.4), 'over');
-  }
-};
-const BALL_FORM: Form = { box: { left: -BALL - 1, top: -BALL - 1, width: BALL * 2 + 2, height: BALL * 2 + 2 }, pieces: [{ d: disc(0, 0, BALL), cloth: { lit: 'paper', base: 'orange', shade: 'red', gain: 1.15, least: 0.4 } }] };
-
-// ---------- He looks at the numbers and does it again: he puts his shoulder under the curve ----------
-
-const editing: Scene = {
-  lasts: 4.4,
-  told: 2.6,
-  best: 2.4,
-  draw(pen, t) {
-    const size = 1.02;
-    // It is heavy. It goes up, comes down a bit, and then all the way.
-    const lift = through(t, [0, 0], [0.55, 0], [0.95, 0.3], [1.15, 0.22], [1.9, 1.03], [2.15, 1]);
-    const strain = swell(t, 0.5, 1.1, 2) * sway(t, 9) * 1.2;
-    const his = 452;
-    const curve = (x: number): number => {
-      const gone = clamp((x - 40) / 590);
-      const falls = 84 + 262 * gone ** 0.72;
-      const held = ease(x, 250, his - 24) * (1 - 0.18 * ease(x, his + 60, 640));
-      return falls - lift * held * 118 - Math.exp(-(((x - his) / 90) ** 2)) * 6 * ease(t, 0.3, 0.6);
-    };
-    pen.light({ at: { x: -0.3, y: -0.9 }, near: 0.62, rest: 0.32 });
-    floor(pen, 'floor', FLOOR + 6, 330, 330);
-    for (let index = 0; index < 11; index += 1) {
-      const x = 64 + index * 54;
-      const top = curve(x) + 18;
-      const shown = ease(t, index * 0.03, 0.42 + index * 0.03);
-      pen.ribbon(`bar-${index}`, [{ x, y: FLOOR - 4 }, { x, y: mix(FLOOR - 8, top, shown) }], 15, { lit: 'pale', base: 'pale', shade: 'pale', flat: 0.12, least: 0.17 }, {}, { cut: true, pieces: 3, fine: 0.8 });
-    }
-    pen.ribbon('curve', Array.from({ length: 15 }, (_, step) => ({ x: 40 + step * 42, y: curve(40 + step * 42) })), 9.5, { lit: 'paper', base: 'canary', shade: 'orange', least: 0.34 }, {}, { pieces: 34, fine: 1.2 });
-    const hips: Point = { x: his - 2, y: FLOOR - STANDING * size * mix(0.62, 1, clamp(lift)) + 2 };
-    const palms = (out: number): Point => ({ x: his + out, y: curve(his + out) + 8 + strain });
-    const him = body(
-      pen,
-      'him',
-      {
-        at: hips,
-        size,
-        turn: -0.22,
-        lean: mix(8, 0, lift),
-        hunch: mix(0.4, 0, lift),
-        head: { turn: -0.34, nod: mix(4, -12, lift), tilt: strain * 0.8 },
-        face: { eyes: mix(0.5, blink(t, 2), ease(t, 1.7, 2.1)), look: { x: -0.7, y: -0.4 }, brow: mix(0.9, 0, ease(t, 1.7, 2.1)), smile: mix(-0.7, 1, ease(t, 1.7, 2.2)), raise: ease(t, 1.8, 2.2) * 0.6 },
-        near: { ...palms(58), bend: { x: 1, y: 0.8 }, turn: 0 },
-        far: { ...palms(-58), bend: { x: -1, y: 0.8 }, turn: 0 },
-        ...planted(his, FLOOR, size, 25, -1)
-      },
-      HIM
-    );
-    him.legs();
-    him.torso();
-    him.head();
-    him.farArm();
-    him.nearArm();
-    // The ones who watch. At first they leave where it falls.
-    pen.specks('people', 20, (index) => {
-      const along = (index / 20 + t * 0.13) % 1;
-      const x = 46 + along * 580;
-      const stays = Math.max(ease(lift, 0.5, 1), 1 - ease(x, 210, 330));
-      return { x, y: curve(x) - 18 - Math.abs(sway(t, 1.6, index * 0.37)) * 6 + (1 - stays) * 60, size: 5 * stays * Math.sin(Math.PI * clamp(along * 1.02)) ** 0.3, ink: index % 3 === 0 ? 'orange' : 'paper' };
-    });
-    glint(pen, 'good', { x: 596, y: curve(596) - 30 }, swell(t, 2.1, 2.35, 3.2) * 1.8, 'paper', t * 20);
-  }
-};
-
-// ---------- He sends his part, and it becomes part of the whole ----------
-
-const TRUNK = 384;
-const TOP = 300;
-/** The branch: it leaves the trunk, goes along over it and comes back. */
-const branch = (x: number): number => (x < 230 ? mix(TRUNK, TOP, ease(x, 96, 230)) : x < 402 ? TOP : mix(TOP, TRUNK, ease(x, 402, 520)));
-
-const merging: Scene = {
-  lasts: 4.2,
-  told: 2.7,
-  best: 2.35,
-  draw(pen, t) {
-    const size = 0.92;
-    const joins = 2.02;
-    const his = through(t, [0, 128], [0.5, 188], [1.42, 338], [1.75, 366]);
-    const ahead = 56;
-    const grows = 17 + 25 * clamp((his - 128) / 230);
-    const rolls = t < 1.42 ? his + ahead : through(t, [1.42, his + ahead], [1.62, 452], [joins, 520]);
-    const spark: Point = { x: t > joins ? 520 : rolls, y: branch(rolls) - (t > joins ? 0 : grows + 6) * (1 - ease(t, 1.82, joins)) };
-    const glows = ease(t, joins, joins + 0.7);
-    const lit = (x: number): boolean => x > 512 && x < 512 + glows * 170;
-    const trunk: Pattern = (along) => (lit(-60 + along * 780) ? flat('canary', 0.9) : { lit: 'paper', base: 'pale', shade: 'pale', flat: 0.44 });
-    pen.light({ at: spark, reach: 260, near: 0.6, rest: 0.4, ink: 'paper' });
-    pen.ribbon('trunk', [{ x: -60, y: TRUNK }, { x: 720, y: TRUNK }], 6.5 + glows * 1.6, trunk, {}, { pieces: 16 });
-    pen.ribbon('branch', Array.from({ length: 15 }, (_, step) => ({ x: 96 + step * 30.3, y: branch(96 + step * 30.3) })), 5.6, (along) => (96 + along * 424 < rolls || t > joins ? flat('canary', 0.76) : { lit: 'pale', base: 'pale', shade: 'pale', flat: 0.36 }), {}, { pieces: 24 });
-    [40, 96, 292, 404, 520, 612].forEach((x, index) => {
-      const passed = index === 2 || index === 3 ? swell(t, index === 2 ? 0.86 : 1.44, index === 2 ? 0.96 : 1.54, 2) : index >= 4 ? swell(t, joins + (index - 4) * 0.32, joins + 0.12 + (index - 4) * 0.32, joins + 1.1) : 0;
-      const y = index === 2 || index === 3 ? TOP : TRUNK;
-      pen.ribbon(`commit-${index}`, [{ x, y }, { x: x + 0.01, y }], (index === 4 ? 13 + glows * 5 : 12) + passed * 5, passed > 0.1 || (index === 4 && t > joins) ? CANARY : PAPER, {}, { pieces: 3, fine: 1.2 });
-    });
-    const walk = walking(his, his - 128, 0, size, 1);
-    const cheers = settle(t, joins, joins + 0.4, 1.6);
-    const still = ease(t, 1.5, 1.8);
-    const onIt = (foot: { readonly x: number; readonly y: number; readonly turn?: number }): Point & { readonly turn: number } => ({ x: foot.x, y: foot.y + branch(foot.x) - 6, turn: foot.turn ?? 0 });
-    // He stops with a foot at each side of him.
-    const rests = (foot: Point & { readonly turn?: number }, aside: number): Point & { readonly turn: number } => {
-      const stops = ease(t, 1.5, 1.72);
-      const on = onIt({ ...foot, x: mix(foot.x, his + aside * size, stops), y: mix(foot.y, -11 * size, stops) });
-      return { ...on, turn: on.turn * (1 - stops) };
-    };
-    const hop = Math.sin(clamp((t - joins) / 0.45) * Math.PI) * 15;
-    const hips: Point = { x: his, y: mix(walk.at.y, -STANDING * size, ease(t, 1.5, 1.72)) + branch(his) - 6 - hop };
-    const raise = (foot: Point & { readonly turn: number }): Point & { readonly turn: number } => ({ ...foot, y: foot.y - hop });
-    body(
-      pen,
-      'him',
-      {
-        at: hips,
-        size,
-        turn: 0.6,
-        lean: mix(34, 2, still),
-        hunch: 0.3 * (1 - still),
-        head: { turn: 0.62, nod: mix(2, 10, still) * (1 - cheers), tilt: cheers * -4 },
-        face: { eyes: blink(t, 5), look: { x: 0.8, y: 0.4 * (1 - cheers) }, brow: 0.5 * (1 - still), smile: mix(0, 1, cheers), raise: cheers, mouth: 0.6 * cheers },
-        near: { x: mix(his + ahead - grows * 0.86, his - 26, still), y: mix(branch(his + ahead) - grows * 1.35 - 8, hips.y - 10, still), bend: { x: 0, y: 1 } },
-        far: { x: mix(mix(his + ahead - grows * 0.6, his + 40, still), his + 76, cheers), y: mix(mix(branch(his + ahead) - grows * 1.72 - 8, hips.y - 10, still), hips.y - 120 + sway(t, 2.6) * 5 * cheers, cheers), bend: { x: mix(-1, 1, cheers), y: mix(0.7, 0.4, cheers) } },
-        nearFoot: raise(rests(walk.nearFoot, -15)),
-        farFoot: raise(rests(walk.farFoot, 15))
-      },
-      HIM
-    ).all();
-    pen.ribbon('spark', [spark, { x: spark.x + 0.01, y: spark.y }], Math.max(0.5, grows * (1 - ease(t, joins, joins + 0.16))), { lit: 'paper', base: 'canary', shade: 'orange', gain: 1.3, least: 0.4 }, {}, { pieces: 3, fine: 1.4 });
-    ring(pen, 'joined-a', { x: 520, y: TRUNK }, clamp((t - joins) / 0.9), 170, 'paper', 56);
-    ring(pen, 'joined-b', { x: 520, y: TRUNK }, clamp((t - joins - 0.16) / 1), 240, 'canary', 56);
   }
 };
 
@@ -423,6 +300,8 @@ const polished: Scene = {
 
 // ---------- Time for the small things: the last light of a lighthouse that fits on a table ----------
 
+const table = (pen: Pen): void => pen.ribbon('table', [{ x: 30, y: 404 }, { x: 690, y: 404 }], 8, ORANGE, {}, { pieces: 6 });
+
 const STRIPES: Pattern = (along) => (Math.floor(along * 5) % 2 === 0 ? PAPER : { lit: 'orange', base: 'red', shade: 'red', least: 0.34 });
 /** Stands on its rock, with its lamp on or off. Its lamp is this far over where it stands. */
 const LAMP_UP = 222;
@@ -448,6 +327,8 @@ function beams(pen: Pen, at: Point, turn: number, shown: number, long: number): 
   });
 }
 
+const UNFINISHED = [{ x: 62, high: 78 }, { x: 116, high: 52 }, { x: 168, high: 24 }] as const;
+
 const details: Scene = {
   lasts: 4.6,
   told: 2.4,
@@ -461,7 +342,8 @@ const details: Scene = {
     const lit = t > placed ? ease(t, placed, placed + 0.2) : 0;
     const turn = Math.max(0, t - placed - 0.1) * 1.75;
     const shakes = sway(t, 7) * 0.8 * works;
-    pen.veil({ at: { x: 330, y: 200 }, wide: 420, tall: 268, soft: 0.3 });
+    const veil: Veil = { at: { x: 330, y: 200 }, wide: 420, tall: 268, soft: 0.3 };
+    pen.veil(veil);
     const scale = 0.76;
     const stands: Point = { x: 246, y: 396 };
     const lamp: Point = { x: stands.x, y: stands.y - LAMP_UP * scale };
@@ -469,7 +351,8 @@ const details: Scene = {
     const over = Math.max(0, Math.cos(turn)) * lit;
     pen.light({ at: { x: lamp.x + 20, y: lamp.y }, reach: mix(90, mix(200, 420, over), lit), near: 0.5, rest: mix(0.44, 0.3, lit), ink: lit > 0.4 ? 'paper' : 'paper' });
     beams(pen, lamp, turn, lit, 330);
-    pen.ribbon('table', [{ x: 30, y: 404 }, { x: 640, y: 404 }], 8, ORANGE, {}, { pieces: 6 });
+    // The ones there was never time to finish.
+    UNFINISHED.forEach(({ x, high }, index) => unfinished(pen, `old-${index}`, { x, y: TABLE_Y }, high));
     lighthouse(pen, stands, scale, lit);
     const tip: Point = { x: mix(300, lamp.x + 2, comes) + shakes, y: mix(186, lamp.y - 2, comes) + shakes * 0.6 };
     const holds: Point = { x: mix(tip.x + 72, 388, back), y: mix(tip.y + 30, 352, back) };
@@ -496,8 +379,16 @@ const details: Scene = {
       },
       HIM
     );
-    him.torso();
-    him.head();
+    behind(
+      pen,
+      406,
+      () => {
+        him.torso();
+        him.head();
+      },
+      veil
+    );
+    table(pen);
     him.nearArm();
     const grips = works > 0.1 ? 1 : 0;
     for (const side of [-1, 1]) pen.line(`tweezers-${side}`, [{ x: holds.x - 14, y: holds.y - 6 }, { x: mix(holds.x, tip.x, 0.6), y: mix(holds.y, tip.y, 0.6) + side * 5 }, { x: tip.x + 4, y: tip.y + side * 1.4 }], { ink: 'pale', size: 1.9 * grips, apart: 3.8 });
@@ -706,4 +597,164 @@ const voicing: Scene = {
   }
 };
 
-export const HIGH = { proud, animating, editing, merging, naming, polished, details, sharing, signing, voicing };
+// ---------- The same table, later: its light is still in the tweezers ----------
+
+const TABLE_Y = 396;
+const HOUSE: Point = { x: 246, y: TABLE_Y };
+const HOUSE_SIZE = 0.76;
+/** Where he is behind the table, where his hand stopped, and what is in it from there. */
+const BEHIND: Point = { x: 556, y: 442 };
+const STOPPED: Point = { x: 420, y: 252 };
+const PINCHED: Point = { x: -86, y: -44 };
+
+/** One of the ones there is no time to finish: only what it stands on, its wall, and as much paint as somebody got to. */
+function unfinished(pen: Pen, id: string, { x, y }: Point, high: number, turn = 0): void {
+  const angle = (turn * Math.PI) / 180;
+  const up = (over: number, out = 0): Point => ({ x: x + Math.sin(angle) * over + Math.cos(angle) * out, y: y - Math.cos(angle) * over + Math.sin(angle) * out });
+  pen.ribbon(`${id}.rock`, [up(1, -21), up(6), up(1, 21)], (along) => 4 + 3 * Math.sin(along * Math.PI), PALE, {}, { pieces: 4 });
+  const wall: Cloth = { lit: 'pale', base: 'pale', shade: 'pale', gain: 1.3, least: 0.34 };
+  pen.ribbon(id, [up(8), up(8 + high)], (along) => mix(14.5, 10, along), (along) => (along * high > 14 && along * high < 28 ? { lit: 'orange', base: 'red', shade: 'red', least: 0.34 } : wall), {}, { cut: true, pieces: 6 });
+}
+
+/** The table, and him behind it with his tweezers, whatever else is going on. Says where the end of them is. */
+function atTheTable(pen: Pen, stance: Partial<Stance>, hand0: Point, pinched: Point, veil: Veil): Point {
+  const him = body(pen, 'him', { at: BEHIND, size: 1.5, turn: -0.5, near: { x: BEHIND.x - 66, y: 392, bend: { x: 1, y: 0.3 } }, far: { ...hand0, bend: { x: 0.2, y: 1 }, turn: -10 }, ...stance }, HIM);
+  behind(
+    pen,
+    406,
+    () => {
+      him.torso();
+      him.head();
+    },
+    veil
+  );
+  table(pen);
+  him.nearArm();
+  const holds = him.far.hand;
+  const tip: Point = { x: holds.x + pinched.x, y: holds.y + pinched.y };
+  for (const side of [-1, 1]) pen.line(`tweezers-${side}`, [{ x: holds.x - 12, y: holds.y - 7 }, { x: mix(holds.x, tip.x, 0.6), y: mix(holds.y, tip.y, 0.6) + side * 5 }, { x: tip.x + 4, y: tip.y + side * 1.4 }], { ink: 'pale', size: 1.9, apart: 3.8 });
+  him.farArm();
+  return tip;
+}
+
+const halfway: Scene = {
+  lasts: 4.8,
+  told: 1.7,
+  best: 1.7,
+  draw(pen, t) {
+    const comes = ease(t, 0, 0.55);
+    const caught = ease(t, 0.95, 1.4);
+    const veil: Veil = { at: { x: 372, y: 200 }, wide: 430, tall: 268, soft: 0.3 };
+    pen.view({ at: { x: 372, y: 220 } });
+    pen.veil(veil);
+    pen.light({ at: { x: STOPPED.x + PINCHED.x, y: STOPPED.y + PINCHED.y }, reach: 190, near: 0.5, rest: 0.34, dim: 'pale' });
+    UNFINISHED.forEach(({ x, high }, index) => unfinished(pen, `old-${index}`, { x, y: TABLE_Y }, high));
+    lighthouse(pen, HOUSE, HOUSE_SIZE, 0);
+    const tip = atTheTable(
+      pen,
+      {
+        lean: 9,
+        hunch: 0.24,
+        // He has not been looking at it for a while. Then he sees who is asking.
+        head: { turn: mix(-0.62, -0.06, caught), nod: mix(6, -2, caught), tilt: mix(-5, 5, caught) },
+        face: { eyes: Math.min(blink(t, 3), 1), look: { x: mix(-0.8, 0, caught), y: mix(0.1, 0, caught) }, brow: mix(0.2, -1, caught), raise: mix(0, 0.9, caught), smile: mix(0, -0.35, caught) }
+      },
+      { x: mix(STOPPED.x + 26, STOPPED.x, comes), y: mix(STOPPED.y - 12, STOPPED.y, comes) + breath(t, 0.2) * 1.2 },
+      PINCHED,
+      veil
+    );
+    glint(pen, 'last', tip, 0.85 + 0.12 * sway(t, 0.8), 'paper', 12);
+    // It has been like this for so long that somebody has moved in.
+    const roof: Point = { x: HOUSE.x + 9, y: HOUSE.y - 252 * HOUSE_SIZE };
+    const rail: Point = { x: HOUSE.x + 24, y: HOUSE.y - 196 * HOUSE_SIZE };
+    const wall: Point = { x: HOUSE.x + 20, y: HOUSE.y - 130 * HOUSE_SIZE };
+    const grip: Point = { x: tip.x + 36, y: tip.y + 20 };
+    const spun = ease(t, 0.3, 0.9);
+    const sag = (a: Point, b: Point, down: number) => (share: number): Point => ({ x: mix(a.x, b.x, share), y: mix(a.y, b.y, share) + Math.sin(share * Math.PI) * down });
+    const threads = [sag(roof, tip, 11), sag(rail, between(tip, grip, 0.5), 15), sag(wall, grip, 24)];
+    const along = [0, 0.2, 0.4, 0.6, 0.8, 1];
+    threads.forEach((thread, index) => pen.line(`web-${index}`, along.map(thread), { ink: 'paper', size: 1.5, apart: 4.4, until: spun }));
+    [0.22, 0.42, 0.62, 0.82].forEach((share, index) => {
+      const [a, b, c] = threads.map((thread) => thread(share));
+      if (a !== undefined && b !== undefined && c !== undefined) pen.line(`web-across-${index}`, [a, between(between(a, b, 0.5), { x: a.x + 8, y: a.y }, 0.4), b, between(between(b, c, 0.5), { x: b.x + 8, y: b.y }, 0.4), c], { ink: 'paper', size: 1.2, apart: 4.2, until: ease(t, 0.5 + index * 0.08, 0.95 + index * 0.08) });
+    });
+    const middle = threads[2]?.(0.5) ?? tip;
+    const hangs: Point = { x: middle.x + sway(t, 0.35) * 3, y: middle.y + mix(8, 40, ease(t, 0.7, 2.6)) };
+    pen.line('spider.thread', [middle, hangs], { ink: 'paper', size: 1.2, apart: 4 });
+    pen.dot('spider', hangs.x, hangs.y + 5, 6.4, 'over');
+    pen.specks('spider.legs', 24, (index) => {
+      const leg = index % 8;
+      const out = 1 + Math.floor(index / 8);
+      const side = leg < 4 ? -1 : 1;
+      return { x: hangs.x + side * (5 + out * 3.2), y: hangs.y + 5 + ((leg % 4) - 1.5) * 4.2 - (out === 2 ? 3 : 0) + sway(t, 1.6, leg * 0.13) * 0.8, size: 1.7, ink: 'over' };
+    });
+  }
+};
+
+// ---------- Until they noticed he had time: one more, and one more, and one more ----------
+
+const LANDS_IN = 0.46;
+const HIGH_EACH = 58;
+const EACH_FLOOR = 69;
+/** Where each one lands, in this order: from the table up. */
+const PILE = [
+  [440, 0], [608, 0], [356, 0], [524, 0], [650, 0], [398, 0], [566, 0], [482, 0],
+  [461, 1], [587, 1], [377, 1], [629, 1], [419, 1], [545, 1], [503, 1],
+  [398, 2], [650, 2], [608, 2]
+] as const;
+/** When each one is let go. There is less and less time between one and the next. */
+const letGo = (index: number): number => 0.12 + 1.95 * (index / (PILE.length - 1)) ** 0.62;
+
+const noticed: Scene = {
+  lasts: 4.8,
+  told: 2.9,
+  best: 2.9,
+  draw(pen, t) {
+    const landed = (index: number): number => letGo(index) + LANDS_IN;
+    const jolt = Math.max(...PILE.map((_, index) => swell(t, landed(index) - 0.01, landed(index) + 0.04, landed(index) + 0.2)));
+    const first = landed(0);
+    const buried = ease(t, first, 2.4);
+    const startle = swell(t, first - 0.02, first + 0.1, first + 0.5);
+    const veil: Veil = { at: { x: 372, y: 170 }, wide: 460, tall: 310, soft: 0.24 };
+    pen.view({ at: { x: 372, y: 220 + jolt * 5 } });
+    pen.veil(veil);
+    pen.light({ at: { x: 0.3, y: -0.9 }, near: 0.56, rest: 0.3 });
+    UNFINISHED.forEach(({ x, high }, index) => unfinished(pen, `old-${index}`, { x, y: TABLE_Y - jolt * 3 }, high));
+    lighthouse(pen, { x: HOUSE.x, y: HOUSE.y - jolt * 3 }, HOUSE_SIZE, 0);
+    // All that is left of him in the end is his eyes, and the hand with the tweezers.
+    const shakes = sway(t, 5) * 1.6 * buried;
+    const tip = atTheTable(
+      pen,
+      {
+        at: { x: BEHIND.x, y: BEHIND.y + buried * 10 - startle * 10 },
+        lean: mix(9, 1, buried),
+        hunch: mix(0.24, 0.1, buried),
+        head: { turn: through(t, [0, -0.06], [0.3, -0.06], [first, -0.42], [1.1, 0.2], [1.6, -0.3], [2.2, 0]), nod: through(t, [0, -2], [0.25, -12], [first, 6], [1, -14], [1.9, -12], [2.5, 3]), tilt: 3 * sway(t, 1.1) * buried },
+        face: { eyes: 1, look: { x: through(t, [0, 0], [first, -0.8], [1.1, 0.7], [1.6, -0.6], [2.3, 0]), y: through(t, [0, 0], [0.3, -0.9], [first, 0.7], [1, -0.9], [1.9, -0.9], [2.5, 0]) }, brow: -1, raise: 1, smile: -0.7, mouth: 0.5 * startle }
+      },
+      { x: mix(STOPPED.x, 452, buried), y: mix(STOPPED.y, 218, buried) + shakes - startle * 8 },
+      { x: mix(PINCHED.x, -34, buried), y: mix(PINCHED.y, -66, buried) },
+      veil
+    );
+    // What he had in them. Nobody is going to miss it.
+    const drops = clamp((t - first) / 0.5);
+    const let0: Point = drops > 0 ? { x: STOPPED.x + PINCHED.x, y: STOPPED.y + PINCHED.y } : tip;
+    glint(pen, 'last', { x: let0.x - drops * 22, y: let0.y + drops * drops * (TABLE_Y - 8 - let0.y) }, 0.85 * (1 - ease(t, first + 0.42, first + 0.62)), 'paper', 12 + drops * 200);
+    PILE.forEach(([x, row], index) => {
+      const falls = clamp((t - letGo(index)) / LANDS_IN);
+      const bounce = Math.sin(clamp((t - landed(index)) / 0.16) * Math.PI) * 7;
+      const crooked = (hashed(index + 0.7) - 0.5) * (row === 0 ? 5 : 12);
+      unfinished(pen, `more-${index}`, { x: x + (hashed(index) - 0.5) * 6, y: mix(-190, TABLE_Y - row * EACH_FLOOR, falls * falls) - bounce }, HIGH_EACH, crooked + (1 - falls) * (index % 2 === 0 ? 16 : -14));
+    });
+    pen.specks('dust', 60, (index) => {
+      const one = index % PILE.length;
+      const [x, row] = PILE[one] ?? PILE[0];
+      const life = clamp((t - landed(one)) / 0.5);
+      if (life <= 0 || life >= 1) return null;
+      const side = index % 2 === 0 ? 1 : -1;
+      return { x: x + side * (18 + thrown(life, 0, 1) * (14 + hashed(index) * 26)), y: TABLE_Y - row * EACH_FLOOR - thrown(life, 0, 1) * hashed(index + 0.3) * 16, size: 2.6 * (1 - life), ink: 'paper' };
+    });
+  }
+};
+
+export const HIGH = { proud, naming, juggling, polished, details, halfway, noticed, sharing, signing, voicing };

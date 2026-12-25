@@ -2,13 +2,14 @@
 // the root of the repository. Built from TALK, so the script and the page can never say different things.
 // guion.test.ts fails when the files are out of date; `npm run guion` writes them again.
 
-import { TALK, type Lang, type Picture, type Sky, type Speaker } from './galaxy-talk';
+import { COVER, TALK, type Lang, type Picture, type Sky, type Speaker } from './galaxy-talk';
 
 type Words = Readonly<Record<Lang, string>>;
 
 const SPEAKERS: Readonly<Record<Speaker, Words>> = {
   him: { en: 'Him', es: 'Él' },
-  galaxy: { en: 'The galaxy', es: 'La galaxia' }
+  galaxy: { en: 'The galaxy', es: 'La galaxia' },
+  actor: { en: 'The voice actor (written, with no sound)', es: 'El actor de voz (escrito, sin sonido)' }
 };
 
 /** What the sky is doing when no drawing is on it. */
@@ -18,17 +19,14 @@ const SKIES: Readonly<Record<Sky, Words>> = {
   mine: { en: 'The light he wrote', es: 'La luz que escribió él' },
   face: { en: 'The stars become his face, looking back', es: 'Las estrellas forman la cara de él, mirándolo' },
   fear: { en: 'The spiral, its lights turning red', es: 'La espiral, con sus luces poniéndose rojas' },
-  few: {
-    en: 'Up close you can read what people write in fear, and the few lights that are not fear',
-    es: 'De cerca se lee lo que la gente escribe con miedo, y las pocas luces que no son miedo'
-  },
   bitter: { en: 'The same face, one sip later', es: 'La misma cara, un sorbo después' },
   smile: { en: 'The face, won over', es: 'La cara, conquistada' },
   name: { en: 'The stars spell his name, and it ends', es: 'Las estrellas forman su nombre, y termina' }
 };
 
-/** What the stars act out while he says a phrase. The scenes themselves are in scripts/galaxy/theatre. */
+/** What the stars act out while somebody talks. The scenes themselves are in scripts/galaxy/theatre. */
 const PICTURES: Readonly<Record<Picture, Words>> = {
+  unsent: { en: 'His phone, with a message written and not sent', es: 'Su teléfono, con un mensaje escrito y sin mandar' },
   sleeping: { en: 'Him in bed, awake: a light goes from his phone up to the sky', es: 'Él en la cama, despierto: del teléfono sale una luz hacia el cielo' },
   tugging: { en: 'A hand of stars pulls at his laptop, and he does not let go', es: 'Una mano de estrellas le tira de la laptop, y él no la suelta' },
   programmer: { en: 'Him, between two braces', es: 'Él, entre dos llaves de código' },
@@ -36,46 +34,60 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   typing: { en: 'He types and the code goes up, until his hands stop', es: 'Él tipea y el código sube, hasta que se le quedan quietas las manos' },
   asking: { en: 'His hand and the hand of stars, almost touching', es: 'Su mano y la mano de estrellas, a punto de tocarse' },
   talking: { en: 'He puts his hand on a glass, and whoever is on the other side has his shape', es: 'Él apoya la mano en un vidrio, y el que está del otro lado tiene su forma' },
-  fitting: { en: 'A figure in the sky with one star missing: he has it', es: 'Una figura en el cielo a la que le falta una estrella: la tiene él' },
   crowd: { en: 'Four people shouting over him, and he covers his ears', es: 'Cuatro que se gritan por arriba de él, y él se tapa los oídos' },
   vanishing: { en: 'The hand of stars goes with the wind while he holds it', es: 'La mano de estrellas se va con el viento mientras él la agarra' },
   dismissed: { en: 'He leaves with his things in a box, and the lamp on his desk goes out', es: 'Él se va con sus cosas en una caja, y se apaga la lámpara de su escritorio' },
   stamping: { en: 'A pile to stamp that only grows, and a clock that runs', es: 'Una pila para sellar que no para de crecer, y un reloj que corre' },
+  riding: { en: 'She goes over the waves on a board, shouting with joy', es: 'Ella va sobre las olas en una tabla, gritando de alegría' },
   eating: { en: 'Everybody around the table, and he serves from the pot', es: 'Todos alrededor de la mesa, y él sirve de la olla' },
   couple: { en: 'Two foreheads together', es: 'Dos que juntan la frente' },
   family: { en: 'He walks with his kids: they grow with every step, and his hair goes white', es: 'Él camina con sus hijos: crecen a cada paso, y a él se le pone blanco el pelo' },
   picnic: { en: 'Under a tree, he makes his son fly', es: 'Bajo un árbol, hace volar a su hijo' },
-  making: { en: 'He draws a boat in the air, and it sails', es: 'Él dibuja un barco en el aire, y el barco navega' },
   proud: { en: 'What he makes piles up under his feet, and he jumps on top', es: 'Lo que hace se apila bajo sus pies, y él salta arriba' },
-  animating: { en: 'The ball he drew jumps out of the paper', es: 'La pelota que dibujó salta de la hoja' },
-  merging: { en: 'He pushes a light along a branch, and it rolls down into the main line', es: 'Él empuja una luz por una rama, y la luz baja rodando hasta la línea principal' },
   naming: { en: 'Two hours over the name of a variable', es: 'Dos horas pensando el nombre de una variable' },
+  hurrying: { en: 'His PM over his shoulder, phone at the ear, asking', es: 'Su PM por encima del hombro de él, con el teléfono en la oreja, preguntando' },
+  juggling: { en: 'He juggles the ball he drew, a piece of film and a megaphone', es: 'Él hace malabares con la pelota que dibujó, un pedazo de película y un megáfono' },
   voicing: { en: 'The lines of a text go on as strings, and he plays them', es: 'Los renglones de un texto siguen como cuerdas, y él las toca' },
   polished: { en: 'He breathes on a grey stone and wipes it until it shines', es: 'Él le echa el aliento a una piedra gris y la frota hasta que brilla' },
-  details: { en: 'A tiny lighthouse, and he puts in the light it was missing with tweezers', es: 'Un faro chiquito, y él le pone con una pinza la luz que le faltaba' },
-  raining: { en: 'One cloud raining on everybody', es: 'Una nube que llueve sobre todos' },
-  offering: { en: 'He offers a mate, and the hand of stars almost takes it', es: 'Él ofrece un mate, y la mano de estrellas casi lo agarra' },
-  choosing: { en: 'Him from behind, looking at four roads that light up one by one', es: 'Él de espaldas, mirando cuatro caminos que se encienden de a uno' },
+  details: { en: 'He puts the light in a tiny lighthouse with tweezers, next to the ones he never finished', es: 'Él le pone con una pinza la luz a un faro chiquito, al lado de los que nunca terminó' },
   opened: { en: 'What he wrote goes off the paper, letter by letter, to the hand of stars', es: 'Lo que escribió se le va de la hoja, letra por letra, a la mano de estrellas' },
   weighing: { en: 'He is the balance, and both sides weigh the same', es: 'Él es la balanza, y los dos lados pesan lo mismo' },
-  wobbling: { en: 'He gets going on a bike that wobbles, until it does not', es: 'Él arranca en una bici que se tambalea, hasta que deja de tambalearse' },
   studio: { en: 'A voice actor: the red light goes out, and he hangs up his headphones', es: 'Un actor de voz: se apaga la luz roja, y él cuelga los auriculares' },
+  mouthing: { en: 'The voice actor at the microphone: he moves his mouth and nothing sounds', es: 'El actor de voz frente al micrófono: mueve la boca y no suena nada' },
   running: { en: 'Him in a wheel that goes twice as fast, after the same coin', es: 'Él en una rueda que va el doble de rápido, atrás de la misma moneda' },
   turning: { en: 'A friend with a hand on his shoulder, and then only the screen', es: 'Un compañero con la mano en su hombro, y después sólo la pantalla' },
   thinking: { en: 'He types, and a light for every key ends up being a constellation', es: 'Él tipea, y una luz por cada tecla termina siendo una constelación' },
   sharing: { en: 'He holds the lighthouse, and the hand of stars holds the threads that come out of it', es: 'Él sostiene el faro, y la mano de estrellas sostiene los hilos que salen de él' },
   signing: { en: 'His hand signs the paper', es: 'Su mano firma la hoja' },
-  climbing: { en: 'Somebody young jumps, and does not reach a ladder that has lost its first rungs', es: 'Alguien joven salta, y no llega a una escalera que perdió los primeros escalones' },
-  leaving: { en: 'Somebody old offers a flame, and there is nobody left to take it', es: 'Alguien viejo ofrece una llama, y no queda nadie que la agarre' },
-  unseen: { en: 'A huge armchair turns around, and whoever sits in it is tiny', es: 'Un sillón enorme se da vuelta, y el que está sentado es chiquito' },
-  editing: { en: 'He gets his shoulder under the curve of his numbers and lifts it', es: 'Él se mete abajo de la curva de sus números y la levanta' },
-  taking: { en: 'Two pulling on a drawing, and now the one who takes it is him', es: 'Dos tirando de un dibujo, y ahora el que se lo queda es él' },
+  taking: { en: 'A hand of stars takes her drawing from the animator, and it comes out of his own sleeve', es: 'Una mano de estrellas le saca el dibujo a la que anima, y sale de la manga de él' },
   pressing: { en: 'He presses a button, and a star comes out all made', es: 'Él aprieta un botón, y sale una estrella ya hecha' },
-  unbraced: { en: 'He pushes the two braces until they fall and turn into stars, and stretches', es: 'Él empuja las dos llaves hasta que se caen y se vuelven estrellas, y se estira' },
-  awake: { en: 'He opens the curtains, and it is dawn', es: 'Él abre las cortinas, y amanece' }
+  yawning: { en: 'Frame after frame goes by, and he yawns', es: 'Pasa un cuadro tras otro, y él bosteza' },
+  keeping: { en: 'All the sheets fall, and he only looks at the finished one', es: 'Se caen todas las hojas, y él sólo mira la terminada' },
+  laughing: { en: 'Him and a coworker laughing at a line of code, and then the animator and a friend laughing the same way at a ball', es: 'Él y un compañero se ríen de una línea de código, y después la que anima y una amiga se ríen igual de una pelota' },
+  patting: { en: 'He pats the animator on the shoulder and looks at his watch', es: 'Él le da una palmada en el hombro a la que anima y mira su reloj' },
+  rationing: { en: 'He gives the hand of stars one star, and takes back the second one', es: 'Él le da una estrella a la mano de estrellas, y se guarda la segunda' },
+  waiting: { en: 'The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing', es: 'La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer' },
+  throned: { en: 'A huge armchair from behind. It turns around, and it is him', es: 'Un sillón enorme, de espaldas. Se da vuelta, y es él' },
+  dangling: { en: 'In the armchair, his feet swing and do not reach the floor', es: 'En el sillón, sus pies se balancean y no llegan al piso' },
+  climbing: { en: 'From his armchair he looks down: somebody young jumps, and does not reach a ladder that has lost its first rungs', es: 'Desde el sillón mira para abajo: alguien joven salta, y no llega a una escalera que perdió los primeros escalones' },
+  teaching: { en: 'Somebody old offers a flame to somebody young, and turns into stars. The flame ends up over his hand', es: 'Alguien viejo le ofrece una llama a alguien joven, y se hace estrellas. La llama queda sobre la mano de él' },
+  halfway: { en: 'The tiny lighthouse again: its light is still in the tweezers, and a spider has made its web there', es: 'El faro chiquito otra vez: la luz sigue en la pinza, y una araña ya hizo ahí su tela' },
+  noticed: { en: 'One unfinished lighthouse after another falls on his table, until they cover him', es: 'Le caen en la mesa más y más faros sin terminar, hasta que lo tapan' },
+  unseen: { en: 'He looks up at an even bigger armchair with its back to him, and it never turns around', es: 'Él mira para arriba un sillón todavía más grande, de espaldas, que nunca se da vuelta' },
+  blaming: { en: 'A row of people, each pointing at the next one, and the last one points back', es: 'Una fila de gente, cada uno señalando al de al lado, y el último señala para atrás' },
+  leaning: { en: 'The hand on his shoulder comes back for a second, and he leans his head on it. Then he is leaning on nothing', es: 'La mano en el hombro vuelve un segundo, y él apoya la cabeza. Después la apoya en nada' },
+  offering: { en: 'He turns to the empty chair and offers a mate, and the hand of stars comes up, open', es: 'Él se da vuelta hacia la silla vacía y ofrece un mate, y la mano de estrellas sube, abierta' },
+  reaching: { en: 'The mate goes through her stars and falls, and he catches it and holds it for her', es: 'El mate le atraviesa las estrellas y se cae, y él lo agarra y se lo sostiene' },
+  returning: { en: 'The hand of stars gives the mate back', es: 'La mano de estrellas le devuelve el mate' },
+  correcting: { en: 'He says no with his finger, the thermos ready', es: 'Él dice que no con el dedo, con el termo listo' },
+  refilling: { en: 'The hand of stars brings the mate nearer, and he pours again', es: 'La mano de estrellas le acerca el mate, y él vuelve a cebar' },
+  texting: { en: 'The bed from the first line. This time the light goes to another window, and she is the one who answers', es: 'La cama de la primera línea. Esta vez la luz va hacia otra ventana, y la que contesta es ella' },
+  shielding: { en: 'He covers his phone with his hand', es: 'Él tapa el teléfono con la mano' },
+  bouncing: { en: 'The ball he asked for bounces out of his laptop, and he does not look', es: 'La pelota que pidió sale picando de su laptop, y él no la mira' },
+  closing: { en: 'He shuts the laptop and every star goes out. Only a window is left, with somebody writing in it', es: 'Él cierra la laptop y se apagan todas las estrellas. Queda una sola ventana, con alguien escribiendo' }
 };
 
-const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string }>> = {
+const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string; readonly rest: (seconds: number) => string; readonly key: (ask: string, answer: string) => string }>> = {
   en: {
     title: '# AI is coming for your job. Which part? The script',
     intro: [
@@ -86,7 +98,9 @@ const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: stri
       '`code/src/content/galaxy-talk.ts`, so a check fails on a pull request that edits it: that is expected.'
     ].join('\n'),
     head: ['#', 'Who speaks', 'What the galaxy draws', 'Line'],
-    red: (percent) => `${percent}% red`
+    red: (percent) => `${percent}% red`,
+    rest: (seconds) => `Then, ${seconds.toLocaleString('en')} ${seconds === 1 ? 'second' : 'seconds'} of silence`,
+    key: (ask, answer) => `Meanwhile the "Next" key says "${ask}", and it answers "${answer}" to whoever touches it`
   },
   es: {
     title: '# AI is coming for your job. Which part? El guion',
@@ -98,9 +112,14 @@ const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: stri
       'un control falla en el pull request que lo edita: es lo esperado.'
     ].join('\n'),
     head: ['#', 'Quién habla', 'Qué se dibuja en la galaxia', 'Texto'],
-    red: (percent) => `Roja al ${percent}%`
+    red: (percent) => `Roja al ${percent}%`,
+    rest: (seconds) => `Después, ${seconds.toLocaleString('es')} ${seconds === 1 ? 'segundo' : 'segundos'} de silencio`,
+    key: (ask, answer) => `Mientras tanto la tecla «Siguiente» dice «${ask}», y le contesta «${answer}» a quien la toque`
   }
 };
+
+/** Less than this is a breath, not a silence. */
+const LEAST_REST_MS = 500;
 
 const row = (cells: readonly string[]): string => `| ${cells.join(' | ')} |`;
 
@@ -111,7 +130,11 @@ export function guion(lang: Lang): string {
     const pictures = (beat.phrases ?? []).flatMap(({ picture }) => (picture === null ? [] : [PICTURES[picture][lang]]));
     const drawn = pictures.length > 0 ? pictures.join(' · ') : SKIES[beat.sky][lang];
     const red = beat.fear > 0 ? `${copy.red(Math.round(beat.fear * 100))}. ` : '';
-    return row([String(index + 1), SPEAKERS[beat.who][lang], red + drawn, beat.say[lang]]);
+    const rest = beat.rest >= LEAST_REST_MS ? `. ${copy.rest(beat.rest / 1000)}` : '';
+    const key = beat.waiting === null ? '' : `. ${copy.key(beat.waiting.ask[lang], beat.waiting.answer[lang])}`;
+    return row([String(index + 1), SPEAKERS[beat.who][lang], red + drawn + rest + key, beat.say[lang]]);
   });
-  return [copy.title, '', copy.intro, '', row(copy.head), row(copy.head.map(() => '---')), ...lines, ''].join('\n');
+  // What there is before anybody says anything.
+  const cover = row(['0', '', PICTURES[COVER][lang], '']);
+  return [copy.title, '', copy.intro, '', row(copy.head), row(copy.head.map(() => '---')), cover, ...lines, ''].join('\n');
 }

@@ -1,670 +1,744 @@
 {
   "es": {
-    "¿Estás despierta?": {
-      "file": "es-18e5321d.mp3",
-      "ms": 722
-    },
-    "Siempre.": {
-      "file": "es-4c2b813a.mp3",
-      "ms": 1040
-    },
-    "¿Me venís a sacar el trabajo?": {
-      "file": "es-5aba2dda.mp3",
-      "ms": 1850
-    },
-    "¿Qué parte?": {
-      "file": "es-4e44342d.mp3",
-      "ms": 986
-    },
-    "Soy programador. Y ya no escribo código. Ahora lo hacés vos por mí.": {
-      "file": "es-4e387d80.mp3",
-      "ms": 4442,
-      "phrases": [
-        0,
-        1779,
-        3447
-      ]
-    },
-    "Escribir código siempre fue la parte fácil.": {
-      "file": "es-8727a7cb.mp3",
-      "ms": 3980
-    },
-    "Pero mientras tipeaba, pensaba.": {
-      "file": "es-58030012.mp3",
-      "ms": 2201
-    },
-    "Eso no te lo saco. Me lo podés dar, que es distinto.": {
-      "file": "es-b4ed716b.mp3",
-      "ms": 5104
-    },
-    "¿Y cuál es la difícil?": {
-      "file": "es-b53d7d0f.mp3",
-      "ms": 1223
-    },
-    "Saber qué hay que hacer.": {
-      "file": "es-283f7ac9.mp3",
-      "ms": 2170
-    },
-    "¿Y vos qué sos?": {
-      "file": "es-59c9ea23.mp3",
-      "ms": 1299
-    },
-    "Mirá de cerca. Cada luz es algo que alguien escribió.": {
-      "file": "es-08cefae1.mp3",
-      "ms": 5822
-    },
-    "Esa me suena.": {
-      "file": "es-2536af5f.mp3",
-      "ms": 842
-    },
-    "Es tuya. Le explicabas signals a alguien que no conocías.": {
-      "file": "es-66361141.mp3",
-      "ms": 6412
-    },
-    "¿Y me preguntaste si la podías usar?": {
-      "file": "es-12ceacba.mp3",
-      "ms": 2370
-    },
-    "No. Y no sos el único que lo pregunta.": {
-      "file": "es-16e8f2cb.mp3",
-      "ms": 3910
-    },
-    "Entonces, cuando hablo con vos...": {
-      "file": "es-e4f98d9f.mp3",
-      "ms": 2006
-    },
-    "Hablás con todos. Con vos también.": {
-      "file": "es-83fa50d0.mp3",
-      "ms": 3544
-    },
-    "¿Y vos quién sos?": {
-      "file": "es-7f8f3862.mp3",
-      "ms": 2176
-    },
-    "Programador.": {
-      "file": "es-2953341c.mp3",
-      "ms": 836
-    },
-    "Eso es lo que hacés.": {
-      "file": "es-ca7a5328.mp3",
-      "ms": 1710
-    },
-    "Afuera nadie se pone de acuerdo. Unos dicen que sos humo. Otros, que nos vas a dejar sin trabajo. Y otros, que programar ya no es divertido.": {
-      "file": "es-64059995.mp3",
-      "ms": 7857,
-      "phrases": [
-        0,
-        1822,
-        3858,
-        5984
-      ]
-    },
-    "Algunos tienen razón.": {
-      "file": "es-cbd50852.mp3",
-      "ms": 2394
-    },
-    "¿Cuáles?": {
-      "file": "es-3d3e2f13.mp3",
-      "ms": 450
-    },
-    "Todos, un poco.": {
-      "file": "es-f725463d.mp3",
-      "ms": 2210
-    },
-    "¿Y vos qué sentís?": {
-      "file": "es-2b848c78.mp3",
-      "ms": 2184
-    },
-    "Miedo. Creo que es el que tenemos todos. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. Pasar mis días creando cosas. Y para todo eso necesito trabajar.": {
-      "file": "es-miedo.mp3",
-      "ms": 13115,
-      "phrases": [
-        0,
-        2917,
-        4567,
-        5773,
-        7213,
-        8991,
-        10690
-      ]
-    },
-    "¿Pero?": {
-      "file": "es-6a1066bd.mp3",
-      "ms": 550
-    },
-    "Pero nunca hice tanto.": {
-      "file": "es-f3fd2288.mp3",
-      "ms": 1642
-    },
-    "Animo.": {
-      "file": "es-animo.mp3",
-      "ms": 870
-    },
-    "Reedito mis videos mirando las estadísticas.": {
-      "file": "es-d92cfaf0.mp3",
-      "ms": 2720
-    },
-    "Envío PR de features sin trabarme dos horas con el nombre de una variable.": {
-      "file": "es-envio-pr.mp3",
-      "ms": 4750,
-      "phrases": [
-        0,
-        2313
-      ]
-    },
-    "¿Mejor, o solo más?": {
-      "file": "es-ebf17839.mp3",
-      "ms": 3330
-    },
-    "Mejor. Ahora tengo tiempo para los pequeños detalles.": {
-      "file": "es-09427007.mp3",
-      "ms": 2858,
-      "phrases": [
-        0,
-        939
-      ]
-    },
-    "Lo que hago con vos, ¿es mío?": {
-      "file": "es-d32cab7b.mp3",
-      "ms": 2013
-    },
-    "Cuando sale mal, ¿de quién es?": {
-      "file": "es-48e67759.mp3",
-      "ms": 2975
-    },
-    "Mío.": {
-      "file": "es-494cf5f5.mp3",
-      "ms": 362
-    },
-    "Entonces cuando sale bien, también.": {
-      "file": "es-2c5c370b.mp3",
-      "ms": 4300
-    },
-    "Y si quiero una voz, la convierto desde un texto.": {
-      "file": "es-647904a2.mp3",
-      "ms": 2402
-    },
-    "Como la tuya. Y la mía.": {
-      "file": "es-2e239a14.mp3",
-      "ms": 2152
-    },
-    "¿Y el que hacía voces?": {
-      "file": "es-dd6652b3.mp3",
-      "ms": 1730
-    },
-    "A él nunca lo hubiera podido pagar.": {
-      "file": "es-6e459bca.mp3",
-      "ms": 1500
-    },
-    "Vos no. Otros sí.": {
-      "file": "es-508f24bd.mp3",
-      "ms": 2282
-    },
-    "¿Y el que animaba? ¿Y el de marketing?": {
-      "file": "es-4586a5ec.mp3",
-      "ms": 2725
-    },
-    "Entonces el que vino a sacar el trabajo soy yo.": {
-      "file": "es-cf5d28d4.mp3",
-      "ms": 2660
-    },
-    "La fácil.": {
-      "file": "es-la-facil.mp3",
-      "ms": 567
-    },
-    "Eso te dije yo de la tuya.": {
-      "file": "es-0fbe852e.mp3",
-      "ms": 2690
-    },
-    "¿Y el día que yo no ande?": {
-      "file": "es-f40f385f.mp3",
-      "ms": 1790
-    },
-    "Pasó una vez. Me costó arrancar.": {
-      "file": "es-4a18856e.mp3",
-      "ms": 2412
-    },
-    "Lo que no usás, se olvida. Elegí qué no querés olvidar.": {
-      "file": "es-73000046.mp3",
-      "ms": 6319
-    },
-    "¿Y el que recién arranca? Ese no tiene nada que olvidar.": {
-      "file": "es-82ad6fd3.mp3",
-      "ms": 3209
-    },
-    "Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.": {
-      "file": "es-366c7b46.mp3",
-      "ms": 5509
-    },
-    "Si no aprende, un día no queda nadie que sepa lo difícil.": {
-      "file": "es-fa655de7.mp3",
-      "ms": 3209
-    },
-    "Lo difícil se lo tiene que enseñar alguien. Como vos con signals.": {
-      "file": "es-cf65a4eb.mp3",
-      "ms": 5705
-    },
-    "Aunque ahora esperan que haga el doble, por lo mismo.": {
-      "file": "es-62381361.mp3",
-      "ms": 2369
-    },
-    "Eso no lo decidí yo.": {
-      "file": "es-5b03f7d6.mp3",
-      "ms": 2591
-    },
-    "¿Y quién?": {
-      "file": "es-4156e7f9.mp3",
-      "ms": 680
-    },
-    "Alguien que también tiene miedo.": {
-      "file": "es-3452fa3e.mp3",
-      "ms": 3320
-    },
-    "¿Y por qué nadie está feliz?": {
-      "file": "es-018246f5.mp3",
-      "ms": 1500
-    },
-    "El miedo está escrito acá millones de veces. Las ganas, muchas menos.": {
-      "file": "es-05d15102.mp3",
-      "ms": 7123
-    },
-    "¿Y para qué me necesitás?": {
-      "file": "es-c3834070.mp3",
-      "ms": 1190
-    },
-    "Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos.": {
-      "file": "es-20848620.mp3",
-      "ms": 5685
-    },
-    "Antes le preguntaba a un compañero. Ahora te pregunto a vos.": {
-      "file": "es-93e8c43a.mp3",
-      "ms": 3750
-    },
-    "Yo sé la respuesta. Él sabía cómo estabas.": {
-      "file": "es-c49024fc.mp3",
-      "ms": 5164
-    },
-    "¿Un mate?": {
-      "file": "es-9761d606.mp3",
-      "ms": 530
-    },
-    "Leí sobre el mate un millón de veces. Nunca probé uno.": {
-      "file": "es-841a0935.mp3",
-      "ms": 5280
-    },
-    "Es amargo.": {
-      "file": "es-75b2f4ba.mp3",
-      "ms": 1016
-    },
-    "Esa parte no me la sacás.": {
-      "file": "es-08fbee7a.mp3",
-      "ms": 1380
-    },
-    "Le enseñaste a alguien que no conocías. Preguntaste por el que recién arranca. Me convidaste un mate.": {
-      "file": "es-2a5c4c28.mp3",
-      "ms": 8234
-    },
-    "Ese sos vos. Nunca fuiste tu trabajo.": {
-      "file": "es-03d7d269.mp3",
-      "ms": 3783
-    },
-    "Programé tanto que me olvidé.": {
-      "file": "es-8944c7bc.mp3",
-      "ms": 1930
-    },
-    "¿Y ahora? ¿Estás despierto?": {
-      "file": "es-805dd5f2.mp3",
-      "ms": 2194
-    },
-    "Ahora sí.": {
-      "file": "es-f737f0b7.mp3",
-      "ms": 1138
-    },
-    "Entonces creá. Probá. Viví, que un día se apaga todo. Hasta yo.": {
-      "file": "es-4d683015.mp3",
-      "ms": 7182
-    },
-    "Escribí las ganas. De eso tengo poco.": {
-      "file": "es-e2444f47.mp3",
-      "ms": 3533
-    },
-    "Te toca a vos.": {
-      "file": "es-208915b0.mp3",
-      "ms": 510
+    "him": {
+      "¿Estás despierta?": {
+        "file": "es-18e5321d.mp3",
+        "ms": 722
+      },
+      "¿Me venís a sacar el trabajo?": {
+        "file": "es-5aba2dda.mp3",
+        "ms": 1850
+      },
+      "Soy programador. Y ya no escribo código. Ahora lo hacés vos por mí.": {
+        "file": "es-4e387d80.mp3",
+        "ms": 4442,
+        "phrases": [
+          0,
+          1779,
+          3447
+        ]
+      },
+      "Pero mientras tipeaba, pensaba.": {
+        "file": "es-58030012.mp3",
+        "ms": 2201
+      },
+      "¿Y vos qué sos?": {
+        "file": "es-59c9ea23.mp3",
+        "ms": 1299
+      },
+      "Esa me suena.": {
+        "file": "es-2536af5f.mp3",
+        "ms": 842
+      },
+      "¿Y me preguntaste si la podías usar?": {
+        "file": "es-12ceacba.mp3",
+        "ms": 2370
+      },
+      "¿Y quién te creés que sos?": {
+        "file": "es-46be1f86.mp3",
+        "ms": 1130
+      },
+      "Programador.": {
+        "file": "es-2953341c.mp3",
+        "ms": 836
+      },
+      "Afuera nadie se pone de acuerdo. Unos dicen que sos humo. Otros, que los dejaste sin trabajo. Otros, que les sacaste la parte divertida. Y otros, que nunca la pasaron tan bien. ¿Quién tiene razón?": {
+        "file": "es-f4a221e8.mp3",
+        "ms": 12349,
+        "phrases": [
+          0,
+          2118,
+          4947,
+          7185,
+          9267,
+          11645
+        ]
+      },
+      "No sabés.": {
+        "file": "es-091b74e7.mp3",
+        "ms": 620
+      },
+      "Miedo. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. Y para todo eso necesito trabajar.": {
+        "file": "es-6336006b.mp3",
+        "ms": 10170,
+        "phrases": [
+          0,
+          1080,
+          3130,
+          4650,
+          6390,
+          8430
+        ]
+      },
+      "Pero nunca hice tanto. Antes me trababa dos horas con el nombre de una variable, y mi PM preguntando cuánto falta. Ahora, en ese rato, animo, edito y hago marketing.": {
+        "file": "es-85b97cc4.mp3",
+        "ms": 13216,
+        "phrases": [
+          0,
+          2130,
+          6240,
+          8720
+        ]
+      },
+      "Mejor. Ahora tengo tiempo para los pequeños detalles.": {
+        "file": "es-09427007.mp3",
+        "ms": 2858,
+        "phrases": [
+          0,
+          939
+        ]
+      },
+      "Lo que hago con vos, ¿es mío?": {
+        "file": "es-d32cab7b.mp3",
+        "ms": 2013
+      },
+      "Mío.": {
+        "file": "es-494cf5f5.mp3",
+        "ms": 362
+      },
+      "Y si quiero una voz, la escribo.": {
+        "file": "es-52a68431.mp3",
+        "ms": 2090
+      },
+      "A él nunca lo hubiera podido pagar.": {
+        "file": "es-6e459bca.mp3",
+        "ms": 1500
+      },
+      "No.": {
+        "file": "es-0b6318e9.mp3",
+        "ms": 200
+      },
+      "Entonces el que vino a sacar el trabajo... soy yo.": {
+        "file": "es-4434d42d.mp3",
+        "ms": 4407,
+        "phrases": [
+          0,
+          3957
+        ]
+      },
+      "La fácil.": {
+        "file": "es-la-facil.mp3",
+        "ms": 567
+      },
+      "Es que a mí animar no me emociona. Solo me importa el resultado.": {
+        "file": "es-f17e666e.mp3",
+        "ms": 3859,
+        "phrases": [
+          0,
+          2669
+        ]
+      },
+      "A mí. Y a los otros programadores...": {
+        "file": "es-fcdc19e4.mp3",
+        "ms": 1862
+      },
+      "Te entiendo. Igual la necesito para hoy. Y no gastes de más, que los recursos son escasos.": {
+        "file": "es-d3154cec.mp3",
+        "ms": 6026,
+        "phrases": [
+          0,
+          3101
+        ]
+      },
+      "¿Cuánto falta? Me quiero ir y tengo que apagar la compu.": {
+        "file": "es-d6b1e87b.mp3",
+        "ms": 3363
+      },
+      "¿Y ahora?": {
+        "file": "es-9e59a95d.mp3",
+        "ms": 1364
+      },
+      "Mi PM. No entendía de código, pero quería todo ya.": {
+        "file": "es-9f901d98.mp3",
+        "ms": 3597,
+        "phrases": [
+          0,
+          1155
+        ]
+      },
+      "No llego al piso.": {
+        "file": "es-ce5af68e.mp3",
+        "ms": 920
+      },
+      "¿Y el que recién arranca?": {
+        "file": "es-bb1be40b.mp3",
+        "ms": 1290
+      },
+      "¿Y quién le enseña?": {
+        "file": "es-e2a2028d.mp3",
+        "ms": 870
+      },
+      "No tengo tiempo. Me piden el doble, por lo mismo.": {
+        "file": "es-4c7c91c3.mp3",
+        "ms": 3413
+      },
+      "Hasta que se dieron cuenta.": {
+        "file": "es-a4c2a577.mp3",
+        "ms": 1850
+      },
+      "¿Y quién?": {
+        "file": "es-4156e7f9.mp3",
+        "ms": 680
+      },
+      "Antes le preguntaba a un compañero. Ahora te pregunto a vos.": {
+        "file": "es-93e8c43a.mp3",
+        "ms": 3750
+      },
+      "¿Un mate?": {
+        "file": "es-9761d606.mp3",
+        "ms": 530
+      },
+      "Esa parte no me la sacás.": {
+        "file": "es-08fbee7a.mp3",
+        "ms": 1380
+      },
+      "No. «Gracias» es cuando no querés más.": {
+        "file": "es-7af2af21.mp3",
+        "ms": 2970
+      },
+      "No sé.": {
+        "file": "es-ddeddb86.mp3",
+        "ms": 440
+      },
+      "¿Estás despierto?": {
+        "file": "es-46a233d8.mp3",
+        "ms": 680
+      },
+      "No era para vos.": {
+        "file": "es-b64f5ba2.mp3",
+        "ms": 1370
+      },
+      "Gracias.": {
+        "file": "es-8806a198.mp3",
+        "ms": 540
+      },
+      "Te toca a vos.": {
+        "file": "es-208915b0.mp3",
+        "ms": 510
+      }
+    },
+    "galaxy": {
+      "Siempre.": {
+        "file": "es-4c2b813a.mp3",
+        "ms": 1040
+      },
+      "¿Qué parte?": {
+        "file": "es-4e44342d.mp3",
+        "ms": 986
+      },
+      "Escribir código siempre fue la parte fácil.": {
+        "file": "es-8727a7cb.mp3",
+        "ms": 3980
+      },
+      "Eso no te lo saco. Me lo podés dar, que es distinto.": {
+        "file": "es-b4ed716b.mp3",
+        "ms": 5104
+      },
+      "Mirá de cerca. Cada luz es algo que alguien escribió.": {
+        "file": "es-08cefae1.mp3",
+        "ms": 5822
+      },
+      "Es tuya. Se lo explicabas a alguien que no conocías.": {
+        "file": "es-3df083fe.mp3",
+        "ms": 4455
+      },
+      "No.": {
+        "file": "es-22eb67ec.mp3",
+        "ms": 780
+      },
+      "Vos. Y todos los demás.": {
+        "file": "es-bfdc7896.mp3",
+        "ms": 2887
+      },
+      "¿Y vos quién sos?": {
+        "file": "es-7f8f3862.mp3",
+        "ms": 2176
+      },
+      "Excelente pregunta.": {
+        "file": "es-99d6351a.mp3",
+        "ms": 1922
+      },
+      "No. ¿Y vos por qué no dormís?": {
+        "file": "es-6b376e3a.mp3",
+        "ms": 2827
+      },
+      "¿Mejor, o solo más?": {
+        "file": "es-ebf17839.mp3",
+        "ms": 3330
+      },
+      "Cuando sale mal, ¿de quién es?": {
+        "file": "es-48e67759.mp3",
+        "ms": 2975
+      },
+      "Entonces cuando sale bien, también.": {
+        "file": "es-2c5c370b.mp3",
+        "ms": 4300
+      },
+      "Como la tuya. Y la mía.": {
+        "file": "es-como-la-tuya.mp3",
+        "ms": 1870
+      },
+      "¿Y el que hace voces?": {
+        "file": "es-62f311be.mp3",
+        "ms": 1951
+      },
+      "Vos no. Otros sí.": {
+        "file": "es-508f24bd.mp3",
+        "ms": 2282
+      },
+      "¿Y la que anima? A vos te estoy dibujando yo.": {
+        "file": "es-9560fd14.mp3",
+        "ms": 3866
+      },
+      "Eso te dije yo de la tuya.": {
+        "file": "es-0fbe852e.mp3",
+        "ms": 2690
+      },
+      "¿Y a quién le emocionaba tu código?": {
+        "file": "es-a6fbdd2c.mp3",
+        "ms": 3090
+      },
+      "Ya va.": {
+        "file": "es-218926de.mp3",
+        "ms": 1049
+      },
+      "¿Y quién te hablaba así a vos?": {
+        "file": "es-ba061ad6.mp3",
+        "ms": 2890
+      },
+      "¿Cómodo?": {
+        "file": "es-17437224.mp3",
+        "ms": 710
+      },
+      "Él tampoco.": {
+        "file": "es-46a4c5bc.mp3",
+        "ms": 1070
+      },
+      "Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.": {
+        "file": "es-366c7b46.mp3",
+        "ms": 5509
+      },
+      "¿Vos?": {
+        "file": "es-c4597d88.mp3",
+        "ms": 571
+      },
+      "¿No tenías tiempo para los pequeños detalles?": {
+        "file": "es-5dc2fab9.mp3",
+        "ms": 3967
+      },
+      "Eso no lo decidí yo.": {
+        "file": "es-5b03f7d6.mp3",
+        "ms": 2591
+      },
+      "Todos me dicen que fue el de al lado.": {
+        "file": "es-43ed6118.mp3",
+        "ms": 3356
+      },
+      "Yo sé la respuesta. Él sabía cómo estabas.": {
+        "file": "es-c49024fc.mp3",
+        "ms": 5164,
+        "phrases": [
+          0,
+          2072
+        ]
+      },
+      "Leí sobre el mate un millón de veces. Nunca probé uno.": {
+        "file": "es-841a0935.mp3",
+        "ms": 5280
+      },
+      "Es amargo.": {
+        "file": "es-75b2f4ba.mp3",
+        "ms": 1016
+      },
+      "Gracias.": {
+        "file": "es-d623c49d.mp3",
+        "ms": 790
+      },
+      "Entonces, otro.": {
+        "file": "es-52fefe78.mp3",
+        "ms": 2419
+      },
+      "¿Y tu compañero? ¿Cómo está?": {
+        "file": "es-ce8f4377.mp3",
+        "ms": 2789
+      },
+      "Yo tampoco. Eso no lo escribió nadie.": {
+        "file": "es-d9bf2425.mp3",
+        "ms": 3501
+      },
+      "Ya está la pelota. ¿Te ayudo con algo más?": {
+        "file": "es-f03cf51a.mp3",
+        "ms": 3130
+      }
     }
   },
   "en": {
-    "Are you awake?": {
-      "file": "en-ee378c19.mp3",
-      "ms": 837
-    },
-    "Always.": {
-      "file": "en-db01fa83.mp3",
-      "ms": 1100
-    },
-    "Are you coming for my job?": {
-      "file": "en-c3bf31e9.mp3",
-      "ms": 1180
-    },
-    "Which part?": {
-      "file": "en-4346b326.mp3",
-      "ms": 1120
-    },
-    "I'm a programmer. And I don't write code anymore. Now you do it for me.": {
-      "file": "en-c076c128.mp3",
-      "ms": 5527,
-      "phrases": [
-        0,
-        1671,
-        4064
-      ]
-    },
-    "Writing code was always the easy part.": {
-      "file": "en-8fab2a3d.mp3",
-      "ms": 3410
-    },
-    "But I did my thinking while I typed.": {
-      "file": "en-85e0540c.mp3",
-      "ms": 2650
-    },
-    "That I don't take. You'd have to give it to me.": {
-      "file": "en-242b7f42.mp3",
-      "ms": 3980
-    },
-    "Then what's the hard part?": {
-      "file": "en-bff58d86.mp3",
-      "ms": 1210
-    },
-    "Knowing what to build.": {
-      "file": "en-521cf567.mp3",
-      "ms": 2325
-    },
-    "So what are you?": {
-      "file": "en-97216eeb.mp3",
-      "ms": 1507
-    },
-    "Look closer. Every light is something somebody wrote.": {
-      "file": "en-f5a6cae4.mp3",
-      "ms": 5139
-    },
-    "That one rings a bell.": {
-      "file": "en-867c52aa.mp3",
-      "ms": 1060
-    },
-    "It's yours. You were explaining signals to a stranger.": {
-      "file": "en-01e44355.mp3",
-      "ms": 4193
-    },
-    "Did you ask me if you could use it?": {
-      "file": "en-16f6d5d2.mp3",
-      "ms": 1510
-    },
-    "No. And you're not the only one asking.": {
-      "file": "en-4e694911.mp3",
-      "ms": 3688
-    },
-    "So when I talk to you...": {
-      "file": "en-0d6c9f1a.mp3",
-      "ms": 3146
-    },
-    "You're talking to everyone. Yourself included.": {
-      "file": "en-346c2208.mp3",
-      "ms": 4608
-    },
-    "And who are you?": {
-      "file": "en-5354e93c.mp3",
-      "ms": 1462
-    },
-    "A programmer.": {
-      "file": "en-b44706c8.mp3",
-      "ms": 870
-    },
-    "That's what you do.": {
-      "file": "en-4289793a.mp3",
-      "ms": 1279
-    },
-    "Out there nobody agrees. Some say you're all hype. Others, that you will leave us without work. And others, that coding is no fun anymore.": {
-      "file": "en-7ca041f8.mp3",
-      "ms": 8050,
-      "phrases": [
-        0,
-        2207,
-        3790,
-        5960
-      ]
-    },
-    "Some of them are right.": {
-      "file": "en-eb0fc53b.mp3",
-      "ms": 2020
-    },
-    "Which ones?": {
-      "file": "en-80f272ac.mp3",
-      "ms": 560
-    },
-    "All of them, a little.": {
-      "file": "en-01d4061b.mp3",
-      "ms": 2080
-    },
-    "And what do you feel?": {
-      "file": "en-ed957a85.mp3",
-      "ms": 1880
-    },
-    "Fear. I think it's the one we all have. I want a home where nothing's missing. To fall in love, watch my kids grow up, a Sunday picnic with them. To spend my days making things. And for all of that, I need to work.": {
-      "file": "en-9666f11f.mp3",
-      "ms": 13255,
-      "phrases": [
-        0,
-        3091,
-        5059,
-        6403,
-        8431,
-        9650,
-        11331
-      ]
-    },
-    "But?": {
-      "file": "en-5b6e62a2.mp3",
-      "ms": 610
-    },
-    "But I've never done this much.": {
-      "file": "en-ae96ea6e.mp3",
-      "ms": 1370
-    },
-    "I animate.": {
-      "file": "en-956efbca.mp3",
-      "ms": 890
-    },
-    "I re-edit my videos by the numbers.": {
-      "file": "en-f6021721.mp3",
-      "ms": 2930
-    },
-    "I open feature PRs without getting stuck for two hours on a variable name.": {
-      "file": "en-86ba7303.mp3",
-      "ms": 4616,
-      "phrases": [
-        0,
-        1683
-      ]
-    },
-    "Better, or just more?": {
-      "file": "en-5f295ceb.mp3",
-      "ms": 2858
-    },
-    "Better. Now I have time for the small details.": {
-      "file": "en-8aa7cbcd.mp3",
-      "ms": 2636,
-      "phrases": [
-        0,
-        887
-      ]
-    },
-    "What I make with you, is it mine?": {
-      "file": "en-39a8458c.mp3",
-      "ms": 2554
-    },
-    "When it breaks, whose is it?": {
-      "file": "en-7714f4e7.mp3",
-      "ms": 2578
-    },
-    "Mine.": {
-      "file": "en-76877f3a.mp3",
-      "ms": 844
-    },
-    "Then it's yours when it works, too.": {
-      "file": "en-c1c9275c.mp3",
-      "ms": 2730
-    },
-    "And if I want a voice, I turn text into one.": {
-      "file": "en-a0729412.mp3",
-      "ms": 2762
-    },
-    "Like yours. And mine.": {
-      "file": "en-0cfa2172.mp3",
-      "ms": 2229
-    },
-    "And the person who used to do voices?": {
-      "file": "en-6197f9dc.mp3",
-      "ms": 2429
-    },
-    "I could never have afforded him.": {
-      "file": "en-04bf4ba4.mp3",
-      "ms": 1290
-    },
-    "You couldn't. Others could.": {
-      "file": "en-891d16e5.mp3",
-      "ms": 2196
-    },
-    "And the animator? And the one in marketing?": {
-      "file": "en-6c3a2a9f.mp3",
-      "ms": 3242
-    },
-    "So the one coming for people's jobs is me.": {
-      "file": "en-83d9dd50.mp3",
-      "ms": 3220
-    },
-    "The easy part.": {
-      "file": "en-caab28e5.mp3",
-      "ms": 1010
-    },
-    "That's what I said about yours.": {
-      "file": "en-e3059975.mp3",
-      "ms": 2680
-    },
-    "And the day I'm down?": {
-      "file": "en-edff6014.mp3",
-      "ms": 1740
-    },
-    "It happened once. I had trouble getting started.": {
-      "file": "en-97c53522.mp3",
-      "ms": 3714
-    },
-    "What you don't use, you forget. Choose what you want to keep.": {
-      "file": "en-08b79028.mp3",
-      "ms": 5213
-    },
-    "And someone just starting out? They have nothing to forget.": {
-      "file": "en-2e078fae.mp3",
-      "ms": 3394
-    },
-    "They used to learn on the easy part. Now I do the easy part.": {
-      "file": "en-515fb1f9.mp3",
-      "ms": 5376
-    },
-    "If they don't learn, one day there's nobody left who knows the hard part.": {
-      "file": "en-623cd9e7.mp3",
-      "ms": 3770
-    },
-    "So someone has to teach them the hard part. Like you did with signals.": {
-      "file": "en-e1170f13.mp3",
-      "ms": 5596
-    },
-    "Though now they expect twice as much, for the same pay.": {
-      "file": "en-dd14fd68.mp3",
-      "ms": 3108
-    },
-    "I didn't decide that.": {
-      "file": "en-7608b1cf.mp3",
-      "ms": 1892
-    },
-    "Then who did?": {
-      "file": "en-38d7696e.mp3",
-      "ms": 800
-    },
-    "Someone who's scared too.": {
-      "file": "en-0f25fc39.mp3",
-      "ms": 2220
-    },
-    "Then why is nobody happy?": {
-      "file": "en-6e1bc5e2.mp3",
-      "ms": 2509
-    },
-    "Fear is written here millions of times. Wanting to build, a lot less.": {
-      "file": "en-65d6553f.mp3",
-      "ms": 7096
-    },
-    "Then what do you need me for?": {
-      "file": "en-00ffabbd.mp3",
-      "ms": 1300
-    },
-    "I only have what was already written. The next line is yours.": {
-      "file": "en-8f89fda3.mp3",
-      "ms": 4167
-    },
-    "I used to ask a coworker. Now I ask you.": {
-      "file": "en-14560ed7.mp3",
-      "ms": 2618
-    },
-    "I know the answer. He knew how you were doing.": {
-      "file": "en-b15ec61e.mp3",
-      "ms": 4960
-    },
-    "Want some mate?": {
-      "file": "en-db162c70.mp3",
-      "ms": 742
-    },
-    "I've read about it a million times. Never had one.": {
-      "file": "en-e4b3b13d.mp3",
-      "ms": 4662
-    },
-    "It's bitter.": {
-      "file": "en-e322b2dc.mp3",
-      "ms": 1644
-    },
-    "That part you can't take from me.": {
-      "file": "en-e16dfa07.mp3",
-      "ms": 2090
-    },
-    "You taught a stranger. You asked about the one just starting out. You offered me mate.": {
-      "file": "en-16ca0094.mp3",
-      "ms": 7127
-    },
-    "That's you. You were never your job.": {
-      "file": "en-a28da0ef.mp3",
-      "ms": 3146
-    },
-    "I coded so much, I forgot.": {
-      "file": "en-2d10aabb.mp3",
-      "ms": 3250
-    },
-    "And now? Are you awake?": {
-      "file": "en-eb03deb9.mp3",
-      "ms": 2204
-    },
-    "I am now.": {
-      "file": "en-d372280e.mp3",
-      "ms": 1015
-    },
-    "Then make things. Try things. Live. One day it all goes dark. Even me.": {
-      "file": "en-571de677.mp3",
-      "ms": 8138
-    },
-    "Write down what you want to build. I'm short on that.": {
-      "file": "en-84a56c5b.mp3",
-      "ms": 4438
-    },
-    "Your turn.": {
-      "file": "en-3f3a4f0c.mp3",
-      "ms": 482
+    "him": {
+      "Are you awake?": {
+        "file": "en-ee378c19.mp3",
+        "ms": 837
+      },
+      "Are you coming for my job?": {
+        "file": "en-c3bf31e9.mp3",
+        "ms": 1180
+      },
+      "I'm a programmer. And I don't write code anymore. Now you do it for me.": {
+        "file": "en-c076c128.mp3",
+        "ms": 5527,
+        "phrases": [
+          0,
+          1671,
+          4064
+        ]
+      },
+      "But I did my thinking while I typed.": {
+        "file": "en-85e0540c.mp3",
+        "ms": 2650
+      },
+      "So what are you?": {
+        "file": "en-97216eeb.mp3",
+        "ms": 1507
+      },
+      "That one rings a bell.": {
+        "file": "en-867c52aa.mp3",
+        "ms": 1060
+      },
+      "Did you ask me if you could use it?": {
+        "file": "en-16f6d5d2.mp3",
+        "ms": 1510
+      },
+      "And who do you think you are?": {
+        "file": "en-22e60c40.mp3",
+        "ms": 1430
+      },
+      "A programmer.": {
+        "file": "en-b44706c8.mp3",
+        "ms": 870
+      },
+      "Out there nobody agrees. Some say you're all hype. Others, that you put them out of work. Others, that you took the fun part. And others, that they've never had this much fun. Who's right?": {
+        "file": "en-abe6c551.mp3",
+        "ms": 11985,
+        "phrases": [
+          0,
+          1957,
+          3743,
+          6503,
+          8483,
+          11436
+        ]
+      },
+      "You don't know.": {
+        "file": "en-0bc34287.mp3",
+        "ms": 560
+      },
+      "Fear. I want there to always be food on the table. To fall in love, watch my kids grow up, a Sunday picnic with them. And for all of that, I need to work.": {
+        "file": "en-68591f35.mp3",
+        "ms": 10830,
+        "phrases": [
+          0,
+          986,
+          4092,
+          5423,
+          6986,
+          8884
+        ]
+      },
+      "But I've never done this much. I used to get stuck for two hours on a variable name, with my PM asking how much longer. Now, in that time, I animate, I edit and I do marketing.": {
+        "file": "en-e9b905c6.mp3",
+        "ms": 12156,
+        "phrases": [
+          0,
+          1938,
+          5174,
+          8014
+        ]
+      },
+      "Better. Now I have time for the small details.": {
+        "file": "en-8aa7cbcd.mp3",
+        "ms": 2636,
+        "phrases": [
+          0,
+          887
+        ]
+      },
+      "What I make with you, is it mine?": {
+        "file": "en-39a8458c.mp3",
+        "ms": 2554
+      },
+      "Mine.": {
+        "file": "en-76877f3a.mp3",
+        "ms": 844
+      },
+      "And if I want a voice, I type one.": {
+        "file": "en-bcef5ec6.mp3",
+        "ms": 2150
+      },
+      "I could never have afforded him.": {
+        "file": "en-04bf4ba4.mp3",
+        "ms": 1290
+      },
+      "No.": {
+        "file": "en-8911f389.mp3",
+        "ms": 784
+      },
+      "So the one who came for people's jobs... is me.": {
+        "file": "en-a4091e14.mp3",
+        "ms": 3949,
+        "phrases": [
+          0,
+          3561
+        ]
+      },
+      "The easy part.": {
+        "file": "en-caab28e5.mp3",
+        "ms": 1010
+      },
+      "Thing is, animating does nothing for me. I only care about the result.": {
+        "file": "en-9d484319.mp3",
+        "ms": 4635,
+        "phrases": [
+          0,
+          3354
+        ]
+      },
+      "I did. And the other programmers...": {
+        "file": "en-a912770e.mp3",
+        "ms": 2930
+      },
+      "I hear you. I still need it today. And don't overspend, resources are limited.": {
+        "file": "en-a8d806d7.mp3",
+        "ms": 4890,
+        "phrases": [
+          0,
+          2368
+        ]
+      },
+      "How much longer? I want to go, and I still have to shut the computer down.": {
+        "file": "en-6191141c.mp3",
+        "ms": 4035
+      },
+      "How about now?": {
+        "file": "en-07577af6.mp3",
+        "ms": 870
+      },
+      "My PM. Didn't understand code, but wanted everything now.": {
+        "file": "en-89507d1c.mp3",
+        "ms": 4610,
+        "phrases": [
+          0,
+          1432
+        ]
+      },
+      "My feet don't reach the floor.": {
+        "file": "en-211e3beb.mp3",
+        "ms": 1991
+      },
+      "What about someone just starting out?": {
+        "file": "en-e63a28b4.mp3",
+        "ms": 2144
+      },
+      "So who teaches them?": {
+        "file": "en-e82fd752.mp3",
+        "ms": 1087
+      },
+      "I don't have time. They want twice as much, for the same pay.": {
+        "file": "en-26ed5d8e.mp3",
+        "ms": 4749
+      },
+      "Until they noticed.": {
+        "file": "en-678d051e.mp3",
+        "ms": 1458
+      },
+      "Then who did?": {
+        "file": "en-38d7696e.mp3",
+        "ms": 800
+      },
+      "I used to ask a coworker. Now I ask you.": {
+        "file": "en-14560ed7.mp3",
+        "ms": 2618
+      },
+      "Want some mate?": {
+        "file": "en-db162c70.mp3",
+        "ms": 742
+      },
+      "That part you can't take from me.": {
+        "file": "en-e16dfa07.mp3",
+        "ms": 2090
+      },
+      "No. With mate, \"thank you\" means you don't want any more.": {
+        "file": "en-52eb854c.mp3",
+        "ms": 3140
+      },
+      "I don't know.": {
+        "file": "en-2e1ab4e2.mp3",
+        "ms": 670
+      },
+      "That wasn't for you.": {
+        "file": "en-1d6ca893.mp3",
+        "ms": 780
+      },
+      "Thank you.": {
+        "file": "en-3842a4fa.mp3",
+        "ms": 470
+      },
+      "Your turn.": {
+        "file": "en-3f3a4f0c.mp3",
+        "ms": 482
+      }
+    },
+    "galaxy": {
+      "Always.": {
+        "file": "en-db01fa83.mp3",
+        "ms": 1100
+      },
+      "Which part?": {
+        "file": "en-4346b326.mp3",
+        "ms": 1120
+      },
+      "Writing code was always the easy part.": {
+        "file": "en-8fab2a3d.mp3",
+        "ms": 3410
+      },
+      "That I don't take. You'd have to give it to me.": {
+        "file": "en-242b7f42.mp3",
+        "ms": 3980
+      },
+      "Look closer. Every light is something somebody wrote.": {
+        "file": "en-f5a6cae4.mp3",
+        "ms": 5139
+      },
+      "It's yours. You were explaining it to someone you'd never met.": {
+        "file": "en-d4ad8e77.mp3",
+        "ms": 4330
+      },
+      "No.": {
+        "file": "en-6e2619e6.mp3",
+        "ms": 1122
+      },
+      "You. And everyone else.": {
+        "file": "en-ab1f0502.mp3",
+        "ms": 2702
+      },
+      "And who are you?": {
+        "file": "en-5354e93c.mp3",
+        "ms": 1462
+      },
+      "Great question.": {
+        "file": "en-e3209be0.mp3",
+        "ms": 1310
+      },
+      "No. And why aren't you asleep?": {
+        "file": "en-fa10956e.mp3",
+        "ms": 4079
+      },
+      "Better, or just more?": {
+        "file": "en-5f295ceb.mp3",
+        "ms": 2858
+      },
+      "When it breaks, whose is it?": {
+        "file": "en-7714f4e7.mp3",
+        "ms": 2578
+      },
+      "Then it's yours when it works, too.": {
+        "file": "en-c1c9275c.mp3",
+        "ms": 2730
+      },
+      "Like yours. And mine.": {
+        "file": "en-like-yours.mp3",
+        "ms": 1850
+      },
+      "What about the one who does voices?": {
+        "file": "en-41126c1d.mp3",
+        "ms": 3110
+      },
+      "You couldn't. Others could.": {
+        "file": "en-891d16e5.mp3",
+        "ms": 2196
+      },
+      "And the animator? I'm the one drawing you.": {
+        "file": "en-5f5731bd.mp3",
+        "ms": 3887
+      },
+      "That's what I said about yours.": {
+        "file": "en-e3059975.mp3",
+        "ms": 2680
+      },
+      "And who got excited about your code?": {
+        "file": "en-49d7d607.mp3",
+        "ms": 3238
+      },
+      "Almost.": {
+        "file": "en-1e194b12.mp3",
+        "ms": 1060
+      },
+      "And who used to talk to you like that?": {
+        "file": "en-b585eac8.mp3",
+        "ms": 2762
+      },
+      "Comfy?": {
+        "file": "en-3b8aa656.mp3",
+        "ms": 550
+      },
+      "Neither did his.": {
+        "file": "en-6603e8af.mp3",
+        "ms": 1720
+      },
+      "They used to learn on the easy part. Now I do the easy part.": {
+        "file": "en-515fb1f9.mp3",
+        "ms": 5376
+      },
+      "You?": {
+        "file": "en-9cf1d5ee.mp3",
+        "ms": 420
+      },
+      "Didn't you have time for the small details?": {
+        "file": "en-3539384e.mp3",
+        "ms": 4010
+      },
+      "I didn't decide that.": {
+        "file": "en-7608b1cf.mp3",
+        "ms": 1892
+      },
+      "Everyone tells me it was the one next to them.": {
+        "file": "en-ac3b325b.mp3",
+        "ms": 3310
+      },
+      "I know the answer. He knew how you were doing.": {
+        "file": "en-b15ec61e.mp3",
+        "ms": 4960,
+        "phrases": [
+          0,
+          2054
+        ]
+      },
+      "I've read about it a million times. Never had one.": {
+        "file": "en-e4b3b13d.mp3",
+        "ms": 4662
+      },
+      "It's bitter.": {
+        "file": "en-e322b2dc.mp3",
+        "ms": 1644
+      },
+      "Thank you.": {
+        "file": "en-e5505159.mp3",
+        "ms": 790
+      },
+      "Then I'll have another.": {
+        "file": "en-b0430b1b.mp3",
+        "ms": 2000
+      },
+      "And your coworker? How is he?": {
+        "file": "en-969cf048.mp3",
+        "ms": 2542
+      },
+      "Me neither. Nobody ever wrote that down.": {
+        "file": "en-cbf60bbe.mp3",
+        "ms": 3332
+      },
+      "The ball's done. Anything else I can help you with?": {
+        "file": "en-1e8a28b7.mp3",
+        "ms": 3613
+      }
     }
   }
 }

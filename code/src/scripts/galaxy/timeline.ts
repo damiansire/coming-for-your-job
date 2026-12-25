@@ -3,19 +3,17 @@
 // No minutes are written, because the pictures and the pauses between lines make any clock a guess.
 
 import { TALK, type Lang } from '../../content/galaxy-talk';
+import { silentMs } from './typing';
 import { clipOf } from './voice';
 
-/** A line with no recording counts as this long, so the line still moves on it. */
-const UNVOICED_MS = 3000;
-
-/** The part of the talk one line covers, from 0 to 1, and how long its voice takes to cover it. */
+/** The part of the talk one line covers, from 0 to 1, and how long its voice and the silence after it take to cover it. */
 export interface Stretch {
   readonly from: number;
   readonly to: number;
   readonly ms: number;
 }
 
-const lengthsIn = (lang: Lang): readonly number[] => TALK.map((beat) => clipOf(lang, beat.say[lang])?.ms ?? UNVOICED_MS);
+const lengthsIn = (lang: Lang): readonly number[] => TALK.map(({ who, say, rest }) => (clipOf(lang, who, say[lang])?.ms ?? silentMs(say[lang])) + rest);
 
 /** Where the line stands while this line is said. Before the first line nothing has gone by, after the last, all. */
 export function stretchOf(index: number, lang: Lang): Stretch {

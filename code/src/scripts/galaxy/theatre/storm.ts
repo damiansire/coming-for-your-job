@@ -7,7 +7,7 @@ import { standing, walking } from './gait';
 import type { Cloth, Form, Scene } from './pen';
 import { bar, between, box, from, herHand } from './props';
 import { clock, CRATE, plant } from './things';
-import { clamp, ease, hashed, mix, settle, sway, through, thrown } from './time';
+import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown } from './time';
 
 // ---------- Nobody agrees. They shout over his head ----------
 
@@ -353,4 +353,56 @@ const weighing: Scene = {
   }
 };
 
-export const STORM = { crowd, vanishing, dismissed, stamping, weighing };
+// ---------- And others have never had this much fun: she rides what comes at everybody ----------
+
+const RIDER: Look = { hair: 'long', hairCloth: ORANGE, shirt: { lit: 'paper', base: 'canary', shade: 'orange', least: 0.3 }, legs: DARK, shoes: PAPER, sleeve: 0.42 };
+
+const riding: Scene = {
+  lasts: 5,
+  told: 2.6,
+  best: 1.5,
+  draw(pen, t) {
+    const water = (x: number): number => 350 + Math.sin(x / 112 - t * 2.3) * 28 + Math.sin(x / 47 - t * 3.6) * 6;
+    const x = through(t, [0, 236], [1.1, 350], [2.4, 318], [3.6, 356], [5, 330]);
+    const slope = Math.atan2(water(x + 40) - water(x - 40), 80);
+    // Off the top of the best one, once.
+    const jump = Math.sin(clamp((t - 1.1) / 0.8) * Math.PI) * 40;
+    const on = (along: number, high: number): Point => ({ x: x + Math.cos(slope) * along + Math.sin(slope) * high, y: water(x) - 9 - jump + Math.sin(slope) * along - Math.cos(slope) * high });
+    pen.light({ at: { x: -0.4, y: -0.85 }, near: 0.66, rest: 0.34 });
+    pen.specks('water', 560, (index) => {
+      const row = index % 7;
+      const along = (((Math.floor(index / 7) * 9.6 - t * (178 - row * 13)) % 768) + 768) % 768 - 54;
+      return { x: along, y: water(along) + 4 + row * (13 + row * 1.4), size: mix(3.7, 1.4, row / 6) * clamp((along + 54) / 110) * clamp((714 - along) / 130), ink: row === 0 ? 'paper' : row % 2 === 0 ? 'canary' : 'pale' };
+    });
+    const size = 1.04;
+    const hips = on(-4, 74 + jump * 0.08);
+    const swings = sway(t, 0.7);
+    const cheers = swell(t, 1.05, 1.45, 2.3);
+    const her = body(
+      pen,
+      'her',
+      {
+        at: hips,
+        size,
+        turn: 0.44,
+        lean: 11 + (slope * 180) / Math.PI * 0.4 - cheers * 12,
+        head: { turn: 0.46, nod: -4 - cheers * 9, tilt: swings * 5, wind: 0.9 },
+        face: { eyes: mix(blink(t, 2), 0.06, ease(cheers, 0.4, 0.8)), look: { x: 0.7, y: 0.1 }, raise: 0.7, smile: 1, mouth: 0.8 * cheers },
+        near: { x: hips.x - 74, y: mix(hips.y - 74 + swings * 13, hips.y - 142, cheers), bend: { x: -0.2, y: 1 } },
+        far: { x: hips.x + 92, y: mix(hips.y - 84 - swings * 13, hips.y - 150, cheers), bend: { x: 0.2, y: 1 } },
+        nearFoot: { ...on(-42, 20), bend: { x: -0.5, y: -1 } },
+        farFoot: { ...on(40, 20), bend: { x: 1, y: -0.5 } }
+      },
+      RIDER
+    );
+    her.all();
+    pen.ribbon('board', [on(-86, 6), on(0, 2), on(88, 10)], 7.4, { lit: 'paper', base: 'paper', shade: 'pale', least: 0.3 }, {}, { pieces: 8 });
+    pen.specks('spray', 90, (index) => {
+      const life = (t * 1.5 + hashed(index)) % 1;
+      const start = on(-84, 0);
+      return { x: start.x - life * (50 + hashed(index + 0.3) * 120), y: Math.min(start.y - Math.sin(life * Math.PI) * (20 + hashed(index + 0.6) * 74) + life * 26, water(start.x) + 40), size: 3.2 * (1 - life), ink: index % 3 === 0 ? 'canary' : 'paper' };
+    });
+  }
+};
+
+export const STORM = { crowd, vanishing, dismissed, stamping, riding, weighing };

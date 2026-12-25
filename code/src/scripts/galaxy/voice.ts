@@ -2,7 +2,7 @@
 // The browser lets a page sound only after a touch, so the context is made by the first line, which a tap always asks for.
 
 import manifest from '../../content/galaxy-voices.json';
-import type { Lang } from '../../content/galaxy-talk';
+import type { Lang, Speaker } from '../../content/galaxy-talk';
 import { hashBetween } from '../core/seed';
 import type { Pace } from './typing';
 
@@ -13,10 +13,10 @@ export interface Clip {
   readonly phrases?: readonly number[];
 }
 
-const CLIPS: Readonly<Partial<Record<Lang, Readonly<Record<string, Clip>>>>> = manifest;
+const CLIPS: Readonly<Partial<Record<Lang, Readonly<Partial<Record<Speaker, Readonly<Record<string, Clip>>>>>>>> = manifest;
 
-/** The recording of exactly this text, or null when there is none. */
-export const clipOf = (lang: Lang, text: string): Clip | null => CLIPS[lang]?.[text] ?? null;
+/** The recording of exactly this text by whoever says it, or null when there is none. */
+export const clipOf = (lang: Lang, who: Speaker, text: string): Clip | null => CLIPS[lang]?.[who]?.[text] ?? null;
 
 export interface Voice {
   /** Sounds a clip, each phrase in its turn. onStart runs when it is really heard, and neither runs if another line took over meanwhile. */

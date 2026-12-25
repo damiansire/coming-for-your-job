@@ -3,7 +3,8 @@
 
 export const LANGS = ['en', 'es'] as const;
 export type Lang = (typeof LANGS)[number];
-export type Speaker = 'him' | 'galaxy';
+/** The actor does voices for a living, and has none here: what he says is only written. */
+export type Speaker = 'him' | 'galaxy' | 'actor';
 
 /**
  * What the stars are doing while a line is said.
@@ -12,37 +13,38 @@ export type Speaker = 'him' | 'galaxy';
  *   mine    the same place, on the one light he wrote
  *   face    the stars are him, looking back
  *   fear    the spiral again, with its lights turning red
- *   few     close enough to read the red: what people write about being afraid, and the few lights that are not fear
  *   bitter  the same face, one sip later
  *   smile   the same face, won over
  *   name    the stars set his name, and the talk is over
  */
-export type Sky = 'galaxy' | 'words' | 'mine' | 'face' | 'fear' | 'few' | 'bitter' | 'smile' | 'name';
+export type Sky = 'galaxy' | 'words' | 'mine' | 'face' | 'fear' | 'bitter' | 'smile' | 'name';
 
 /**
  * Where they are while a line is said. She takes him from each place to the next, and each has its own sky.
- *   home   on his planet
+ *   home   on his planet, at night
  *   aloft  over it, held by her
  *   deep   inside her, among everything people wrote
  *   storm  in what they say out there, and in what he feels about it
  *   high   up where it is clear, with everything he has made lately
  *   dusk   what all of that costs
  *   back   on his planet again, late
+ *   late   there too, once it is as dark as it was at the start
  */
-export type Place = 'home' | 'aloft' | 'deep' | 'storm' | 'high' | 'dusk' | 'back';
+export type Place = 'home' | 'aloft' | 'deep' | 'storm' | 'high' | 'dusk' | 'back' | 'late';
 
 /**
  * What happens to him when the line lands. Null leaves him to his own life.
  *   lap      her stars go round him once, and he goes up with them
  *   gust     every picture of what he tells goes by like wind, and takes him along
- *   drop     they go out under him, he falls, and they catch him
  *   run      they run under his feet and he does not get anywhere
- *   alone    they leave him
+ *   undrawn  for a moment he is only the dots he is drawn with
+ *   dark     he shuts the computer down, and every star that is not telling the end goes out with it
  */
-export type Gesture = 'startle' | 'offer' | 'hop' | 'lap' | 'gust' | 'drop' | 'run' | 'alone' | null;
+export type Gesture = 'startle' | 'offer' | 'hop' | 'lap' | 'gust' | 'run' | 'undrawn' | 'dark' | null;
 
-/** What the stars act out while he talks. The scenes are in scripts/galaxy/theatre. */
+/** What the stars act out while they talk. The scenes are in scripts/galaxy/theatre. */
 export type Picture =
+  | 'unsent'
   | 'sleeping'
   | 'tugging'
   | 'programmer'
@@ -50,29 +52,24 @@ export type Picture =
   | 'replaced'
   | 'asking'
   | 'talking'
-  | 'fitting'
   | 'crowd'
   | 'vanishing'
   | 'dismissed'
   | 'stamping'
+  | 'riding'
   | 'eating'
   | 'couple'
   | 'family'
   | 'picnic'
-  | 'making'
   | 'proud'
-  | 'animating'
-  | 'merging'
   | 'naming'
+  | 'hurrying'
+  | 'juggling'
   | 'voicing'
   | 'polished'
   | 'details'
-  | 'raining'
-  | 'offering'
-  | 'choosing'
   | 'opened'
   | 'weighing'
-  | 'wobbling'
   | 'studio'
   | 'running'
   | 'turning'
@@ -80,18 +77,46 @@ export type Picture =
   | 'sharing'
   | 'signing'
   | 'climbing'
-  | 'leaving'
   | 'unseen'
-  | 'editing'
+  | 'mouthing'
   | 'taking'
   | 'pressing'
-  | 'unbraced'
-  | 'awake';
+  | 'yawning'
+  | 'keeping'
+  | 'laughing'
+  | 'patting'
+  | 'rationing'
+  | 'waiting'
+  | 'throned'
+  | 'dangling'
+  | 'teaching'
+  | 'halfway'
+  | 'noticed'
+  | 'blaming'
+  | 'leaning'
+  | 'offering'
+  | 'reaching'
+  | 'returning'
+  | 'correcting'
+  | 'refilling'
+  | 'texting'
+  | 'shielding'
+  | 'bouncing'
+  | 'closing';
+
+/** What the stars show before the talk: his phone, with the first line written on it. */
+export const COVER: Picture = 'unsent';
 
 /** A piece of a line with its own picture. Null leaves the sky as it was. */
 export interface Phrase {
   readonly picture: Picture | null;
   readonly say: Readonly<Record<Lang, string>>;
+}
+
+/** While she takes her time: what the key that goes on asks for him, and what she answers whoever touches it. */
+export interface Waiting {
+  readonly ask: Readonly<Record<Lang, string>>;
+  readonly answer: Readonly<Record<Lang, string>>;
 }
 
 export interface Beat {
@@ -104,22 +129,24 @@ export interface Beat {
   /** Set when the line is told in pictures. Joined with spaces, the phrases are the line. */
   readonly phrases: readonly Phrase[] | null;
   readonly say: Readonly<Record<Lang, string>>;
+  /** Milliseconds of nothing after it. The key that goes on does not skip these: they are part of what is told. */
+  readonly rest: number;
+  readonly waiting: Waiting | null;
 }
 
 /** A line before it is known where it is said. */
 type Line = Omit<Beat, 'place'>;
 
-const beat = (who: Speaker, sky: Sky, en: string, es: string, gesture: Gesture = null, fear = 0): Line => ({ who, sky, gesture, fear, phrases: null, say: { en, es } });
+const beat = (who: Speaker, sky: Sky, en: string, es: string, gesture: Gesture = null, fear = 0): Line => ({ who, sky, gesture, fear, phrases: null, say: { en, es }, rest: 0, waiting: null });
 
 const phrase = (picture: Picture | null, en: string, es: string): Phrase => ({ picture, say: { en, es } });
 
 const WANTS: readonly Phrase[] = [
-  phrase(null, "Fear. I think it's the one we all have.", 'Miedo. Creo que es el que tenemos todos.'),
-  phrase('eating', "I want a home where nothing's missing.", 'Quiero que en casa no falte nada.'),
+  phrase('sleeping', 'Fear.', 'Miedo.'),
+  phrase('eating', 'I want there to always be food on the table.', 'Quiero que en casa no falte nada.'),
   phrase('couple', 'To fall in love,', 'Enamorarme,'),
   phrase('family', 'watch my kids grow up,', 'ver crecer a mis hijos,'),
   phrase('picnic', 'a Sunday picnic with them.', 'un domingo de picnic con ellos.'),
-  phrase('making', 'To spend my days making things.', 'Pasar mis días creando cosas.'),
   // Said over the last picture, standing still: it is what holds the rest up.
   phrase(null, 'And for all of that, I need to work.', 'Y para todo eso necesito trabajar.')
 ];
@@ -128,15 +155,31 @@ const WANTS: readonly Phrase[] = [
 const OUT_THERE: readonly Phrase[] = [
   phrase('crowd', 'Out there nobody agrees.', 'Afuera nadie se pone de acuerdo.'),
   phrase('vanishing', "Some say you're all hype.", 'Unos dicen que sos humo.'),
-  phrase('dismissed', 'Others, that you will leave us without work.', 'Otros, que nos vas a dejar sin trabajo.'),
-  phrase('stamping', 'And others, that coding is no fun anymore.', 'Y otros, que programar ya no es divertido.')
+  phrase('dismissed', 'Others, that you put them out of work.', 'Otros, que los dejaste sin trabajo.'),
+  phrase('stamping', 'Others, that you took the fun part.', 'Otros, que les sacaste la parte divertida.'),
+  phrase('riding', "And others, that they've never had this much fun.", 'Y otros, que nunca la pasaron tan bien.'),
+  phrase('weighing', "Who's right?", '¿Quién tiene razón?')
 ];
 
-/** A line of his, told in pictures. While he talks the stars draw what he says, always. */
+/** What he used to do with two hours, and what he does with them now. */
+const LATELY: readonly Phrase[] = [
+  phrase('proud', "But I've never done this much.", 'Pero nunca hice tanto.'),
+  phrase('naming', 'I used to get stuck for two hours on a variable name,', 'Antes me trababa dos horas con el nombre de una variable,'),
+  phrase('hurrying', 'with my PM asking how much longer.', 'y mi PM preguntando cuánto falta.'),
+  phrase('juggling', 'Now, in that time, I animate, I edit and I do marketing.', 'Ahora, en ese rato, animo, edito y hago marketing.')
+];
+
+/** A line told in pictures. While he talks the stars draw what he says, always. */
 const told = (sky: Sky, phrases: readonly Phrase[], gesture: Gesture = null, fear = 0): Line => {
   const join = (lang: Lang): string => phrases.map(({ say }) => say[lang]).join(' ');
-  return { who: 'him', sky, gesture, fear, phrases, say: { en: join('en'), es: join('es') } };
+  return { who: 'him', sky, gesture, fear, phrases, say: { en: join('en'), es: join('es') }, rest: 0, waiting: null };
 };
+
+/** The same line, said by somebody else: the stars go on drawing while she talks, or while somebody only moves his mouth. */
+const by = (who: Speaker, line: Line): Line => ({ ...line, who });
+
+/** A line that is left there for a while before anybody says anything else. */
+const then = (rest: number, line: Line, waiting: Waiting | null = null): Line => ({ ...line, rest, waiting });
 
 /** Everything they say in one place. */
 const at = (place: Place, lines: readonly Line[]): readonly Beat[] => lines.map((line) => ({ ...line, place }));
@@ -157,46 +200,29 @@ export const TALK: readonly Beat[] = [
     beat('galaxy', 'galaxy', 'Writing code was always the easy part.', 'Escribir código siempre fue la parte fácil.'),
     told('galaxy', [phrase('thinking', 'But I did my thinking while I typed.', 'Pero mientras tipeaba, pensaba.')], 'lap'),
     beat('galaxy', 'galaxy', "That I don't take. You'd have to give it to me.", 'Eso no te lo saco. Me lo podés dar, que es distinto.'),
-    told('galaxy', [phrase('choosing', "Then what's the hard part?", '¿Y cuál es la difícil?')]),
-    beat('galaxy', 'galaxy', 'Knowing what to build.', 'Saber qué hay que hacer.'),
     told('galaxy', [phrase('asking', 'So what are you?', '¿Y vos qué sos?')])
   ]),
   ...at('deep', [
     beat('galaxy', 'words', 'Look closer. Every light is something somebody wrote.', 'Mirá de cerca. Cada luz es algo que alguien escribió.'),
     beat('him', 'mine', 'That one rings a bell.', 'Esa me suena.'),
-    beat('galaxy', 'mine', "It's yours. You were explaining signals to a stranger.", 'Es tuya. Le explicabas signals a alguien que no conocías.'),
+    beat('galaxy', 'mine', "It's yours. You were explaining it to someone you'd never met.", 'Es tuya. Se lo explicabas a alguien que no conocías.'),
     told('mine', [phrase('opened', 'Did you ask me if you could use it?', '¿Y me preguntaste si la podías usar?')]),
-    beat('galaxy', 'mine', "No. And you're not the only one asking.", 'No. Y no sos el único que lo pregunta.'),
-    told('galaxy', [phrase('talking', 'So when I talk to you...', 'Entonces, cuando hablo con vos...')]),
-    beat('galaxy', 'face', "You're talking to everyone. Yourself included.", 'Hablás con todos. Con vos también.', 'startle'),
-    // The answer to this one comes at the end, once he has shown it.
+    beat('galaxy', 'mine', 'No.', 'No.'),
+    told('galaxy', [phrase('talking', 'And who do you think you are?', '¿Y quién te creés que sos?')]),
+    beat('galaxy', 'face', 'You. And everyone else.', 'Vos. Y todos los demás.', 'startle'),
     beat('galaxy', 'face', 'And who are you?', '¿Y vos quién sos?'),
-    told('face', [phrase('programmer', 'A programmer.', 'Programador.')]),
-    beat('galaxy', 'face', "That's what you do.", 'Eso es lo que hacés.')
+    told('face', [phrase('programmer', 'A programmer.', 'Programador.')])
   ]),
   ...at('storm', [
     told('fear', OUT_THERE, 'gust', 0.45),
-    beat('galaxy', 'fear', 'Some of them are right.', 'Algunos tienen razón.', null, 0.45),
-    told('fear', [phrase('weighing', 'Which ones?', '¿Cuáles?')], null, 0.45),
-    beat('galaxy', 'fear', 'All of them, a little.', 'Todos, un poco.', null, 0.5),
-    beat('galaxy', 'fear', 'And what do you feel?', '¿Y vos qué sentís?', null, 0.55),
-    told('fear', WANTS, null, 0.9),
-    beat('galaxy', 'fear', 'But?', '¿Pero?', null, 0.9)
+    beat('galaxy', 'fear', 'Great question.', 'Excelente pregunta.', null, 0.45),
+    beat('him', 'fear', "You don't know.", 'No sabés.', null, 0.45),
+    beat('galaxy', 'fear', "No. And why aren't you asleep?", 'No. ¿Y vos por qué no dormís?', null, 0.55),
+    told('fear', WANTS, null, 0.9)
   ]),
   ...at('high', [
     // What he gains comes first and the red goes down with it. What it costs comes after, and from there the red only climbs.
-    told('fear', [phrase('proud',"But I've never done this much.", 'Pero nunca hice tanto.')], 'hop', 0.3),
-    told('fear', [phrase('animating', 'I animate.', 'Animo.')], 'hop', 0.3),
-    told('fear', [phrase('editing', 'I re-edit my videos by the numbers.', 'Reedito mis videos mirando las estadísticas.')], null, 0.3),
-    told(
-      'fear',
-      [
-        phrase('merging', 'I open feature PRs', 'Envío PR de features'),
-        phrase('naming', 'without getting stuck for two hours on a variable name.', 'sin trabarme dos horas con el nombre de una variable.')
-      ],
-      null,
-      0.25
-    ),
+    told('fear', LATELY, 'hop', 0.25),
     beat('galaxy', 'fear', 'Better, or just more?', '¿Mejor, o solo más?', null, 0.25),
     told(
       'fear',
@@ -211,57 +237,90 @@ export const TALK: readonly Beat[] = [
     beat('galaxy', 'fear', 'When it breaks, whose is it?', 'Cuando sale mal, ¿de quién es?', null, 0.2),
     told('fear', [phrase('signing', 'Mine.', 'Mío.')], null, 0.15),
     beat('galaxy', 'fear', "Then it's yours when it works, too.", 'Entonces cuando sale bien, también.', null, 0.15),
-    told('fear', [phrase('voicing', 'And if I want a voice, I turn text into one.', 'Y si quiero una voz, la convierto desde un texto.')], null, 0.15),
+    told('fear', [phrase('voicing', 'And if I want a voice, I type one.', 'Y si quiero una voz, la escribo.')], null, 0.15),
     beat('galaxy', 'fear', 'Like yours. And mine.', 'Como la tuya. Y la mía.', 'startle', 0.2)
   ]),
   ...at('dusk', [
-    beat('galaxy', 'fear', 'And the person who used to do voices?', '¿Y el que hacía voces?', null, 0.25),
+    beat('galaxy', 'fear', 'What about the one who does voices?', '¿Y el que hace voces?', null, 0.25),
     told('fear', [phrase('studio', 'I could never have afforded him.', 'A él nunca lo hubiera podido pagar.')], null, 0.3),
-    beat('galaxy', 'fear', "You couldn't. Others could.", 'Vos no. Otros sí.', null, 0.35),
+    then(2000, beat('galaxy', 'fear', "You couldn't. Others could.", 'Vos no. Otros sí.', null, 0.35)),
+    // The same thing he asked her about his own line. There is no voice to hear it with.
+    by('actor', told('fear', [phrase('mouthing', 'Did you ask me what it cost?', '¿Y me preguntaste cuánto salía?')], null, 0.35)),
+    beat('him', 'fear', 'No.', 'No.', null, 0.35),
+    beat('galaxy', 'fear', "And the animator? I'm the one drawing you.", '¿Y la que anima? A vos te estoy dibujando yo.', 'undrawn', 0.35),
     // The first question of the talk, turned around: this time it is him who came for the job.
-    beat('galaxy', 'fear', 'And the animator? And the one in marketing?', '¿Y el que animaba? ¿Y el de marketing?', null, 0.35),
-    told('fear', [phrase('taking', "So the one coming for people's jobs is me.", 'Entonces el que vino a sacar el trabajo soy yo.')], null, 0.4),
+    told('fear', [phrase('taking', "So the one who came for people's jobs...", 'Entonces el que vino a sacar el trabajo...'), phrase(null, 'is me.', 'soy yo.')], null, 0.4),
     beat('galaxy', 'fear', 'Which part?', '¿Qué parte?', null, 0.4),
     told('fear', [phrase('pressing', 'The easy part.', 'La fácil.')], null, 0.4),
-    beat('galaxy', 'fear', "That's what I said about yours.", 'Eso te dije yo de la tuya.', null, 0.4),
-    beat('galaxy', 'fear', "And the day I'm down?", '¿Y el día que yo no ande?', 'drop', 0.4),
-    told('fear', [phrase('wobbling', 'It happened once. I had trouble getting started.', 'Pasó una vez. Me costó arrancar.')], null, 0.45),
-    beat('galaxy', 'fear', "What you don't use, you forget. Choose what you want to keep.", 'Lo que no usás, se olvida. Elegí qué no querés olvidar.', null, 0.45),
-    told('fear', [phrase('climbing', 'And someone just starting out? They have nothing to forget.', '¿Y el que recién arranca? Ese no tiene nada que olvidar.')], null, 0.5),
+    then(2000, beat('galaxy', 'fear', "That's what I said about yours.", 'Eso te dije yo de la tuya.', null, 0.4)),
+    // From here he asks for things the way he used to be asked, and does not hear himself.
+    told('fear', [phrase('yawning', "Thing is, animating does nothing for me.", 'Es que a mí animar no me emociona.'), phrase('keeping', 'I only care about the result.', 'Solo me importa el resultado.')], null, 0.35),
+    beat('galaxy', 'fear', 'And who got excited about your code?', '¿Y a quién le emocionaba tu código?', null, 0.35),
+    told('fear', [phrase('laughing', 'I did. And the other programmers...', 'A mí. Y a los otros programadores...')], null, 0.35),
+    told(
+      'fear',
+      [
+        phrase('patting', 'I hear you. I still need it today.', 'Te entiendo. Igual la necesito para hoy.'),
+        phrase('rationing', "And don't overspend, resources are limited.", 'Y no gastes de más, que los recursos son escasos.')
+      ],
+      null,
+      0.35
+    ),
+    then(5000, told('fear', [phrase('waiting', 'How much longer? I want to go, and I still have to shut the computer down.', '¿Cuánto falta? Me quiero ir y tengo que apagar la compu.')], null, 0.35), {
+      ask: { en: 'How about now?', es: '¿Y ahora?' },
+      answer: { en: 'Almost.', es: 'Ya va.' }
+    }),
+    // The same picture goes on: his chair has not finished growing.
+    told('fear', [phrase('waiting', 'How about now?', '¿Y ahora?')], null, 0.35),
+    beat('galaxy', 'fear', 'And who used to talk to you like that?', '¿Y quién te hablaba así a vos?', null, 0.4),
+    then(3000, told('fear', [phrase('hurrying', 'My PM.', 'Mi PM.'), phrase('throned', "Didn't understand code, but wanted everything now.", 'No entendía de código, pero quería todo ya.')], null, 0.4)),
+    by('galaxy', told('fear', [phrase('throned', 'Comfy?', '¿Cómodo?')], null, 0.4)),
+    told('fear', [phrase('dangling', "My feet don't reach the floor.", 'No llego al piso.')], null, 0.4),
+    then(1000, by('galaxy', told('fear', [phrase('dangling', 'Neither did his.', 'Él tampoco.')], null, 0.4))),
+    // What can be seen from up there.
+    told('fear', [phrase('climbing', 'What about someone just starting out?', '¿Y el que recién arranca?')], null, 0.5),
     beat('galaxy', 'fear', 'They used to learn on the easy part. Now I do the easy part.', 'Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.', null, 0.55),
-    told('fear', [phrase('leaving', "If they don't learn, one day there's nobody left who knows the hard part.", 'Si no aprende, un día no queda nadie que sepa lo difícil.')], null, 0.55),
-    beat('galaxy', 'fear', 'So someone has to teach them the hard part. Like you did with signals.', 'Lo difícil se lo tiene que enseñar alguien. Como vos con signals.', null, 0.55),
-    told('fear', [phrase('running', 'Though now they expect twice as much, for the same pay.', 'Aunque ahora esperan que haga el doble, por lo mismo.')], 'run', 0.6),
-    beat('galaxy', 'fear', "I didn't decide that.", 'Eso no lo decidí yo.', null, 0.65),
-    told('fear', [phrase('unseen', 'Then who did?', '¿Y quién?')], null, 0.65),
-    beat('galaxy', 'fear', "Someone who's scared too.", 'Alguien que también tiene miedo.', null, 0.7),
-    told('fear', [phrase('raining', 'Then why is nobody happy?', '¿Y por qué nadie está feliz?')], null, 0.7),
-    beat('galaxy', 'few', 'Fear is written here millions of times. Wanting to build, a lot less.', 'El miedo está escrito acá millones de veces. Las ganas, muchas menos.', 'alone', 1)
+    told('fear', [phrase('teaching', 'So who teaches them?', '¿Y quién le enseña?')], null, 0.55),
+    by('galaxy', told('fear', [phrase('teaching', 'You?', '¿Vos?')], null, 0.55)),
+    told('fear', [phrase('running', "I don't have time. They want twice as much, for the same pay.", 'No tengo tiempo. Me piden el doble, por lo mismo.')], 'run', 0.6),
+    // She has not forgotten what he said when he was up in the clear.
+    by('galaxy', told('fear', [phrase('halfway', "Didn't you have time for the small details?", '¿No tenías tiempo para los pequeños detalles?')], null, 0.65)),
+    told('fear', [phrase('noticed', 'Until they noticed.', 'Hasta que se dieron cuenta.')], null, 0.7),
+    beat('galaxy', 'fear', "I didn't decide that.", 'Eso no lo decidí yo.', null, 0.75),
+    told('fear', [phrase('unseen', 'Then who did?', '¿Y quién?')], null, 0.8),
+    by('galaxy', told('fear', [phrase('blaming', 'Everyone tells me it was the one next to them.', 'Todos me dicen que fue el de al lado.')], null, 0.9))
   ]),
   ...at('back', [
-    told('face', [phrase('fitting', 'Then what do you need me for?', '¿Y para qué me necesitás?')]),
-    beat('galaxy', 'face', 'I only have what was already written. The next line is yours.', 'Yo solo tengo lo que ya se escribió. Lo que sigue lo escribís vos.'),
     told('face', [phrase('turning', 'I used to ask a coworker. Now I ask you.', 'Antes le preguntaba a un compañero. Ahora te pregunto a vos.')]),
-    beat('galaxy', 'face', 'I know the answer. He knew how you were doing.', 'Yo sé la respuesta. Él sabía cómo estabas.'),
+    // Nothing melts from here to the mate: it is one look at an empty chair.
+    then(3000, by('galaxy', told('face', [phrase('turning', 'I know the answer.', 'Yo sé la respuesta.'), phrase('leaning', 'He knew how you were doing.', 'Él sabía cómo estabas.')]))),
     told('face', [phrase('offering', 'Want some mate?', '¿Un mate?')], 'offer'),
-    beat('galaxy', 'face', "I've read about it a million times. Never had one.", 'Leí sobre el mate un millón de veces. Nunca probé uno.'),
+    by('galaxy', told('face', [phrase('reaching', "I've read about it a million times. Never had one.", 'Leí sobre el mate un millón de veces. Nunca probé uno.')])),
     beat('galaxy', 'bitter', "It's bitter.", 'Es amargo.'),
     beat('him', 'smile', "That part you can't take from me.", 'Esa parte no me la sacás.', 'hop'),
-    beat(
-      'galaxy',
-      'smile',
-      'You taught a stranger. You asked about the one just starting out. You offered me mate.',
-      'Le enseñaste a alguien que no conocías. Preguntaste por el que recién arranca. Me convidaste un mate.'
-    ),
-    beat('galaxy', 'smile', "That's you. You were never your job.", 'Ese sos vos. Nunca fuiste tu trabajo.'),
-    told('smile', [phrase('unbraced', 'I coded so much, I forgot.', 'Programé tanto que me olvidé.')], 'hop'),
-    beat('galaxy', 'smile', 'And now? Are you awake?', '¿Y ahora? ¿Estás despierto?'),
-    told('smile', [phrase('awake', 'I am now.', 'Ahora sí.')], 'hop'),
-    beat('galaxy', 'smile', 'Then make things. Try things. Live. One day it all goes dark. Even me.', 'Entonces creá. Probá. Viví, que un día se apaga todo. Hasta yo.'),
-    beat('galaxy', 'smile', "Write down what you want to build. I'm short on that.", 'Escribí las ganas. De eso tengo poco.'),
+    by('galaxy', told('smile', [phrase('returning', 'Thank you.', 'Gracias.')])),
+    told('smile', [phrase('correcting', 'No. With mate, "thank you" means you don\'t want any more.', 'No. «Gracias» es cuando no querés más.')]),
+    by('galaxy', told('smile', [phrase('refilling', "Then I'll have another.", 'Entonces, otro.')])),
+    beat('galaxy', 'face', 'And your coworker? How is he?', '¿Y tu compañero? ¿Cómo está?'),
+    beat('him', 'face', "I don't know.", 'No sé.'),
+    beat('galaxy', 'galaxy', 'Me neither. Nobody ever wrote that down.', 'Yo tampoco. Eso no lo escribió nadie.')
+  ]),
+  ...at('late', [
+    // The bed of the first line, and the same words. This time they are not for her.
+    then(200, told('galaxy', [phrase('texting', 'Are you awake?', '¿Estás despierto?')])),
+    by('galaxy', told('galaxy', [phrase('texting', 'Always.', 'Siempre.')])),
+    told('galaxy', [phrase('shielding', "That wasn't for you.", 'No era para vos.')]),
+    by('galaxy', told('galaxy', [phrase('bouncing', "The ball's done. Anything else I can help you with?", 'Ya está la pelota. ¿Te ayudo con algo más?')])),
+    then(2500, told('galaxy', [phrase('closing', 'Thank you.', 'Gracias.')], 'dark')),
     beat('him', 'name', 'Your turn.', 'Te toca a vos.')
   ])
 ];
+
+/** Everything somebody has to say out loud, each with whose voice it is. The actor's line is not here: he has lost his. */
+export const SPOKEN: readonly { readonly who: Exclude<Speaker, 'actor'>; readonly say: Readonly<Record<Lang, string>> }[] = TALK.flatMap(({ who, say, waiting }) => {
+  const answer = waiting ? [{ who: 'galaxy', say: waiting.answer } as const] : [];
+  return who === 'actor' ? answer : [{ who, say }, ...answer];
+});
 
 /** What the lights turn out to be, up close. Ordinary things in the page's language, and the Japanese he lives in. */
 export const WRITTEN: Readonly<Record<Lang, readonly string[]>> = {
@@ -275,23 +334,16 @@ export const WRITTEN: Readonly<Record<Lang, readonly string[]>> = {
   ]
 };
 
-/**
- * What the red lights say up close, and the few that say something else. Nobody is quoted: it is what people write about
- * this in public, put in other words. One by one, so each can be read: the red around them says how many more there are.
- */
-export const FEARS: Readonly<Record<Lang, readonly string[]>> = {
-  en: ['is there room for a junior?', 'here we go with the AI psychosis again?', 'they said the same last year', 'now I only review', 'I should learn a trade'],
-  es: ['¿habrá lugar para un junior?', 'otra vez estamos con la psicosis de la IA?', 'lo mismo dijeron el año pasado', 'ahora solo reviso', 'mejor aprendo un oficio']
-};
-export const HOPES: Readonly<Record<Lang, readonly string[]>> = {
-  en: ['never done this much', 'it worked today', 'look what I built'],
-  es: ['nunca hice tanto', 'hoy me salió', 'mirá lo que armé']
+/** What he would keep doing even if she did it faster: the first lights around his name, over the line that asks for more. */
+export const KEEPS: Readonly<Record<Lang, readonly string[]>> = {
+  en: ['pouring mate', 'coding by hand, sometimes', 'teaching someone'],
+  es: ['cebar mate', 'programar a mano, a veces', 'enseñarle a alguien']
 };
 
 /** The one light that is his. */
 export const HIS_LINE = 'computed(() => ...)';
 
-/** The line on the last screen where whoever is reading writes what they want to build, and what the page answers. */
+/** The line on the last screen where whoever is reading writes what they would keep doing, and what the page answers. */
 export interface WishCopy {
   readonly label: string;
   readonly placeholder: string;
@@ -311,12 +363,10 @@ export interface WishCopy {
 }
 
 export interface PageCopy {
-  /** In the heart of the galaxy before anybody has said a word. */
-  readonly invitation: string;
   readonly role: string;
   /** The link to /talks/. */
   readonly talks: string;
-  /** Under the star that starts the talk. */
+  /** Under the star that starts the talk: it sends the first line, which waits on his phone. */
   readonly play: string;
   /** Starts over. Its own key, because nothing else on the last screen may. */
   readonly again: string;
@@ -337,17 +387,16 @@ export interface PageCopy {
 
 export const COPY: Readonly<Record<Lang, PageCopy>> = {
   en: {
-    invitation: "Let's have an honest conversation...",
     role: 'Developer. I solve problems and make things.',
     talks: 'Talks',
-    play: 'Touch to start',
+    play: 'Send',
     again: 'Play Again',
     home: 'Back to the start',
     contact: 'Write to me on LinkedIn',
     feedback: 'Open a PR or leave a suggestion',
     wish: {
-      label: 'Leave your message for posterity',
-      placeholder: '[ I want to build... ]',
+      label: 'What would you keep doing, even if AI did it faster?',
+      placeholder: "[ I'd still... ]",
       send: 'Leave my star',
       empty: 'Write something first.',
       kept: "It's one more star now. Only you can see it, in this browser.",
@@ -364,17 +413,16 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     poke: 'Poke Damián'
   },
   es: {
-    invitation: 'Tengamos una conversación sincera...',
     role: 'Developer. Resuelvo problemas y creo cosas.',
     talks: 'Charlas',
-    play: 'Tocá la estrella',
+    play: 'Enviar',
     again: 'Volver a jugar',
     home: 'Volver al principio',
     contact: 'Escribime por LinkedIn',
     feedback: 'Abrí un PR o dejá una sugerencia',
     wish: {
-      label: 'Dejá tu mensaje para la posteridad',
-      placeholder: '[ Escribí tus ganas... ]',
+      label: '¿Qué seguirías haciendo aunque la IA lo haga más rápido?',
+      placeholder: '[ Seguiría... ]',
       send: 'Dejar mi estrella',
       empty: 'Primero escribí algo.',
       kept: 'Ya es una estrella más. Solo la ves vos, en este navegador.',

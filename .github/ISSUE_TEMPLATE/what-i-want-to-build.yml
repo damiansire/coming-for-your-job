@@ -1,12 +1,12 @@
-name: What I want to build
+name: What I'd keep doing
 description: This is posted on GitHub under your username. If the community picks it, it goes into the talk's sky.
-title: What I want to build
+title: What I'd keep doing
 labels: [ganas]
 body:
   - type: textarea
     id: ganas
     attributes:
-      label: What I want to build
+      label: What I'd keep doing, even if AI did it faster
       description: This is posted on GitHub under your username. If the community picks it, it goes into the talk's sky.
     validations:
       required: true

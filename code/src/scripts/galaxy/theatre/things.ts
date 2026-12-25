@@ -146,3 +146,21 @@ export function word(pen: Pen, id: string, text: string, { x, y }: Point, high: 
     out += wideOf(letter);
   });
 }
+
+// ---------- The ball somebody draws until it moves ----------
+
+const BALL = 25;
+const BALL_FORM: Form = { box: { left: -BALL - 1, top: -BALL - 1, width: BALL * 2 + 2, height: BALL * 2 + 2 }, pieces: [{ d: disc(0, 0, BALL), cloth: { lit: 'paper', base: 'orange', shade: 'red', gain: 1.15, least: 0.4 } }] };
+
+/** The ball with its two eyes, this flat from hitting something and looking this way. */
+export function ball(pen: Pen, id: string, at: Point, size: number, flat = 0, look: Point = { x: 0, y: 0 }, open = 1): void {
+  pen.form(id, BALL_FORM, { ...at, size: Math.max(0.01, size), squash: 1 + flat * 0.7 });
+  for (const side of [-1, 1]) pen.dot(`${id}.eye-${side}`, at.x + (look.x * 9 + side * 6) * size, at.y + (look.y * 6 - 4) * size, 3.3 * size * mix(0.4, 1, open), 'over');
+}
+
+/** The question everybody in a hurry asks, as the mark at its end. */
+export function question(pen: Pen, id: string, { x, y }: Point, high: number, until: number, ink: Ink = 'orange'): void {
+  const hook: readonly Point[] = [[-0.26, -0.72], [-0.16, -0.96], [0.08, -1], [0.27, -0.8], [0.2, -0.56], [0.02, -0.42], [0, -0.22]].map(([over = 0, down = 0]) => ({ x: x + over * high, y: y + down * high }));
+  pen.line(`${id}.hook`, hook, { ink, size: until > 0 ? high * 0.075 : 0, apart: high * 0.12, until: clamp(until * 1.2) });
+  pen.dot(`${id}.dot`, x, y, until > 0.85 ? high * 0.085 : 0, ink);
+}
