@@ -429,4 +429,98 @@ const picnic: Scene = {
   }
 };
 
-export const WANTS = { eating, couple, family, picnic };
+// ---------- To spend his days making things: one line, and it is alive before he has finished it ----------
+
+const BOAT_AT: Point = { x: 452, y: 338 };
+const steadyDraw = (t: number): number => through(t, [0.05, 0], [0.7, 0.3], [1.9, 0.72], [2.2, 0.8]);
+const BIRDS = [
+  { x: 560, y: 96, size: 1.15 },
+  { x: 372, y: 74, size: 0.95 },
+  { x: 474, y: 34, size: 0.8 }
+] as const;
+/** When each of them comes off the mast. */
+const born = (bird: number): number => 1.75 + bird * 0.42;
+const making: Scene = {
+  lasts: 6.4,
+  told: 3.3,
+  best: 3.2,
+  heard: [cue(0.1, 'pencil', { take: 2 }), cue(2.2, 'wave', { level: 0.7 }), ...BIRDS.map((_, index) => cue(born(index), 'note', { take: [4, 6, 8][index] ?? 4, level: 0.8 }))],
+  draw(pen, t) {
+    const size = 1.2;
+    const draws = steadyDraw(t);
+    const lives = ease(t, 2.2, 3);
+    const legs = standing(128, FLOOR, size, 17);
+    const scribble = 1 - ease(t, 2.1, 2.5);
+    const tip: Point = { x: 236 + sway(t, 1.4) * 9 * scribble, y: mix(188, 262, 1 - scribble) + sway(t, 2.1) * 12 * scribble };
+    pen.light({ at: { x: 420, y: 190 }, reach: mix(190, 420, clamp(t / 2.4)), near: 0.55, rest: 0.3, ink: 'paper' });
+    floor(pen, 'floor', FLOOR + 5, 170, 150);
+    const him = body(
+      pen,
+      'him',
+      {
+        ...legs,
+        at: { x: legs.at.x + 4 * scribble, y: legs.at.y + breath(t) * 1.5 },
+        size,
+        turn: 0.48,
+        lean: mix(-4, 5, scribble),
+        head: { turn: 0.54, nod: through(t, [0, 6], [0.8, 4], [1.6, -8], [2.6, -14], [4.6, -10]), tilt: through(t, [0, 0], [1.8, 4], [3.4, -4], [5, 3]) },
+        face: { eyes: Math.min(blink(t, 2), mix(1, 0.94, scribble)), look: { x: 0.8, y: through(t, [0, 0.4], [1.2, 0.2], [2, -0.6], [3, -0.7], [4.4, 0]) }, smile: mix(0.3, 1, ease(t, 0.8, 2)), raise: mix(0.1, 0.8, ease(t, 1, 2)) },
+        near: { x: legs.at.x - 42, y: legs.at.y - 6 },
+        far: { x: tip.x - 26, y: tip.y + 26, bend: { x: 0.2, y: 1 }, turn: -20 }
+      },
+      HIM
+    );
+    him.legs();
+    him.torso();
+    him.head();
+    him.nearArm();
+    pen.ribbon('pencil', [{ x: tip.x - 46, y: tip.y + 46 }, { x: tip.x - 7, y: tip.y + 8 }], 5.6, { lit: 'canary', base: 'canary', shade: 'orange', least: 0.4 }, {}, { cut: true, pieces: 3, fine: 1.4 });
+    pen.ribbon('pencil.point', [{ x: tip.x - 6, y: tip.y + 7 }, tip], (along) => mix(5, 1, along), PAPER, {}, { cut: true, pieces: 3, fine: 1.6 });
+    him.farArm();
+
+    // What he draws fills up and is there.
+    const fills = ease(t, 2.05, 3);
+    // One stroke: it goes down to the sea, makes a boat, goes up its mast and lets a bird go. What it has drawn already moves.
+    const sea = (x: number): number => 366 + Math.sin(x * 0.045 - t * 2.4) * 7 * mix(0.55, 1, lives);
+    const drift = lives * (sway(t, 0.13) * 16);
+    const rocks = ((sway(t, 0.42) * 6 * lives) / 180) * Math.PI;
+    const onBoard = (x: number, y: number): Point => ({
+      x: BOAT_AT.x + drift + x * Math.cos(rocks) - y * Math.sin(rocks),
+      y: BOAT_AT.y + (sea(BOAT_AT.x) - 366) * 0.8 + x * Math.sin(rocks) + y * Math.cos(rocks)
+    });
+    const water = (from0: number, to: number): readonly Point[] => Array.from({ length: 9 }, (_, step) => mix(from0, to, step / 8)).map((x) => ({ x, y: sea(x) }));
+    const boat: readonly Point[] = [onBoard(-76, 0), onBoard(-56, 30), onBoard(46, 30), onBoard(74, 0), onBoard(0, 0), onBoard(-4, -118), onBoard(-46, -14), onBoard(0, -14), onBoard(3, -112), onBoard(62, -16), onBoard(4, -14), onBoard(2, -128)];
+    pen.ribbon('boat.hull', [onBoard(-68, 6), onBoard(-48, 17), onBoard(44, 17), onBoard(68, 6)], (along) => 6 + 9 * Math.sin(Math.PI * clamp(along * 0.86 + 0.07)), ORANGE, { shown: fills }, { pieces: 8 });
+    pen.ribbon('boat.sail-a', [onBoard(-7, -112), onBoard(-26, -20)], (along) => 1 + 17 * along, PAPER, { shown: fills }, { cut: true, pieces: 5 });
+    pen.ribbon('boat.sail-b', [onBoard(7, -106), onBoard(32, -20)], (along) => 1 + 24 * along, { lit: 'paper', base: 'canary', shade: 'orange', least: 0.3 }, { shown: fills }, { cut: true, pieces: 5 });
+    const start: Point = { x: mix(tip.x, 244, ease(t, 2.1, 2.5)), y: mix(tip.y, 236, ease(t, 2.1, 2.5)) };
+    pen.line('stroke.sea', [start, { x: 216, y: 286 }, { x: 236, y: 344 }, ...water(262, 372)], { ink: 'canary', size: 3.3, apart: 5.4, until: clamp(draws / 0.26), shown: draws > 0 ? 1 : 0 });
+    pen.line('stroke.boat', boat, { ink: 'paper', size: 3.4, apart: 5.4, until: clamp((draws - 0.24) / 0.46) });
+    pen.line('stroke.far-sea', water(524, 654), { ink: 'canary', size: 3.3, apart: 5.4, until: ease(t, 1.7, 2.3) });
+    // The birds: they come off the top of the mast one after another.
+    BIRDS.forEach((bird, index) => {
+      const leaves = born(index);
+      const life = clamp((t - leaves) / 2.6);
+      const eased = 1 - (1 - life) ** 2;
+      const mast = onBoard(2, -128);
+      const place: Point = {
+        x: mix(mast.x, bird.x, eased) + Math.sin(eased * 5 + index) * 22 * (1 - eased) + sway(t, 0.2, index * 0.4) * 9 * eased,
+        y: mix(mast.y, bird.y, eased) + sway(t, 0.31, index * 0.3) * 7 * eased
+      };
+      const flap = Math.sin(t * 9 + index * 2) * mix(1, 0.6, eased);
+      const wide = bird.size * ease(t, leaves, leaves + 0.4);
+      pen.line(
+        `bird-${index}`,
+        [
+          { x: place.x - 34 * wide, y: place.y - (10 + flap * 17) * wide },
+          { x: place.x - 15 * wide, y: place.y - (14 + flap * 8) * wide },
+          { x: place.x, y: place.y },
+          { x: place.x + 15 * wide, y: place.y - (14 + flap * 8) * wide },
+          { x: place.x + 34 * wide, y: place.y - (10 + flap * 17) * wide }
+        ],
+        { ink: index === 1 ? 'canary' : 'paper', size: t < leaves ? 0 : 3.3, apart: 5 }
+      );
+    });
+  }
+};
+export const WANTS = { eating, couple, family, picnic, making };

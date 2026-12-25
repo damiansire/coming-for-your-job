@@ -5,7 +5,7 @@ import { blink, body, breath, COWORKER, HIM, ORANGE, SKIN, type Stance } from '.
 import { behind, chair, DESK_Y, floor, FLOOR, office, seatedAt, sitting } from './desk';
 import { cue } from './heard';
 import type { Pen, Scene, State } from './pen';
-import { between, hand, herHand, mate, sideLaptop, steam, thermos, type HandPose } from './props';
+import { hand, herHand, mate, sideLaptop, steam, thermos, type HandPose } from './props';
 import { clamp, ease, fall, mix, settle, sway, swell, through } from './time';
 
 // ---------- He used to ask somebody else ----------

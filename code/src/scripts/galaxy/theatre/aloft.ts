@@ -7,7 +7,7 @@ import { cue } from './heard';
 import type { Scene } from './pen';
 import { between, hand, herHand, sideLaptop } from './props';
 import { glint, ring } from './things';
-import { clamp, ease, mix, settle, sway, swell, through } from './time';
+import { clamp, ease, mix, settle, sway, swell } from './time';
 
 // ---------- He thought while he typed: every key sends up a light, and the lights end up being an idea ----------
 

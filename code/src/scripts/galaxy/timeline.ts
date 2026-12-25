@@ -13,7 +13,7 @@ export interface Stretch {
   readonly ms: number;
 }
 
-const lengthsIn = (lang: Lang): readonly number[] => TALK.map(({ who, say, rest }) => (clipOf(lang, who, say[lang])?.ms ?? silentMs(say[lang])) + rest);
+const lengthsIn = (lang: Lang): readonly number[] => TALK.map(({ who, say, rest, air }) => (clipOf(lang, who, say[lang])?.ms ?? silentMs(say[lang])) + rest + air);
 
 /** Where the line stands while this line is said. Before the first line nothing has gone by, after the last, all. */
 export function stretchOf(index: number, lang: Lang): Stretch {

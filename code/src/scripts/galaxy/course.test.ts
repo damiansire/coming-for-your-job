@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TALK, type Place } from '../../content/galaxy-talk';
+import { STAGED } from './theatre';
 import { GROUND, isOnTheGround, lapAt, legTo, middleOf, overHisHead, PLACES, solesOf, spreadOf, stanceAt, windAt, type Ground, type Leg, type Stance } from './course';
 
 /** Where he stands on each screen, as the page lays it out. */
 const SCREENS: readonly (readonly [string, Ground & { readonly width: number; readonly height: number }])[] = [
-  ['an ultrawide', { width: 3396, height: 1355, home: { x: 2749, y: 1096 }, heart: { x: 1302, y: 610 }, him: 488, right: 0.98 }],
+  ['an ultrawide', { width: 3396, height: 1355, home: { x: 2536, y: 1096 }, heart: { x: 1400, y: 623 }, him: 488, right: 1.42 }],
   ['a laptop', { width: 1663, height: 875, home: { x: 1345, y: 709 }, heart: { x: 649, y: 402 }, him: 315, right: 0.67 }],
   ['a tablet', { width: 820, height: 1180, home: { x: 668, y: 1081 }, heart: { x: 410, y: 425 }, him: 260, right: 0.24 }],
   ['a phone', { width: 390, height: 844, home: { x: 295, y: 759 }, heart: { x: 195, y: 304 }, him: 186, right: 0.17 }],
@@ -21,6 +22,8 @@ const framesOf = ({ seconds }: Leg): readonly number[] => Array.from({ length: M
 
 /** Every place of the talk, in order. One he came back to would be here twice. */
 const VISITED = TALK.map(({ place }) => place).filter((place, line, all) => place !== all[line - 1]);
+/** Nobody takes him to this one. He finds out that he is in it. */
+const FOUND: Place = 'office';
 const LEGS: readonly (readonly [Place, Place, Leg])[] = VISITED.flatMap((to, stop) => {
   const from = VISITED[stop - 1];
   const leg = legTo(to);
@@ -29,10 +32,24 @@ const LEGS: readonly (readonly [Place, Place, Leg])[] = VISITED.flatMap((to, sto
 const CHANNELS = ['aside', 'up', 'into', 'size', 'lean', 'sunk', 'held', 'hand', 'adrift'] as const satisfies readonly (keyof Stance)[];
 
 describe('the journey', () => {
-  it('goes through every place once, and somebody takes him to each', () => {
+  it('goes through every place once, and somebody takes him to each but one', () => {
     expect(VISITED).toHaveLength(new Set(VISITED).size);
     expect([...VISITED].sort()).toEqual(Object.keys(PLACES).sort());
-    expect(LEGS).toHaveLength(VISITED.length - 1);
+    expect(LEGS.map(([, to]) => to)).toEqual(VISITED.slice(1).filter((place) => place !== FOUND));
+  });
+
+  it('does not move him where he finds out that he is, and only the sky changes', () => {
+    const before = VISITED[VISITED.indexOf(FOUND) - 1] ?? FOUND;
+    expect(PLACES[FOUND].stance).toEqual(PLACES[before].stance);
+    expect(PLACES[FOUND].wind).toEqual(PLACES[before].wind);
+    expect(PLACES[FOUND].sky).not.toBe(PLACES[before].sky);
+    // The colour comes out of the last picture before it, and it is all over the sky while that one is still being looked at.
+    const last = TALK[TALK.findIndex(({ place }) => place === FOUND) - 1]?.phrases?.at(-1)?.picture ?? null;
+    const [dawning, ...others] = Object.entries(STAGED).filter(([, { dawns }]) => dawns !== undefined);
+    expect(others).toEqual([]);
+    expect(dawning?.[0]).toBe(last);
+    const { dawns, lasts = 0 } = dawning?.[1] ?? {};
+    expect((dawns?.at ?? Infinity) + (dawns?.seconds ?? 0)).toBeLessThan(lasts);
   });
 
   it('starts and ends with him on his planet', () => {

@@ -42,8 +42,10 @@ export interface Carrier {
   belong(place: Place, room: Room): void;
   /** What he says takes more or less than it did, or the screen does. */
   fit(room: Room): void;
-  /** How she takes him to the next place, or null if it is where he already is. */
+  /** How she takes him to the next place, or null if it is where he already is or nobody takes him. */
   wayTo(place: Place): Route | null;
+  /** He was in this place all along, and the sky has just said so. */
+  find(place: Place): void;
   /** Everything about where he is goes back to how it is before the talk. */
   relay(): void;
   /** How far what he says is from where the stylesheet puts it, once he is where he belongs, and right now. */
@@ -262,6 +264,11 @@ export function createCarrier(crew: Crew): Carrier {
           delete stage.dataset['ride'];
         }
       };
+    },
+    find(here) {
+      if (here === place) return;
+      place = here;
+      crew.entered(here);
     },
     relay() {
       screen = null;

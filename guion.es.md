@@ -31,7 +31,7 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 20 | La galaxia | Roja al 45%. La espiral, con sus luces poniéndose rojas | Excelente pregunta. |
 | 21 | Él | Roja al 45%. La espiral, con sus luces poniéndose rojas | No sabés. |
 | 22 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | No. ¿Y vos por qué no dormís? |
-| 23 | Él | Roja al 90%. Él en la cama, despierto: del teléfono sale una luz hacia el cielo · Todos alrededor de la mesa, y él sirve de la olla · Dos que juntan la frente · Él camina con sus hijos: crecen a cada paso, y a él se le pone blanco el pelo · Bajo un árbol, hace volar a su hijo | Miedo. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. Y para todo eso necesito trabajar. |
+| 23 | Él | Roja al 90%. Él en la cama, despierto: del teléfono sale una luz hacia el cielo · Todos alrededor de la mesa, y él sirve de la olla · Dos que juntan la frente · Él camina con sus hijos: crecen a cada paso, y a él se le pone blanco el pelo · Bajo un árbol, hace volar a su hijo · Dibuja un barco en el aire, y el barco navega | Miedo. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. ¡Y pasar mis días creando cosas increíbles! Y para todo eso necesito trabajar. |
 | 24 | Él | Roja al 25%. Lo que hace se apila bajo sus pies, y él salta arriba · Dos horas pensando el nombre de una variable · Su PM por encima del hombro de él, con el teléfono en la oreja, preguntando · Él hace malabares con la pelota que dibujó, un pedazo de película y un megáfono | Pero nunca hice tanto. Antes me trababa dos horas con el nombre de una variable, y mi PM preguntando cuánto falta. Ahora, en ese rato, animo, edito y hago marketing. |
 | 25 | La galaxia | Roja al 25%. La espiral, con sus luces poniéndose rojas | ¿Mejor, o solo más? |
 | 26 | Él | Roja al 20%. Él le echa el aliento a una piedra gris y la frota hasta que brilla · Él le pone con una pinza la luz a un faro chiquito, al lado de los que nunca terminó | Mejor. Ahora tengo tiempo para los pequeños detalles. |
@@ -58,10 +58,10 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 47 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer. Después, 5 segundos de silencio. Mientras tanto la tecla «Siguiente» dice «¿Y ahora?», y le contesta «Ya va.» a quien la toque | ¿Cuánto falta? Me quiero ir y tengo que apagar la compu. |
 | 48 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer | ¿Y ahora? |
 | 49 | La galaxia | Roja al 40%. La espiral, con sus luces poniéndose rojas | ¿Y quién te hablaba así a vos? |
-| 50 | Él | Roja al 40%. Su PM por encima del hombro de él, con el teléfono en la oreja, preguntando · Un sillón enorme, de espaldas. Se da vuelta, y es él. Después, 3 segundos de silencio | Mi PM. No entendía de código, pero quería todo ya. |
-| 51 | La galaxia | Roja al 40%. Un sillón enorme, de espaldas. Se da vuelta, y es él | ¿Cómodo? |
+| 50 | Él | Roja al 40%. Su PM por encima del hombro de él, con el teléfono en la oreja, preguntando · Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color. Después, 3 segundos de silencio | Mi PM. No entendía de código, pero quería todo ya. |
+| 51 | La galaxia | Roja al 40%. Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color | ¿Cómodo? |
 | 52 | Él | Roja al 40%. En el sillón, sus pies se balancean y no llegan al piso | No llego al piso. |
-| 53 | La galaxia | Roja al 40%. En el sillón, sus pies se balancean y no llegan al piso. Después, 1 segundo de silencio | Él tampoco. |
+| 53 | La galaxia | Roja al 40%. En el sillón, sus pies se balancean y no llegan al piso. Después, 2 segundos de silencio | Él tampoco. |
 | 54 | Él | Roja al 50%. Desde el sillón mira para abajo: alguien joven salta, y no llega a una escalera que perdió los primeros escalones | ¿Y el que recién arranca? |
 | 55 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | Antes aprendía con lo fácil. Ahora lo fácil lo hago yo. |
 | 56 | Él | Roja al 55%. Alguien viejo le ofrece una llama a alguien joven, y se hace estrellas. La llama queda sobre la mano de él | ¿Y quién le enseña? |

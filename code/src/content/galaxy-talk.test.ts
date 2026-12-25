@@ -76,6 +76,14 @@ describe('the turn: he asks for things the way he used to be asked', () => {
   });
 });
 
+describe('the silences', () => {
+  it('gives whoever is listening the time to answer what she asks, before he does', () => {
+    const answeredAtOnce = TALK.filter(({ who, say, air }) => who === 'galaxy' && say.es.endsWith('?') && air === 0).map(({ say }) => say.es);
+    // The one she asks like a machine does. Nobody has to think about it.
+    expect(answeredAtOnce).toEqual(['Ya está la pelota. ¿Te ayudo con algo más?']);
+  });
+});
+
 describe('the voices (if this fails, the line needs a new recording: Damián records it)', () => {
   type Clips = Readonly<Record<string, { readonly file: string; readonly ms: number; readonly phrases?: readonly number[] }>>;
   const clipsOf: Readonly<Record<(typeof LANGS)[number], Readonly<Record<'him' | 'galaxy', Clips>>>> = voices;

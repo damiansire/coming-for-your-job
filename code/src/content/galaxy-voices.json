@@ -58,16 +58,17 @@
         "file": "es-091b74e7.mp3",
         "ms": 620
       },
-      "Miedo. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. Y para todo eso necesito trabajar.": {
-        "file": "es-6336006b.mp3",
-        "ms": 10170,
+      "Miedo. Quiero que en casa no falte nada. Enamorarme, ver crecer a mis hijos, un domingo de picnic con ellos. ¡Y pasar mis días creando cosas increíbles! Y para todo eso necesito trabajar.": {
+        "file": "es-7df22148.mp3",
+        "ms": 11937,
         "phrases": [
           0,
-          1080,
-          3130,
-          4650,
-          6390,
-          8430
+          826,
+          2868,
+          4285,
+          5989,
+          7808,
+          10124
         ]
       },
       "Pero nunca hice tanto. Antes me trababa dos horas con el nombre de una variable, y mi PM preguntando cuánto falta. Ahora, en ese rato, animo, edito y hago marketing.": {
@@ -431,16 +432,17 @@
         "file": "en-0bc34287.mp3",
         "ms": 560
       },
-      "Fear. I want there to always be food on the table. To fall in love, watch my kids grow up, a Sunday picnic with them. And for all of that, I need to work.": {
-        "file": "en-68591f35.mp3",
-        "ms": 10830,
+      "Fear. I want there to always be food on the table. To fall in love, watch my kids grow up, a Sunday picnic with them. And to spend my days making incredible things! And for all of that, I need to work.": {
+        "file": "en-fac31835.mp3",
+        "ms": 14280,
         "phrases": [
           0,
-          986,
-          4092,
-          5423,
-          6986,
-          8884
+          1000,
+          3836,
+          5201,
+          7077,
+          8587,
+          12298
         ]
       },
       "But I've never done this much. I used to get stuck for two hours on a variable name, with my PM asking how much longer. Now, in that time, I animate, I edit and I do marketing.": {

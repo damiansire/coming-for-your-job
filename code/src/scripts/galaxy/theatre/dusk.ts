@@ -1,7 +1,7 @@
 // What it costs, and who pays for it. The sun is going down: the light in these goes out, or comes from something small.
 
 import type { Point } from '../shapes';
-import { ANIMATOR, blink, body, BOY, breath, CANARY, DARK, HER, HIM, MANAGER, MASTER, ORANGE, PALE, PAPER, RED, SKIN, type Body, type Look } from './cast';
+import { ANIMATOR, blink, body, BOY, CANARY, DARK, HER, HIM, MANAGER, MASTER, ORANGE, PALE, PAPER, RED, SKIN, type Body, type Look } from './cast';
 import { floor, FLOOR } from './desk';
 import { footfalls, planted, running as runningLegs, standing, walking, type Going } from './gait';
 import { cue, cues, every } from './heard';
@@ -838,7 +838,9 @@ const throned: Scene = {
   lasts: 7,
   told: 4.9,
   best: 4.9,
-  heard: [...cues(every(DRUMS, 0, 2.7), 'fingers'), cue(2.9, 'creak', { take: 0 })],
+  heard: [...cues(every(DRUMS, 0, 2.7), 'fingers'), cue(2.9, 'creak', { take: 0 }), cue(3.85, 'lamp', { take: 1 })],
+  // As if somebody had turned the light on. It comes out of the chair, and he sees where he is.
+  dawns: { at: 3.85, seconds: 1.25, from: { x: 330, y: 200 } },
   draw(pen, t) {
     // From behind, and somebody's fingers on it. It turns once he has said who used to sit there.
     const turns = ease(t, 2.9, 3.9);

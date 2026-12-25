@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxOf, crosses, extentOf, fitBeside, slideAside } from './room';
+import { boxOf, crosses, dipUnder, extentOf, fitBeside, slideAside } from './room';
 
 const face = { at: { x: 744, y: 440 }, height: 720 };
 const INK = { left: -0.4, top: -0.45, width: 0.8, height: 0.92 };
@@ -80,5 +80,20 @@ describe('slideAside', () => {
 
   it('never moves towards what is in the way', () => {
     expect(slideAside(face, INK, balloon, GAP, { left: 600, right: 1600 }).at.x).toBe(face.at.x);
+  });
+});
+
+describe('dipUnder', () => {
+  const over = { left: 400, top: 300, width: 400, height: 70 };
+  const word = (left: number, top: number): { left: number; top: number; width: number; height: number } => ({ left, top, width: 120, height: 40 });
+
+  it('leaves words alone when nothing covers them', () => {
+    expect(dipUnder([word(100, 320), word(200, 400)], over, 10)).toBe(0);
+  });
+
+  it('takes every word that would be covered right under it, and no further', () => {
+    const words = [word(100, 330), word(330, 330), word(350, 370)];
+    const dip = dipUnder(words, over, 10);
+    expect(Math.min(...words.slice(1).map(({ top }) => top + dip))).toBe(over.top + over.height + 10);
   });
 });
