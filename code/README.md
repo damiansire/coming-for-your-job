@@ -13,7 +13,7 @@ https://damiansire.github.io/coming-for-your-job/.
   of the second it is at (`theatre/`): it moves people and things made of parts, and each star belongs to one part.
 - **Him:** an SVG character with springs and a mouth that follows the voice (`src/components/art/`, `src/scripts/cast/`).
 - **The voices:** one clip per line, recorded with Gemini TTS. The page plays them by exact text, so a changed line goes
-  quiet until it is recorded again, and a test says so.
+  quiet until it is recorded again, and a test says so. The voice actor's line is the only one without a clip, on purpose.
 - Reduced motion freezes the sky; the keyboard works; without JavaScript the page shows the whole talk as text.
 
 Tested only in headless Edge and Chromium. Real phones, Safari and Firefox are still to check: an issue from any of them

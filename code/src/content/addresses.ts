@@ -8,8 +8,8 @@ export interface Address {
   readonly path: string;
   readonly title: Readonly<Record<Lang, string>>;
   /**
-   * Made to be shared: whoever comes in comes for the question. It opens with the invitation already written and nothing
-   * about him, who is the answer at the end of the talk.
+   * Made to be shared: whoever comes in comes for the question. It opens with the first message already written and
+   * nothing about him, who is the answer at the end of the talk.
    */
   readonly isForSharing: boolean;
 }

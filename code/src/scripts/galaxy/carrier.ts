@@ -8,7 +8,7 @@ import { GROUND, isOnTheGround, lapAt, legTo, lookAt, middleOf, MIDDLE, overHisH
 import type { Grip } from './hand';
 import type { Point } from './shapes';
 import type { Tide } from './sky';
-import { SINKS, type Route } from './voyage';
+import type { Route } from './voyage';
 
 export interface Crew {
   readonly stage: HTMLElement;
@@ -50,11 +50,8 @@ export interface Carrier {
   offset(): { readonly rest: Point; readonly now: Point };
   /** Some of her stars go round him, and he goes up with them. */
   lap(): void;
-  /** They go out under him. He falls, and they catch him. */
-  drop(): void;
   /** They run under his feet, and he does not get anywhere. */
   run(): void;
-  leaveAlone(): void;
   /** Up and down for joy: from her hand if he is in it, or from his planet. */
   hop(): void;
   /** Something goes by and takes him along a little, to the right or to the left. At 1 it is all there is out there. */
@@ -68,6 +65,8 @@ const SETTLES_SECONDS = 0.9;
 /** How much of her hand goes past his feet in a second. */
 const FLOW = 0.17;
 const LAP_SECONDS = 1.9;
+/** How far down his planet goes, in his heights: enough for all of it to leave the screen, with its air. */
+const SINKS = 0.95;
 /** How much smaller his planet looks once it is out of sight. */
 const PLANET_SHRINKS = 0.5;
 const MAX_STEP = 0.05;
@@ -278,22 +277,10 @@ export function createCarrier(crew: Crew): Carrier {
         .to(swayed, { ...NOTHING, up: 0.13, lean: -6, duration: LAP_SECONDS * 0.5, ease: 'sine.inOut' }, 0)
         .to(swayed, { ...NOTHING, duration: LAP_SECONDS * 0.6, ease: 'sine.inOut' }, LAP_SECONDS * 0.5);
     },
-    drop() {
-      act()
-        .to(swayed, { held: -1, duration: 0.18, ease: 'power1.in' }, 0)
-        .call(() => kick({ sq: -3, rot: 60, head: -200, armFar: -320, armNear: 300, cap: 260 }), [], 0.22)
-        .to(swayed, { up: -0.42, lean: 11, duration: 0.5, ease: 'power2.in' }, 0.22)
-        .to(swayed, { held: 0.3, duration: 0.3, ease: 'power2.out' }, 0.55)
-        .call(() => kick({ sq: 4.6, head: 210, armFar: 200, armNear: -160, cap: -220 }), [], 0.74)
-        .to(swayed, { ...NOTHING, duration: 1.5, ease: 'elastic.out(1, .62)' }, 0.86);
-    },
     run() {
       act()
         .to(hand, { flow: 5.5, duration: 0.7, ease: 'power2.in' }, 0)
         .to(swayed, { ...NOTHING, lean: -9, held: 1, duration: 0.7, ease: 'power2.inOut' }, 0);
-    },
-    leaveAlone() {
-      act().to(swayed, { ...NOTHING, held: -1, up: -0.08, size: -0.08, duration: 2.6, ease: 'sine.inOut' });
     },
     hop() {
       if (PLACES[place].stance.held === 0) {
@@ -321,8 +308,7 @@ export function createCarrier(crew: Crew): Carrier {
       const dt = Math.min(MAX_STEP, deltaMs / 1000);
       clock = time;
       flowed += dt * FLOW * hand.flow;
-      // The last ride moves him itself.
-      if (stage.dataset['ride'] === undefined || isTravelling) paint();
+      paint();
     }
   };
 }

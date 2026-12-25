@@ -3,7 +3,7 @@
 
 import type { Point } from '../shapes';
 import { breath, ORANGE, PALE, PAPER, type Body, type Stance } from './cast';
-import type { Pen } from './pen';
+import type { Pen, Veil } from './pen';
 import { bar, CODE_LINES } from './props';
 import { clamp, ease } from './time';
 
@@ -17,6 +17,14 @@ export function floor(pen: Pen, id: string, y: number, middle: number, wide: num
     const lost = 1 - Math.abs(along) ** 1.6;
     return { x: middle + along * wide * (1 + row * 0.05), y: y + row * 7, size: Math.max(0, lost * (1.5 - row * 0.34)) * shown, ink: 'pale' };
   });
+}
+
+/** Whoever is behind a table is not seen under it: what this draws ends where the table is. The veil there was comes back after. */
+export function behind(pen: Pen, y: number, draw: () => void, veil: Veil | null = null): void {
+  // The edge of something this big is a straight line.
+  pen.veil({ at: { x: 330, y: y - 20000 }, wide: 20000, tall: 20000, soft: 0.0003 });
+  draw();
+  pen.veil(veil);
 }
 
 // ---------- The desk ----------

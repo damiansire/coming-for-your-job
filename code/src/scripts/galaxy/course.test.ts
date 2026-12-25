@@ -40,7 +40,7 @@ describe('the journey', () => {
   });
 
   it('leaves his planet out of sight everywhere but over it', () => {
-    for (const place of VISITED.slice(2, -1)) expect(PLACES[place].stance.sunk).toBe(1);
+    for (const place of VISITED.slice(2, -2)) expect(PLACES[place].stance.sunk).toBe(1);
   });
 
   it('has a sky in every place where what is written can be read', () => {

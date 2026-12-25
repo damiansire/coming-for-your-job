@@ -34,7 +34,7 @@ const DESCRIPTION = 'Damián Sire, developer, has an honest conversation with a 
 const SHARE_IMAGE = new URL('og.png', HERE).href;
 /** The star that starts the talk. On the last screen it is also the one that takes away what a visitor writes. */
 const STAR = 'M0 -46 C5 -15 15 -5 46 0 C15 5 5 15 0 46 C-5 15 -15 5 -46 0 C-15 -5 -5 -15 0 -46Z';
-const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in front of a galaxy that says: Let's have an honest conversation...";
+const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a mate, next to a phone made of stars with a message he has not sent yet: Are you awake?';
 ---
 
 <!doctype html>
@@ -54,7 +54,7 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={SHARE_IMAGE_ALT} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#1F46C4" />
+    <meta name="theme-color" content="#0C1844" />
     <link rel="canonical" href={HERE} />
     <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${BASE}favicon-32.png`} type="image/png" sizes="32x32" />
@@ -64,7 +64,7 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   </head>
   <body>
     <Halftone />
-    <main class="stage" id="stage" data-sky="galaxy" data-shape="wide" data-at-once={address.isForSharing ? '' : undefined}>
+    <main class="stage" id="stage" data-sky="galaxy" data-shape="wide" data-night data-at-once={address.isForSharing ? '' : undefined}>
       <canvas class="sky" id="sky" aria-hidden="true"></canvas>
 
       <!-- How much of the talk has gone by, for whoever wants to know how much is left. Only while they talk. -->
@@ -87,7 +87,10 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
 
       <p class="vh" id="heard" aria-live="polite"></p>
       <div class="talk" aria-hidden="true">
+        <!-- Before the talk: what he has written to her on his phone, which the stars draw around it, and has not sent. -->
+        <p class="draft" id="draft" data-quiet hidden></p>
         <p class="galaxy-line" id="galaxy-line" data-quiet hidden></p>
+        <p class="unheard-line" id="unheard-line" data-quiet hidden></p>
         <div class="his-place" id="his-place"><p class="his-line" id="his-line" data-quiet hidden></p></div>
       </div>
 
@@ -149,14 +152,6 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
           <svg viewBox="-50 -38 100 76" aria-hidden="true" focusable="false"><path d="M-44 -13 L0 -13 L0 -34 L44 0 L0 34 L0 13 L-44 13Z"></path></svg>
           <span id="forward-label">{copy.forward}</span>
         </button>
-        <!-- His own hand, sleeve and all, showing what to do. Only while data-hint is on. -->
-        <svg class="hand" viewBox="-2 0 82 46" aria-hidden="true" focusable="false">
-          <path class="sleeve" d="M56 9 L78 6 L78 40 L56 36Z"></path>
-          <path class="ink-paper" d="M10 8 L34 8 L40 4 C54 3 61 11 61 23 C61 35 53 41 42 41 L32 41 C27 41 25 37 27 34 C23 33 22 28 25 27 C21 25 21 21 24 20 L10 20 C2 20 2 8 10 8Z"></path>
-          <path class="ln" d="M56 9 L78 6 L78 40 L56 36"></path>
-          <path class="ln" d="M10 8 L34 8 L40 4 C54 3 61 11 61 23 C61 35 53 41 42 41 L32 41 C27 41 25 37 27 34 C23 33 22 28 25 27 C21 25 21 21 24 20 L10 20 C2 20 2 8 10 8Z"></path>
-          <path class="ln ln-fine" d="M24 20 L35 20 M25 27 L36 27 M27 34 L36 34"></path>
-        </svg>
       </div>
 
       <!-- He has just said it is your turn. First, a line to write on: the star at its end is the one that started the talk,
@@ -207,8 +202,8 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     height: 100svh;
     min-height: 340px;
     overflow: hidden;
-    /* The one of the place where they are (course.ts). */
-    background: var(--sky, var(--blue));
+    /* The one of the place where they are (course.ts). It starts at night. */
+    background: var(--sky, var(--night));
     color: var(--paper);
     -webkit-user-select: none;
     user-select: none;
@@ -216,8 +211,7 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   }
   /* Whatever the sky is, it closes in with the red, and opens again while he says what he wants. */
   .stage::before { content: ""; position: absolute; inset: 0; background: var(--night); opacity: 0; }
-  .stage[data-sky="fear"]:is([data-picture="crowd"], [data-picture="vanishing"], [data-picture="dismissed"], [data-picture="stamping"], [data-picture="raining"])::before { opacity: .4; }
-  .stage[data-sky="few"]::before { opacity: .62; }
+  .stage[data-sky="fear"]:is([data-picture="crowd"], [data-picture="vanishing"], [data-picture="dismissed"], [data-picture="stamping"])::before { opacity: .4; }
   @media (prefers-reduced-motion: no-preference) {
     .stage { transition: background-color .5s ease-out; }
     .stage::before { transition: opacity .5s ease-out; }
@@ -298,6 +292,31 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     text-wrap: balance;
     pointer-events: none;
   }
+  /* Under the mouth of whoever moves it for nothing: what is read there is not heard. */
+  .unheard-line {
+    --w: min(calc(var(--scene-tall) * 1.2), 88vw);
+    position: absolute;
+    left: calc(var(--scene-x) - var(--w) / 2 + var(--aside, 0px));
+    top: calc(var(--scene-y) + var(--scene-tall) * .455);
+    width: var(--w);
+    font: 600 clamp(20px, calc(var(--scene-tall) * .062), 52px)/1.12 var(--f-sub);
+    font-stretch: 80%;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+  }
+  /* On his phone, in the line the stars leave for it (theatre/home.ts, LINE). Its cursor goes on blinking: it is not sent. */
+  .draft {
+    position: absolute;
+    left: calc(var(--scene-x) - var(--scene-tall) * .191);
+    top: calc(var(--scene-y) + var(--scene-tall) * .1455);
+    font: 500 calc(var(--scene-tall) * .0364)/1 var(--f-mono);
+    white-space: nowrap;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+  .draft::after { content: ""; display: inline-block; width: .5em; height: 1.15em; margin-left: .12em; background: var(--canary); vertical-align: -.2em; }
+  @media (prefers-reduced-motion: no-preference) { .draft::after { animation: blink 1.15s steps(1) infinite; } }
   /* While they talk there is only the talk. Who he is and where to find him wait for the last screen. */
   [data-aside] { transition: opacity .35s ease-out, visibility .35s; }
   .stage[data-talking] [data-aside] { opacity: 0; visibility: hidden; }
@@ -371,9 +390,15 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   @media (prefers-reduced-motion: no-preference) { .night-only { transition: opacity 1.6s ease-out; } }
   .figure { position: absolute; inset: 0 0 auto; height: var(--him); }
   .figure :global(.op-slot) { position: absolute; inset: 0; }
+  /* For a moment he is only the dots he is drawn with (stage.ts, undraw). Without mask-clip his arms would be cut at the edge of his box. */
+  .figure[data-undrawn] :global(.op-slot) {
+    --dot: calc(var(--him) * .021);
+    mask: radial-gradient(circle, #000 calc(var(--dot) * var(--dot-ink)), transparent calc(var(--dot) * var(--dot-ink) + 1px)) 0 0 / var(--dot) var(--dot);
+    mask-clip: no-clip;
+  }
   /* She has him: his shadow stays on the ground, and on the way nobody can grab him. What is written gets the outline that
      everything drawn on this page has, because it is over several colours in a row. */
-  .stage:is([data-aloft], [data-ride="day"], [data-ride="heart"], [data-ride="night"]) .figure :global(.op-shadow), .stage[data-aloft] .sign { visibility: hidden; }
+  .stage[data-aloft] :is(.sign, .figure :global(.op-shadow)) { visibility: hidden; }
   .stage[data-ride] :is(.sign, .figure :global(.op-hit)) { pointer-events: none; }
   .stage[data-ride] :is(.star, .quiet) { text-shadow: 1.5px 0 var(--over), -1.5px 0 var(--over), 0 1.5px var(--over), 0 -1.5px var(--over); }
 
@@ -421,7 +446,7 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
 
   /* ---------- The star that moves the talk on ---------- */
 
-  /* stage.ts says where: in the heart of the galaxy, under its words, or under whatever the stars are showing. */
+  /* stage.ts says where: on his phone before the talk, and from then on under whatever the stars are showing. */
   .steps {
     position: absolute;
     top: 0;
@@ -456,47 +481,24 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   .star:active path { scale: .78; transition: none; }
   /* Pressed, and waiting for the line to end. */
   .steps[data-hurried] .star--forward path { scale: .84; }
+  /* She is taking her time. The key says what he would, and answers whoever touches it. */
+  .steps[data-waiting] .star--forward span { margin-inline: -3em; }
+  .steps[data-answered] .star--forward span { color: var(--canary); }
   @media (prefers-reduced-motion: no-preference) {
-    .steps { transition: translate .5s cubic-bezier(.3, 1.25, .5, 1); }
+    /* They are not the star on his phone, so they do not travel from it: they show up where they stay. */
+    .star--step { animation: shows-up .35s .25s ease-out backwards; }
     .star:not(.star--step) svg { animation: call 1.9s ease-in-out infinite; }
     .steps[data-hurried] .star--forward svg { animation: waits .9s ease-in-out infinite; }
   }
+  @keyframes shows-up { from { opacity: 0; } }
   @keyframes waits { 50% { translate: 5px 0; } }
   @keyframes call { 50% { scale: 1.14; } }
 
-  /* The hand points at the star from its right, level with it, clear of its name and of the star that goes back. */
-  .hand {
-    position: absolute;
-    top: calc(8px + clamp(54px, 4.2vw, 88px) / 2);
-    left: calc(50% + clamp(54px, 4.2vw, 88px) * .3);
-    width: clamp(58px, 4.6vw, 96px);
-    max-width: none;
-    margin-top: calc(clamp(58px, 4.6vw, 96px) * -.17);
-    overflow: visible;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s ease-out;
-  }
-  .steps[data-hint] .hand { opacity: 1; }
-  /* His own blue would be lost on this sky. */
-  .sleeve { fill: var(--on-blue-2); }
-  @media (prefers-reduced-motion: no-preference) {
-    .steps[data-hint] .hand { animation: tap 1.7s ease-in-out infinite; }
-    .steps[data-hint] .star:not(.star--step) svg { animation: tapped 1.7s ease-in-out infinite; }
-  }
-  @keyframes tap { 0%, 100% { translate: 26px 0; } 42%, 50% { translate: 0 0; } }
-  @keyframes tapped { 0%, 38%, 100% { scale: 1; } 46% { scale: .8; } 62% { scale: 1.22; } 80% { scale: 1; } }
-
   /* ---------- The last screen ---------- */
 
-  /* Night falls for good. On the way here it does so behind the colours the sky draws, so nobody sees it change. His jacket
-     keeps the blue the sky had while they talked. */
-  .stage[data-night] { background: var(--night); }
-  @media (prefers-reduced-motion: no-preference) {
-    .stage[data-night] { transition-duration: 1.6s; }
-    .stage[data-ride], .stage[data-ride]::before { transition: none; }
-  }
-  /* His hair and his trousers are darker than this sky. The edge he gets while he is carried around, in blue. */
+  /* On the way from one place to another the sky draws its own change of colour. */
+  @media (prefers-reduced-motion: no-preference) { .stage[data-ride], .stage[data-ride]::before { transition: none; } }
+  /* At night his hair and his trousers are darker than the sky. The edge he gets while he is carried around, in blue. */
   .stage[data-night] .figure :global(.op-slot:not([data-grabbing], [data-turned]) :is(.op-front, .x-legs) .op-edge) { visibility: visible; stroke: var(--blue); }
 
   .after {
@@ -509,7 +511,7 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     gap: clamp(10px, 2svh, 28px);
     translate: -50% 0;
   }
-  .wish-label { display: block; font: 750 clamp(18px, 1.5vw, 34px)/1.15 var(--f-sub); font-stretch: 84%; }
+  .wish-label { display: block; font: 750 clamp(18px, 1.38vw, 34px)/1.15 var(--f-sub); font-stretch: 84%; text-wrap: balance; }
   /* A dotted line, which is where one writes on paper, made of the same dots that tie the lights up there. */
   .wish-line {
     position: relative;
@@ -597,10 +599,10 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     .stage[data-squeezed][data-answered] .his-line { transition: opacity .25s ease-out, visibility .25s; }
     .stage[data-squeezed][data-answered] .wish-next { transition-delay: .2s; }
     .wish[data-sent] .wish-star svg { animation: grow-back 1.5s ease-out; }
-    /* First the name, and what there is to do comes once it can be read. */
-    .after > *, .stage[data-sky="name"] .closing { animation: come-up .6s ease-out 1.1s backwards; }
-    .after > .after-keys { animation-delay: 1.45s; }
-    .stage[data-sky="name"] .closing { animation-delay: 1.8s; }
+    /* The stars are coming back on. First the name, and what there is to do comes once it can be read. */
+    .after > *, .stage[data-sky="name"] .closing { animation: come-up .6s ease-out 2.6s backwards; }
+    .after > .after-keys { animation-delay: 2.95s; }
+    .stage[data-sky="name"] .closing { animation-delay: 3.3s; }
   }
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes grow-back { 0%, 45% { scale: 0; } 75% { scale: 1.15; } 100% { scale: 1; } }
@@ -621,8 +623,8 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   .stage[data-squat] .wish-next :is(a, button) { min-height: 28px; line-height: 28px; }
   .stage[data-squat] .contact { font-size: 15px; }
   .stage[data-squat] .again { font-size: 14px; }
-  /* A small phone has room for what he says or for what can be done with a star, not for both. He goes first, and once somebody
-     has taken the turn he gives, he leaves them the place. */
+  /* A phone has room for what he says or for what can be done with a star, not for both. He goes first, and once somebody has
+     taken the turn he gives, he leaves them the place. */
   .stage[data-squeezed]:not([data-answered]) .wish-next { opacity: 0; visibility: hidden; }
   /* Bringing his balloon in leaves an opacity written on it, and this one has to win. */
   .stage[data-squeezed][data-answered] .his-line { opacity: 0 !important; visibility: hidden; }
@@ -653,7 +655,7 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
 
   /* ---------- With the face up, the galaxy speaks from beside it ---------- */
 
-  .stage[data-shape="wide"]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]) .galaxy-line {
+  .stage[data-shape="wide"]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]):not([data-caption]) .galaxy-line {
     --w: calc(var(--face-left) - var(--edge) * 2);
     left: var(--edge);
     font-size: clamp(27px, calc(var(--w) * .1), 84px);
@@ -665,6 +667,8 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     .stage[data-shape="wide"] .galaxy-line { font-size: 23px; }
     .stage[data-shape="wide"] .his-line { max-width: 200px; font-size: 13px; }
     .stage[data-shape="wide"] .after { --row: 40px; top: 36svh; left: var(--edge); width: 60vw; gap: 0; translate: none; }
+    /* In one line, and short of his balloon: a second one would push what is under it into the edge. */
+    .stage[data-shape="wide"] .wish-label { max-width: 55vw; font-size: clamp(14px, 2.2vw, 18px); }
     .stage[data-shape="wide"] .wish-text { height: 44px; }
     .stage[data-shape="wide"] .wish-note { margin-top: 5px; }
     .stage[data-shape="wide"] .wish-next :is(a, button) { min-height: 28px; line-height: 28px; }
@@ -679,7 +683,13 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     .stage[data-shape="wide"] .his-line[data-long] { width: 240px; max-width: 240px; font-size: 11.5px; }
   }
   /* With the bars of the browser on, what there is to do takes all of it. */
-  @media (max-height: 359px) { .stage[data-sky="name"][data-shape="wide"] .closing { display: none; } }
+  @media (max-height: 359px) {
+    .stage[data-sky="name"][data-shape="wide"] .closing { display: none; }
+    .stage[data-shape="wide"]:not([data-caption]) .galaxy-line { font-size: 20px; }
+    .stage[data-shape="wide"] .his-line[data-long] { width: 264px; max-width: 264px; font-size: 11px; line-height: 1.24; }
+    .stage[data-shape="wide"] .after { width: 63vw; }
+    .stage[data-shape="wide"] .wish-note { font-size: 12px; }
+  }
 
   /* ---------- Tall screens: he stands under the galaxy ---------- */
 
@@ -693,10 +703,10 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
     --feet: calc(var(--bar) + var(--him) * .16);
   }
   .stage[data-shape="tall"] .galaxy-line { --w: 84vw; font-size: clamp(25px, 7.2vw, 60px); }
-  .stage[data-shape="tall"]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]) .galaxy-line { top: 55svh; font-size: clamp(21px, 5.6vw, 48px); }
+  .stage[data-shape="tall"]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]):not([data-caption]) .galaxy-line { top: 55svh; font-size: clamp(21px, 5.6vw, 48px); }
   .stage[data-shape="tall"] .his-line { max-width: 62vw; }
   .stage[data-shape="tall"] .his-line[data-long] { max-width: 70vw; font-size: clamp(13px, calc(var(--him) * .055), 22px); }
-  .stage[data-squat]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]) .galaxy-line { top: 48svh; }
+  .stage[data-squat]:is([data-sky="face"], [data-sky="bitter"], [data-sky="smile"]):not([data-caption]) .galaxy-line { top: 48svh; }
   .stage[data-squat] .his-line { max-width: 72vw; font-size: 14px; }
   /* As wide as the screen lets it, so it stays low. It slides to the edge and its tail stays on him. */
   .stage[data-squat] .his-line[data-roomy] { --slide: 14px; right: var(--slide); max-width: calc(100vw - var(--slide) * 2); }
@@ -717,5 +727,25 @@ const SHARE_IMAGE_ALT = "Damián on a small orange planet, holding a mate, in fr
   .stage[data-shape="tall"] .closing { position: absolute; left: var(--edge); bottom: calc(var(--bar) + 18px); width: 42vw; font-size: clamp(13.5px, 2vw, 20px); }
   .stage[data-sky="name"][data-shape="tall"] .links { margin: 0; }
   /* What there is to do needs all of a screen this short. */
-  @media (max-height: 539px) { .stage[data-sky="name"][data-shape="tall"] .closing { display: none; } }
+  @media (max-height: 599px) { .stage[data-sky="name"][data-shape="tall"] .closing { display: none; } }
+
+  /* ---------- While the stars act out what she says, it goes under them ---------- */
+
+  .stage[data-caption] .galaxy-line {
+    --w: min(calc(var(--scene-tall) * 1.5), 88vw);
+    left: calc(var(--scene-x) - var(--w) / 2 + var(--aside, 0px));
+    top: calc(var(--scene-y) + var(--scene-tall) * .455);
+    margin-top: 0;
+    font-size: clamp(20px, calc(var(--scene-tall) * .066), 56px);
+    line-height: 1.12;
+    text-align: center;
+  }
+  .stage[data-caption] .galaxy-line[data-roomy] { font-size: clamp(18px, calc(var(--scene-tall) * .054), 46px); }
+  /* The narrowest phones have room for one line between the drawing and what he says. */
+  @media (max-width: 340px) { .stage[data-caption] .galaxy-line:is(*, [data-roomy]) { font-size: 16px; } }
+  /* On its side a phone has the keys next to it. It is no wider than what there is up to them (stage.ts, starPlace). */
+  @media (max-height: 499px) {
+    .stage[data-shape="wide"][data-caption] .galaxy-line { --w: min(calc(var(--scene-tall) * 1.5), calc(58vw - 102px)); }
+    .stage[data-shape="wide"] .unheard-line { --w: min(calc(var(--scene-tall) * 1.2), calc(58vw - 102px)); }
+  }
 </style>

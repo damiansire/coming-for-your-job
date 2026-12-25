@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TALK, type Picture } from '../../../content/galaxy-talk';
+import { COVER, TALK, type Picture } from '../../../content/galaxy-talk';
 import { STAGED } from './index';
 import type { Pen, Scene } from './pen';
 
@@ -45,9 +45,9 @@ const LONG_LOOK = 14;
 /** Farther than this from one frame to the next, in scene units, nobody sees it move: it is here and then it is there. */
 const LEAP = 48;
 
-const asked = new Set(TALK.flatMap(({ phrases }) => phrases?.flatMap(({ picture }) => (picture === null ? [] : [picture])) ?? []));
+const asked = new Set([COVER, ...TALK.flatMap(({ phrases }) => phrases?.flatMap(({ picture }) => (picture === null ? [] : [picture])) ?? [])]);
 
-it('has a scene for everything he tells, and none that nobody asks for', () => {
+it('has a scene for everything they tell and for the first screen, and none that nobody asks for', () => {
   expect(Object.keys(STAGED).sort()).toEqual([...asked].sort());
 });
 

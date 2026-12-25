@@ -4,8 +4,10 @@
 const WEIGHT = { letter: 1, space: 0.5, comma: 6, stop: 10 } as const;
 /** However slow the voice, a line that crawls reads as a page that hangs. */
 const SLOWEST_LETTER_MS = 85;
-/** With no voice to follow. */
-export const SILENT_LETTER_MS = 36;
+/** With no voice to follow: a letter, and the share of stops and commas that comes with it. */
+const SILENT_LETTER_MS = 36 * 1.6;
+/** How long a line takes that nobody has said out loud. */
+export const silentMs = (text: string): number => text.length * SILENT_LETTER_MS;
 
 function weigh(character: string, isLast: boolean): number {
   if (character === ' ') return WEIGHT.space;

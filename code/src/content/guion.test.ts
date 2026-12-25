@@ -7,8 +7,9 @@ describe('the script at the root (if this fails, run npm run guion)', () => {
     const rows = guion(lang)
       .split('\n')
       .filter((line) => /^\| \d+ \|/.test(line));
-    expect(rows).toHaveLength(TALK.length);
-    rows.forEach((line, index) => expect(line.endsWith(`| ${TALK[index]?.say[lang] ?? ''} |`)).toBe(true));
+    // The first one is what there is on the screen before anybody says anything.
+    expect(rows).toHaveLength(TALK.length + 1);
+    rows.slice(1).forEach((line, index) => expect(line.endsWith(`| ${TALK[index]?.say[lang] ?? ''} |`)).toBe(true));
   });
 
   it.each(LANGS)('is the file in the repository (%s)', async (lang) => {

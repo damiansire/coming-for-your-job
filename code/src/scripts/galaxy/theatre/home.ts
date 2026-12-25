@@ -1,85 +1,181 @@
 // The first thing he asks her, awake in the middle of the night, and what he came to ask.
 
 import type { Point } from '../shapes';
-import { blink, body, breath, HIM, ORANGE, PAPER, STANDING } from './cast';
+import { blink, body, breath, HIM, ORANGE, PALE, PAPER, SKIN, STANDING, type Face } from './cast';
 import { codeUp, DESK_Y, floor, FLOOR, KEYS, office, seatedAt, sitting } from './desk';
-import type { Cloth, Scene } from './pen';
+import type { Cloth, Pattern, Pen, Scene } from './pen';
 import { herHand, LAPTOP, sideLaptop } from './props';
-import { clamp, ease, mix, settle, sway, swell, through, thrown } from './time';
+import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown } from './time';
+
+// ---------- Before the talk: his phone, with the first line on it. He has not sent it ----------
+
+/** His phone, upright in the middle of the picture. The page makes the picture as big as it takes to read what is on it. */
+export const PHONE = { width: 230, height: 400 } as const;
+/** Where the star that sends it waits. */
+export const SEND: Point = { x: 330, y: 356 };
+/** Where he writes. The page puts the words there (index.astro, .draft). */
+const LINE = { left: 236, right: 424, y: 284, half: 23 } as const;
+const CORNER = 32;
+const BEZEL = 8;
+
+const BODY: Cloth = { lit: 'paper', base: 'paper', shade: 'pale', flat: 0.8, least: 0.34 };
+const GLASS: Cloth = { lit: 'pale', base: 'pale', shade: 'pale', flat: 0.9, gain: 0.34, least: 0.03 };
+
+/** Half of how wide a phone is at some place along it: its corners are round. */
+function phoneHalf(along: number): number {
+  const end = Math.min(along, 1 - along) * PHONE.height;
+  return PHONE.width / 2 - (end < CORNER ? CORNER - Math.sqrt(CORNER ** 2 - (CORNER - end) ** 2) : 0);
+}
+const phoneCloth: Pattern = (along, across) => {
+  const fromEnd = Math.min(along, 1 - along) * PHONE.height;
+  const fromSide = (1 - Math.abs(across)) * phoneHalf(along);
+  return Math.min(fromEnd, fromSide) < BEZEL ? BODY : GLASS;
+};
+
+/** Her, as small as whoever one writes to is on a phone. */
+function herPicture(pen: Pen, id: string, at: Point, radius: number, seconds: number): void {
+  const count = 420;
+  pen.specks(id, count, (index) => {
+    const out = ((index + 0.5) / count) ** 0.72;
+    const arm = index % 2;
+    const angle = seconds * 0.22 + arm * Math.PI + out * 4.6 + (hashed(index) - 0.5) * mix(1.6, 0.85, out);
+    const [across, down] = [Math.cos(angle) * out * radius, Math.sin(angle) * out * radius * 0.58];
+    const twinkles = 0.86 + 0.14 * sway(seconds, 0.6, hashed(index + 0.5));
+    return { x: at.x + across * 0.95 + down * 0.3, y: at.y + down * 0.95 - across * 0.3, size: mix(3.4, 1.5, out) * twinkles, ink: index % 5 === 0 ? 'pale' : out < 0.36 ? 'paper' : 'canary' };
+  });
+}
+
+const unsent: Scene = {
+  lasts: 4,
+  told: 0.8,
+  best: 0.8,
+  draw(pen, t) {
+    pen.veil({ at: { x: 330, y: 214 }, wide: 290, tall: 330, soft: 0.34 });
+    // What it lights is what is holding it.
+    pen.light({ at: { x: 330, y: 170 }, reach: 330, near: 0.7, rest: 0.2, dim: 'pale' });
+    pen.ribbon('his.arm', [{ x: 566, y: 640 }, { x: 512, y: 520 }], (along) => mix(66, 52, along), PALE, {}, { pieces: 6, fine: 0.6 });
+    pen.ribbon('his.palm', [{ x: 508, y: 512 }, { x: 470, y: 430 }, { x: 418, y: 330 }], (along) => mix(46, 60, along), SKIN, {}, { pieces: 8, fine: 0.7 });
+    pen.ribbon('phone', [{ x: 330, y: 20 }, { x: 330, y: 420 }], phoneHalf, phoneCloth, {}, { cut: true, pieces: 44 });
+    herPicture(pen, 'her', { x: 330, y: 142 }, 86, t);
+    const { left, right, y, half } = LINE;
+    // Round at both ends, like everything one writes on in there, and back to where it starts.
+    const around = Array.from({ length: 50 }, (_, step) => {
+      const angle = (Math.min(step, 48) / 48) * Math.PI * 2 - Math.PI / 2;
+      const side = step < 25 || step > 48 ? right - half : left + half;
+      return { x: side + Math.cos(angle) * half, y: y + Math.sin(angle) * half };
+    });
+    pen.line('line', around, { ink: 'paper', size: 1.9, apart: 6.2 });
+    // His fingers come round from behind, and the thumb waits.
+    [176, 220, 263, 303].forEach((at, index) => {
+      const holds = sway(t, 0.14, index * 0.12) * 0.8;
+      pen.ribbon(`his.finger-${index}`, [{ x: 203, y: at + 5 }, { x: 226 + holds, y: at }], (along) => mix(20, 16.5, along) * (index === 3 ? 0.9 : 1), SKIN, {}, { pieces: 4, fine: 0.9 });
+    });
+    // Over the star that sends it. It nearly goes for it, and thinks better of it.
+    const nears = swell(t % 4.2, 0.7, 1.35, 2.7);
+    pen.ribbon('his.thumb', [{ x: 506, y: 462 }, { x: 480, y: 404 }, { x: 442 - nears * 5, y: 366 - nears * 2 }, { x: 398 - nears * 13, y: 350 + nears * 2 }], (along) => mix(34, 17.5, along), SKIN, {}, { pieces: 12, fine: 0.9 });
+  }
+};
 
 // ---------- Is she awake? In bed, with the phone for a lamp ----------
 
 const SHEET: Cloth = { lit: 'paper', base: 'pale', shade: 'pale', least: 0.22 };
 const BLANKET: Cloth = { lit: 'paper', base: 'paper', shade: 'pale', least: 0.24 };
 
+/** Him in bed, and what he does with his phone. */
+interface Lying {
+  /** Where the phone is, how much it lights, and how much of it his other hand covers. */
+  readonly phone: Point;
+  readonly on: number;
+  readonly covered?: number;
+  /** What his thumb does to it, in units. */
+  readonly taps?: number;
+  readonly nod: number;
+  readonly tilt?: number;
+  readonly face: Face;
+}
+
+/** The bed, him and the only light there is. */
+export function inBed(pen: Pen, t: number, { phone, on, covered = 0, taps = 0, nod, tilt = -38, face }: Lying): void {
+  const chest = breath(t, 0.3);
+  pen.light({ at: phone, reach: mix(70, 170, on), near: 0.5, rest: mix(0.24, 0.17, on), ink: 'paper', dim: 'pale' });
+  pen.ribbon('bed.head', [{ x: 78, y: 190 }, { x: 74, y: 300 }, { x: 74, y: 404 }], 10, ORANGE, {}, { pieces: 6 });
+  pen.ribbon('bed.foot', [{ x: 566, y: 282 }, { x: 570, y: 340 }, { x: 570, y: 404 }], 9, ORANGE, {}, { pieces: 6 });
+  pen.ribbon('bed.mattress', [{ x: 92, y: 346 }, { x: 552, y: 346 }], 28, SHEET, {}, { pieces: 10 });
+  pen.ribbon('bed.pillow', [{ x: 104, y: 306 }, { x: 150, y: 301 }, { x: 204, y: 309 }], (along) => 17 + 7 * Math.sin(along * Math.PI), PAPER, {}, { pieces: 8 });
+  const him = body(
+    pen,
+    'him',
+    {
+      at: { x: 296, y: 312 },
+      size: 1.16,
+      turn: 0.82,
+      lean: -87,
+      head: { turn: 0.86, tilt, nod },
+      face,
+      near: { x: phone.x + mix(8, 27, covered), y: phone.y + mix(17, -7, covered) + taps * 2.4, bend: { x: 1, y: 0.2 }, turn: -104 * covered },
+      far: { x: phone.x - 4, y: phone.y + 19, bend: { x: -1, y: 0.2 } },
+      nearFoot: { x: 474, y: 318, bend: { x: 0, y: -1 } },
+      farFoot: { x: 486, y: 316, bend: { x: 0, y: -1 } }
+    },
+    HIM
+  );
+  him.torso();
+  him.farArm();
+  him.head();
+  // The blanket goes up and down with him.
+  pen.ribbon(
+    'bed.blanket',
+    [{ x: 252, y: 306 - chest * 2.4 }, { x: 316, y: 300 - chest * 2 }, { x: 392, y: 280 - chest }, { x: 462, y: 302 }, { x: 512, y: 304 }, { x: 546, y: 322 }],
+    (along) => through(along, [0, 26 + chest * 1.6], [0.27, 32 + chest], [0.48, 42], [0.72, 31], [0.88, 34], [1, 20]),
+    BLANKET,
+    {},
+    { pieces: 20 }
+  );
+  pen.ribbon('bed.fold', [{ x: 246, y: 282 - chest * 3 }, { x: 254, y: 306 - chest * 2 }, { x: 262, y: 334 }], 9, PAPER, {}, { pieces: 6 });
+  pen.ribbon('phone', [flat(phone, 17), flat(phone, -17)], 4.6, { lit: 'paper', base: 'paper', shade: 'paper', flat: mix(0.25, 1, on) }, {}, { pieces: 3, fine: 1.6 });
+  him.nearArm();
+  // What it lights on the way to his face.
+  pen.specks('phone.light', 40, (index) => {
+    const roll = (index * 0.618) % 1;
+    const far = ((index * 0.37) % 1) * 0.9 + 0.1;
+    return { x: phone.x - 10 + (roll - 0.5) * 78 * far + sway(t, 0.3, roll) * 2, y: phone.y + 12 + far * 66, size: 1.25 * on * (1 - far * 0.6), ink: 'canary' };
+  });
+}
+const flat = ({ x, y }: Point, along: number): Point => ({ x: x + along, y: y - along * 0.12 });
+
+/** What somebody has written, on its way: a star and what it leaves behind. */
+export function message(pen: Pen, id: string, sent: number, at: (share: number) => Point, size = 1): void {
+  pen.specks(id, 26, (index) => {
+    const share = ease(sent, 0, 1) - index * 0.016;
+    if (sent <= 0 || share <= 0) return null;
+    return { ...at(share), size: (index === 0 ? 7.5 : 3.4 * (1 - index / 26)) * size, ink: index === 0 ? 'paper' : 'canary' };
+  });
+}
+
+/** Where he holds it, once it is over his face. */
+export const OVER_HIM: Point = { x: 226, y: 172 };
+
 const sleeping: Scene = {
-  lasts: 4.4,
-  told: 2.3,
-  best: 1.75,
+  lasts: 3.6,
+  told: 1.7,
+  best: 1.2,
   draw(pen, t) {
-    pen.view({ at: { x: mix(322, 312, ease(t, 0, 3)), y: 218 }, zoom: mix(1.08, 1.15, ease(t, 0, 4.4)) });
-    const chest = breath(t, 0.3);
-    // The phone goes up from the bed and lights up in his face. What he writes leaves as one more star.
-    const up = settle(t, 0.1, 0.66, 1.1);
-    const on = ease(t, 0.58, 0.8) * (1 - 0.3 * swell(t, 0.86, 0.92, 1));
-    const sent = clamp((t - 1.5) / 1.5);
-    const phone: Point = { x: mix(300, 226, up), y: mix(270, 172, up) + sway(t, 0.21) * 1.6 + swell(t, 1.42, 1.52, 1.8) * 5 };
-    pen.light({ at: phone, reach: mix(70, 170, on), near: 0.5, rest: mix(0.24, 0.17, on), ink: 'paper', dim: 'pale' });
-    pen.ribbon('bed.head', [{ x: 78, y: 190 }, { x: 74, y: 300 }, { x: 74, y: 404 }], 10, ORANGE, {}, { pieces: 6 });
-    pen.ribbon('bed.foot', [{ x: 566, y: 282 }, { x: 570, y: 340 }, { x: 570, y: 404 }], 9, ORANGE, {}, { pieces: 6 });
-    pen.ribbon('bed.mattress', [{ x: 92, y: 346 }, { x: 552, y: 346 }], 28, SHEET, {}, { pieces: 10 });
-    pen.ribbon('bed.pillow', [{ x: 104, y: 306 }, { x: 150, y: 301 }, { x: 204, y: 309 }], (along) => 17 + 7 * Math.sin(along * Math.PI), PAPER, {}, { pieces: 8 });
-    const thumb = t > 0.85 && t < 1.42 ? Math.max(0, sway(t, 6)) : 0;
-    const him = body(
-      pen,
-      'him',
-      {
-        at: { x: 296, y: 312 },
-        size: 1.16,
-        turn: 0.82,
-        lean: -87,
-        head: { turn: 0.86, tilt: -38, nod: mix(-4, 8, up) - 10 * ease(sent, 0.15, 0.6) },
-        face: { eyes: blink(t, 3), look: { x: 0.2, y: mix(-0.1, -0.7, ease(sent, 0.05, 0.4)) }, raise: 0.8 * ease(sent, 0, 0.3), brow: -0.4, smile: -0.05 },
-        near: { x: phone.x + 8, y: phone.y + 17 + thumb * 2.4, bend: { x: 1, y: 0.2 } },
-        far: { x: phone.x - 4, y: phone.y + 19, bend: { x: -1, y: 0.2 } },
-        nearFoot: { x: 474, y: 318, bend: { x: 0, y: -1 } },
-        farFoot: { x: 486, y: 316, bend: { x: 0, y: -1 } }
-      },
-      HIM
-    );
-    him.torso();
-    him.farArm();
-    him.head();
-    // The blanket goes up and down with him.
-    pen.ribbon(
-      'bed.blanket',
-      [{ x: 252, y: 306 - chest * 2.4 }, { x: 316, y: 300 - chest * 2 }, { x: 392, y: 280 - chest }, { x: 462, y: 302 }, { x: 512, y: 304 }, { x: 546, y: 322 }],
-      (along) => through(along, [0, 26 + chest * 1.6], [0.27, 32 + chest], [0.48, 42], [0.72, 31], [0.88, 34], [1, 20]),
-      BLANKET,
-      {},
-      { pieces: 20 }
-    );
-    pen.ribbon('bed.fold', [{ x: 246, y: 282 - chest * 3 }, { x: 254, y: 306 - chest * 2 }, { x: 262, y: 334 }], 9, PAPER, {}, { pieces: 6 });
-    pen.ribbon('phone', [flat(phone, 17), flat(phone, -17)], 4.6, { lit: 'paper', base: 'paper', shade: 'paper', flat: mix(0.25, 1, on) }, {}, { pieces: 3, fine: 1.6 });
-    him.nearArm();
-    // What it lights on the way to his face.
-    pen.specks('phone.light', 40, (index) => {
-      const roll = (index * 0.618) % 1;
-      const far = ((index * 0.37) % 1) * 0.9 + 0.1;
-      return { x: phone.x - 10 + (roll - 0.5) * 78 * far + sway(t, 0.3, roll) * 2, y: phone.y + 12 + far * 66, size: 1.25 * on * (1 - far * 0.6), ink: 'canary' };
+    pen.view({ at: { x: mix(322, 312, ease(t, 0, 3)), y: 218 }, zoom: mix(1.08, 1.15, ease(t, 0, 3.6)) });
+    // The phone of the first screen, over his face. What he had written leaves it as one more star.
+    const press = swell(t, 0.36, 0.46, 0.72);
+    const sent = clamp((t - 0.45) / 1.5);
+    const phone: Point = { x: OVER_HIM.x, y: OVER_HIM.y + sway(t, 0.21) * 1.6 + press * 5 };
+    inBed(pen, t, {
+      phone,
+      on: 1 - 0.3 * swell(t, 0.4, 0.46, 0.6),
+      taps: press,
+      nod: 8 - 10 * ease(sent, 0.15, 0.6),
+      face: { eyes: blink(t, 3), look: { x: 0.2, y: mix(-0.1, -0.7, ease(sent, 0.05, 0.4)) }, raise: 0.8 * ease(sent, 0, 0.3), brow: -0.4, smile: -0.05 }
     });
-    // The message goes up, and out of the window there would be.
-    const flight = (share: number): Point => ({ x: phone.x + 4 + Math.sin(share * 3.4) * 58 + share * 96, y: phone.y - 12 - share * 250 });
-    pen.specks('message', 26, (index) => {
-      const late = index * 0.016;
-      const share = ease(sent, 0, 1) - late;
-      if (sent === 0 || share <= 0) return null;
-      const place = flight(share);
-      return { ...place, size: index === 0 ? 7.5 : 3.4 * (1 - index / 26), ink: index === 0 ? 'paper' : 'canary' };
-    });
+    // It goes up, and out of the window there would be.
+    message(pen, 'message', sent, (share) => ({ x: phone.x + 4 + Math.sin(share * 3.4) * 58 + share * 96, y: phone.y - 12 - share * 250 }));
   }
 };
-const flat = ({ x, y }: Point, along: number): Point => ({ x: x + along, y: y - along * 0.12 });
 
 // ---------- Is she coming for his job? She has the laptop by one side and he has it by the other ----------
 
@@ -154,10 +250,10 @@ const tugging: Scene = {
 // ---------- What he is, between braces ----------
 
 /** One of the two, from its top to its foot. Its point goes out. */
-export const brace = (x: number, side: 1 | -1, high = 1): readonly Point[] =>
+const brace = (x: number, side: 1 | -1, high = 1): readonly Point[] =>
   ([[52, 22], [14, 34], [4, 76], [4, 168], [-8, 206], [-34, 222], [-8, 238], [4, 276], [4, 366], [14, 408], [52, 420]] as const).map(([out, y]) => ({ x: x + side * out, y: 221 + (y - 221) * high }));
 
-export const BRACE: Cloth = { lit: 'paper', base: 'canary', shade: 'orange', least: 0.3 };
+const BRACE: Cloth = { lit: 'paper', base: 'canary', shade: 'orange', least: 0.3 };
 
 const programmer: Scene = {
   lasts: 3.6,
@@ -284,4 +380,4 @@ const replaced: Scene = {
   }
 };
 
-export const HOME = { sleeping, tugging, programmer, typing, replaced };
+export const HOME = { unsent, sleeping, tugging, programmer, typing, replaced };

@@ -44,13 +44,14 @@ export const GROUND: Stance = { aside: 0, up: 0, into: 0, size: 1, lean: 0, sunk
 export const isOnTheGround = (stance: Stance): boolean => CHANNELS.every((channel) => stance[channel] === GROUND[channel]);
 
 export const PLACES: Readonly<Record<Place, Where>> = {
-  home: { stance: GROUND, sky: 'blue', wind: CALM },
+  home: { stance: GROUND, sky: 'night', wind: CALM },
   aloft: { stance: { ...GROUND, up: 0.24, size: 0.94, sunk: 0.22, held: 1, adrift: 1 }, sky: 'blue', wind: { x: 0, y: 0.014 } },
   deep: { stance: { ...GROUND, up: 0.24, size: 0.88, sunk: 1, held: 1, adrift: 1.3 }, sky: 'deep', wind: { x: 0.012, y: 0.008 } },
   storm: { stance: { ...GROUND, aside: 0.06, up: 0.16, size: 0.9, lean: 4, sunk: 1, held: 0.8, adrift: 2.1 }, sky: 'storm', wind: { x: 0.12, y: 0.02 } },
   high: { stance: { ...GROUND, up: 0.3, sunk: 1, held: 1, adrift: 1.2 }, sky: 'high', wind: { x: 0, y: 0.055 } },
   dusk: { stance: { ...GROUND, up: 0.12, size: 0.92, sunk: 1, held: 0.92, adrift: 0.9 }, sky: 'dusk', wind: { x: 0, y: -0.012 } },
-  back: { stance: GROUND, sky: 'evening', wind: CALM }
+  back: { stance: GROUND, sky: 'evening', wind: CALM },
+  late: { stance: GROUND, sky: 'night', wind: CALM }
 };
 
 type Span = readonly [from: number, until: number];
@@ -97,7 +98,8 @@ const DOWN: Point = { x: 0.8, y: 1.15 };
 
 /** By the place it goes to. */
 const LEGS: Partial<Readonly<Record<Place, Leg>>> = {
-  // She has just said that she is always awake. Her hand comes up under his feet and takes him off his planet.
+  // She has just said that she is always awake. The day comes out of her, and her hand comes up under his feet and takes him
+  // off his planet.
   aloft: {
     seconds: 3.8,
     when: { held: [0, 1], up: [0.95, 3.3], size: [0.95, 2.6], sunk: [1, 2.6], adrift: [1, 2.8] },
@@ -108,7 +110,7 @@ const LEGS: Partial<Readonly<Record<Place, Leg>>> = {
       { of: 'lean', by: -14, from: 0.95, peak: 1.6, until: 2.5 },
       { of: 'lean', by: 9, from: 2.1, peak: 2.9, until: 3.8 }
     ],
-    sky: null,
+    sky: { from: 'heart', when: [0.8, 2.7], edge: 'canary' },
     gust: { by: { x: 0.02, y: 0.95 }, from: 0.95, peak: 1.8, until: 3.7 },
     whirls: 9,
     lap: null,
@@ -250,6 +252,21 @@ const LEGS: Partial<Readonly<Record<Place, Leg>>> = {
       { at: 0.4, to: 'soles' },
       { at: 1.3, to: DOWN },
       { at: 3.1, to: 'heart' }
+    ]
+  },
+  // He is on his planet already. It only gets late.
+  late: {
+    seconds: 2,
+    when: {},
+    swings: [],
+    sky: { from: { x: 0.36, y: -0.15 }, when: [0.1, 1.9], edge: null },
+    gust: { by: CALM, from: 0, peak: 1, until: 2 },
+    whirls: 0,
+    lap: null,
+    blows: [],
+    looks: [
+      { at: 0.35, to: { x: 0.45, y: -0.1 } },
+      { at: 1.5, to: 'heart' }
     ]
   }
 };

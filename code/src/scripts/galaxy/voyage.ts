@@ -3,8 +3,6 @@
 
 import { gsap } from '../core/motion';
 import type { Kick, OperatorHandle } from '../cast/operator';
-import { discThrough, momentAt, RIDE_SECONDS, spotOn, TIMES, type Around, type Disc, type Way } from './ride';
-import type { Ride } from './sky';
 
 export interface Route {
   readonly seconds: number;
@@ -76,96 +74,5 @@ export function createVoyage(him: () => OperatorHandle | null): Voyage {
       run.eventCallback('onReverseComplete', then).timeScale(Math.max(1, clock.at / HURRY_SECONDS)).reverse();
     },
     stop
-  };
-}
-
-/** What the page lends the last ride. */
-export interface Lent {
-  readonly stage: HTMLElement;
-  /** Him, with his feet on the ground. */
-  readonly figure: HTMLElement;
-  /** What stays behind: his planet and what is stuck in it. */
-  readonly ground: readonly ElementCSSInlineStyle[];
-  /** Where the ride goes on the screen there is now. */
-  way(): Way;
-  him(): OperatorHandle | null;
-  carry(ride: Ride | null): void;
-  /** What is around him is something else from now on. */
-  entered(around: Around): void;
-}
-
-/** How far down his planet goes, in his heights: enough for all of it to leave the screen, with its air. */
-export const SINKS = 0.95;
-/** Where he bends from, as shares of the box he is drawn in. */
-const FEET = '50% 97%';
-const GLANCE_SECONDS = 0.09;
-const BLOWS: Route['blows'] = [
-  // He sees it coming.
-  { at: 0.4, kick: { sq: 1.4, rot: 34, head: 120, cap: 80, armFar: -90 } },
-  // It has him.
-  { at: TIMES.picks, kick: { sq: 3.2, rot: -80, head: -170, cap: 150, armFar: -220, armNear: 120 } },
-  // Nothing holds him but stars, and they do not keep still.
-  { at: 1.45, kick: { rot: 46, head: 90, armFar: 150, armNear: -120, cap: -90 } },
-  { at: 1.95, kick: { sq: 0.9, rot: -52, head: -120, armFar: -170, cap: 120 } },
-  { at: 2.6, kick: { rot: 58, head: 120, armFar: 160, armNear: 110, cap: -110 } },
-  { at: 3.25, kick: { sq: 0.9, rot: -40, head: -100, armFar: -150, cap: 90 } },
-  { at: 3.85, kick: { rot: 44, head: 90, armFar: 140, armNear: -120, cap: -90 } },
-  // Into the night, and closest to the glass.
-  { at: 4.5, kick: { sq: 1.3, rot: -62, head: -140, cap: 130, armFar: -180, armNear: 120 } },
-  // It lets go of him, and he lands.
-  { at: TIMES.lets, kick: { sq: -2.4, rot: 40, armFar: -260, armNear: 200, cap: 220 } },
-  { at: TIMES.lands, kick: { sq: 5, head: 190, armFar: 190, cap: -200 } }
-];
-/** While he goes by the glass he looks at whoever is on the other side of it. */
-const LOOKS_AT_US = [4.35, 5.35] as const;
-
-/** The way to the last screen: all the way round her heart and home, under another sky (ride.ts). */
-export function lastRide(lent: Lent): Route {
-  const { stage, figure, ground } = lent;
-  let disc: Disc = discThrough(lent.way());
-  let around: Around | null = null;
-  let glancedAt = -Infinity;
-  figure.style.transformOrigin = FEET;
-
-  /** The arm while it comes for him, then where they are taking him, and us as he goes by. */
-  const glance = (seconds: number, reach: number, angle: number, unrolled: number): void => {
-    const him = lent.him();
-    if (him === null || Math.abs(seconds - glancedAt) < GLANCE_SECONDS) return;
-    glancedAt = seconds;
-    if (seconds > LOOKS_AT_US[0] && seconds < LOOKS_AT_US[1]) {
-      him.lookAtViewer();
-      return;
-    }
-    const at = seconds < TIMES.picks ? spotOn(disc, reach, angle + (1 - unrolled) * 1.4) : disc.way.heart;
-    const box = stage.getBoundingClientRect();
-    him.lookAtClient(box.left + at.x, box.top + at.y);
-  };
-
-  return {
-    seconds: RIDE_SECONDS,
-    blows: BLOWS,
-    paint(seconds) {
-      const moment = momentAt(disc, seconds);
-      const { feet, size, lean, sunk, reach, angle, unrolled } = moment;
-      const { home, him: tall } = disc.way;
-      lent.carry({ disc, moment, seconds });
-      figure.style.transform = `translate(${(feet.x - home.x).toFixed(1)}px, ${(feet.y - home.y).toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${size.toFixed(4)})`;
-      for (const { style } of ground) style.translate = `0 ${(sunk * SINKS * tall).toFixed(1)}px`;
-      glance(seconds, reach, angle, unrolled);
-      if (moment.around === around) return;
-      around = moment.around;
-      stage.dataset['ride'] = around;
-      lent.entered(around);
-    },
-    relay() {
-      disc = discThrough(lent.way());
-    },
-    end() {
-      lent.carry(null);
-      figure.style.transform = '';
-      figure.style.transformOrigin = '';
-      for (const { style } of ground) style.translate = '';
-      delete stage.dataset['ride'];
-    }
   };
 }
