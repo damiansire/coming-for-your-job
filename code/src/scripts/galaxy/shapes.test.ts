@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrowDots, CLEARING_REACH, clearedDistance, easeInOut, isAfraid, orbitOf, pitchFor, seen } from './shapes';
+import { arrowDots, CLEARING_REACH, clearedDistance, courageOf, easeInOut, orbitOf, pitchFor, seen, TALK_VIEW, type Orbit, type View } from './shapes';
 
 describe('the disc', () => {
   it('keeps every star inside the radius, whatever the spin', () => {
@@ -11,6 +11,21 @@ describe('the disc', () => {
 
   it('prints the same galaxy every time', () => {
     expect(orbitOf(42)).toEqual(orbitOf(42));
+  });
+
+  it('turns, tilts and leans every star as if it went alone', () => {
+    const alone = ({ radius, angle, lift }: Orbit, spin: number, { tilt, lean }: View): readonly [x: number, y: number] => {
+      const [x, y] = [radius * Math.cos(angle + spin), radius * Math.sin(angle + spin) * tilt + lift];
+      return [x * Math.cos(lean) - y * Math.sin(lean), x * Math.sin(lean) + y * Math.cos(lean)];
+    };
+    for (const view of [TALK_VIEW, { tilt: 0.9, lean: 0.2 }]) {
+      for (let key = 0; key < 200; key += 1) {
+        const [x, y] = alone(orbitOf(key), key * 0.61, view);
+        const place = seen(orbitOf(key), key * 0.61, view);
+        expect(place.x).toBeCloseTo(x, 10);
+        expect(place.y).toBeCloseTo(y, 10);
+      }
+    }
   });
 });
 
@@ -35,7 +50,7 @@ describe('the clearing the words open', () => {
 });
 
 describe('fear', () => {
-  const reached = (fear: number): readonly number[] => Array.from({ length: 1000 }, (_, key) => key).filter((key) => isAfraid(orbitOf(key), key, fear));
+  const reached = (fear: number): readonly number[] => Array.from({ length: 1000 }, (_, key) => key).filter((key) => courageOf(orbitOf(key), key) <= fear);
 
   it('reaches nobody at 0 and everybody at 1', () => {
     expect(reached(0)).toHaveLength(0);

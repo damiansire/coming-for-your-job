@@ -47,11 +47,45 @@ export function orbitOf(key: number): Orbit {
   return { radius, angle: arm + along * ARM_WIND + stray, lift: 0 };
 }
 
+/** Where it is in the disc as the disc lies there, before it turns. */
+export const flatOf = ({ radius, angle }: Orbit): Point => ({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
+
+/**
+ * The disc turned by spin and seen from where we stand, for all of its stars at once: how far across (x) and down (y) the screen
+ * a step along each axis of the disc goes, and one off its plane.
+ */
+export interface Projection {
+  readonly xx: number;
+  readonly xy: number;
+  readonly xLift: number;
+  readonly yx: number;
+  readonly yy: number;
+  readonly yLift: number;
+}
+
+export function projectionOf(spin: number, { tilt, lean }: View = TALK_VIEW): Projection {
+  const [turnedX, turnedY] = [Math.cos(spin), Math.sin(spin)];
+  const [leanX, leanY] = [Math.cos(lean), Math.sin(lean)];
+  return {
+    xx: turnedX * leanX - turnedY * tilt * leanY,
+    xy: -turnedY * leanX - turnedX * tilt * leanY,
+    xLift: -leanY,
+    yx: turnedX * leanY + turnedY * tilt * leanX,
+    yy: turnedX * tilt * leanX - turnedY * leanY,
+    yLift: leanX
+  };
+}
+
+/** A place of the disc as it lies there, on the screen. */
+export const projected = ({ xx, xy, xLift, yx, yy, yLift }: Projection, x: number, y: number, lift: number): Point => ({
+  x: x * xx + y * xy + lift * xLift,
+  y: x * yx + y * yy + lift * yLift
+});
+
 /** The orbit seen from where we stand, with the whole disc turned by spin. */
-export function seen(orbit: Orbit, spin: number, { tilt, lean }: View = TALK_VIEW): Point {
-  const flatX = orbit.radius * Math.cos(orbit.angle + spin);
-  const flatY = orbit.radius * Math.sin(orbit.angle + spin) * tilt + orbit.lift;
-  return { x: flatX * Math.cos(lean) - flatY * Math.sin(lean), y: flatX * Math.sin(lean) + flatY * Math.cos(lean) };
+export function seen(orbit: Orbit, spin: number, view: View = TALK_VIEW): Point {
+  const { x, y } = flatOf(orbit);
+  return projected(projectionOf(spin, view), x, y, orbit.lift);
 }
 
 /** How far past its edge the clearing still moves stars, in clearing radii. */
@@ -95,11 +129,8 @@ export function arrowDots({ tip, towards, length }: Arrow, pitch: number): reado
 /** How much of a star's turn to go red is chance. The rest is its distance, so fear spreads out from the heart. */
 const FEAR_CHANCE = 0.35;
 
-/** Whether fear has reached this star. At 0 it has reached none, at 1 all of them, and more fear never frees one. */
-export function isAfraid(orbit: Orbit, key: number, fear: number): boolean {
-  if (fear <= 0) return false;
-  return Math.min(1, orbit.radius) * (1 - FEAR_CHANCE) + hash(key + 0.77) * FEAR_CHANCE <= fear;
-}
+/** How much fear it takes to reach this star, 0 to 1. The ones it has reached stay with it, however much more there is. */
+export const courageOf = (orbit: Orbit, key: number): number => Math.min(1, orbit.radius) * (1 - FEAR_CHANCE) + hash(key + 0.77) * FEAR_CHANCE;
 
 /** The grid step that spreads a printed area over this many dots. */
 export const pitchFor = (area: number, dots: number): number => Math.sqrt(area / Math.max(1, dots));

@@ -37,6 +37,8 @@ export interface Lights {
   open(isOpen: boolean): void;
   /** Something just written leaves as a star and goes round him before it goes up. It still needs to be settled. Landed is told where it did. */
   receive(text: string, start: () => Start, landed: (at: Point) => void): void;
+  /** Whether there is anything of them to be seen. */
+  isUp(): boolean;
   /** Where the star on its way is, or null when there is none. */
   traveller(): Point | null;
   /** Whether there is one going round him, which needs the canvas that goes over him. */
@@ -416,6 +418,7 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
       lights = [...lights.filter(({ isLeaving }) => !isLeaving), light, ...lights.filter(({ isLeaving }) => isLeaving)];
       if (options.still) landed(route.from);
     },
+    isUp: () => shown > 0,
     traveller: () => travelling,
     isRoundHim: () => shown > 0 && lights.some(({ route, age, isLeaving }) => route !== null && !isLeaving && age < GOES_UP.at + GOES_UP.blends + TRAIL.dots * TRAIL.apart),
     pointAt(point) {
