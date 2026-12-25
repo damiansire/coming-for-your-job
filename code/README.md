@@ -1,7 +1,7 @@
 # The code of the talk
 
 A static [Astro](https://astro.build) page with no backend and two dependencies, Astro and GSAP. It is published at
-https://damiansire.com/coming-for-your-job/, and every push to `main` also deploys it to
+https://damiansire.com/coming-for-your-job/, and every push to `main` that passes CI also goes to
 https://damiansire.github.io/coming-for-your-job/.
 
 ## What is here
