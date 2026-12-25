@@ -22,13 +22,13 @@ import { TALK_VIEW, type Point, type View } from './shapes';
 import { createSky, CURTAIN_SECONDS, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle } from './sky';
 import { printFace, printName, type Expression, type Print } from './print';
 import { ALWAYS, BREEZE, FORMS, GUST, heardAround, HIS_STAR, HOP, LEAVES, lit, MELTS, RISES, SETTLES, SIP, UNDRAWN as UNDRAWN_SOUND, windForce } from './score';
-import { extentOf, fitBeside, slideAside, type Frame, type Lane } from './room';
+import { dipUnder, extentOf, fitBeside, slideAside, type Frame, type Lane } from './room';
 import { createSounds } from './sounds';
 import { STAGED } from './theatre';
 import type { Cue, Heard } from './theatre/heard';
 import { PHONE, SEND } from './theatre/home';
 import { SHUTS_AT } from './theatre/late';
-import { rehearse, SCENE } from './theatre/pen';
+import { rehearse, SCENE, type Dawn, type Scene } from './theatre/pen';
 import { beatMilestone, endMilestone, placeOf, playMilestone } from './milestones';
 import { createTurn } from './turn';
 import { letterTimes, silentMs, spread, type Pace } from './typing';
@@ -86,6 +86,8 @@ const NARROW = 480;
 const shapeOf = (width: number, height: number): 'wide' | 'tall' => (width > NARROW && width / height > WIDE ? 'wide' : 'tall');
 /** An upright phone with the browser's bars on it. His balloon comes up to where the pictures end, so they move up. */
 const SQUAT = 740;
+/** On a screen wider than this, in its own heights, all of it stays together in the middle and the rest is only sky (index.astro, --across). */
+const WIDEST = 2;
 /** Nearly every phone: once there is something to do with a star, it reaches down to his balloon. */
 const SQUEEZED = 880;
 /** Shorter than this, the top of the galaxy is out of sight on the last screen and fewer lights fit around the name. */
@@ -97,12 +99,12 @@ const ROOMY_LINE = 45;
 const FAR_SHOULDER = '-36 -162';
 /** The mate takes this long to go up before the face can taste it. */
 const SIP_SECONDS = 1;
-/** A picture is up for this long at least before the next one starts, and for as long as what happens in it. */
-const LOOK_MS = 2900;
+/** A picture is up for this long at least before the next one starts, and for as long as what happens in it. Less if they go by like wind. */
+const LOOK_MS = { usual: 3400, gust: 2900 } as const;
 /** And this long after a phrase with no picture of its own. */
 const BREATHE_MS = 1500;
 /** The last words of a story, said over a picture that is already there, come after a silence. */
-const PUNCHLINE_PAUSE_MS = 900;
+const PUNCHLINE_PAUSE_MS = 1300;
 /** Before the first word there is only his phone, with the first line written on it, and the star that sends it. */
 const SILENCE = -1;
 /** The last line. The talk stops here until somebody asks for it again, on the key that says so. */
@@ -113,7 +115,7 @@ const DRAFT_LETTER_MS = 90;
 /** A line starts writing itself after this long even if its voice is still on the way. */
 const VOICE_PATIENCE_SECONDS = 0.7;
 /** The silence after a line, before somebody answers it. With no voice to have followed, there is more to finish reading. */
-const GAP_MS = { voiced: 750, silent: 1500 } as const;
+const GAP_MS = { voiced: 1000, silent: 1500 } as const;
 /** What he was telling melts back into her before she says a word. It comes out of the silence, so the talk is as long. */
 const MELTS_MS = 460;
 /** The line that fills the sky with things to read stays up this much longer. */
@@ -189,6 +191,8 @@ let onward: gsap.core.Tween | null = null;
 let silence: gsap.core.Tween | null = null;
 /** What the key that goes on says and answers while she takes her time. */
 let waiting: Waiting | null = null;
+/** The colour that is coming out of a picture, and the place that has that sky. */
+let dawning: { readonly to: Place; readonly tide: gsap.core.Timeline } | null = null;
 const voice = createVoice();
 const sounds = createSounds(voice.mix);
 const turn = createTurn(
@@ -243,6 +247,8 @@ const PICTURE_ROOM: Box = { left: -SCENE.width / SCENE.height / 2, top: -0.5, wi
 const PICTURE_GAP = 16;
 /** What the face keeps between itself and the galaxy's words, and the edge of the screen. */
 const WORDS_GAP = 48;
+/** And her words, between themselves and his balloon. */
+const LINES_GAP = 10;
 const SCREEN_GAP = 16;
 
 /** His balloon where it is going to be, before any entrance scales it. */
@@ -287,9 +293,9 @@ function laneOfTheFace(face: Geometry['face'], width: number): Lane {
 }
 
 /** Before the talk there is only his phone, as big as it fits: what is written on it has to be read. */
-function frameOfThePhone(width: number, height: number): Frame {
+function frameOfThePhone(width: number, height: number, along: (share: number) => number): Frame {
   const { at: middle, wide, high } = HELD_UP[shapeOf(width, height) === 'tall' ? 'tall' : height < SHORT ? 'short' : 'wide'];
-  return { at: { x: width * middle.x, y: height * middle.y }, height: SCENE.height * Math.min((width * wide) / PHONE.width, (height * high) / PHONE.height) };
+  return { at: { x: along(middle.x), y: height * middle.y }, height: SCENE.height * Math.min((width * wide) / PHONE.width, (height * high) / PHONE.height) };
 }
 
 /** One place decides where things are. The stylesheet reads the same numbers through custom properties. */
@@ -311,10 +317,12 @@ function layout(): Geometry {
   const height = stage.clientHeight;
   if (shapeOf(width, height) === 'wide') {
     const isShort = height < SHORT;
+    const across = isShort ? width : Math.min(width, height * WIDEST);
+    const along = (share: number): number => (width - across) / 2 + across * share;
     const nameWidth = isShort ? width * 0.5 : Math.min(width * 0.64, height * 1.36);
     const ring: Ring = { radius: Math.min(nameWidth * 0.71, height * 0.94), view: HORIZON, room: { x: 1.12, y: 2.1 }, lights: isShort ? LIGHTS_FLAT : LIGHTS_BESIDE, air: isShort ? AIR.small : AIR.usual };
     const radius = Math.min(width * 0.4, height * 0.82);
-    const heart = { x: width * 0.39, y: height * 0.46 };
+    const heart = { x: along(0.39), y: height * 0.46 };
     // On a phone on its side the two keys are right under it, so it goes up a little.
     const his = { x: heart.x - radius * 0.2, y: heart.y + radius * (height < SHORT ? 0.3 : 0.42) };
     return {
@@ -322,10 +330,10 @@ function layout(): Geometry {
       height,
       heart,
       radius,
-      face: { at: { x: width * 0.465, y: height * 0.44 }, height: height * 0.72 },
+      face: { at: { x: along(0.465), y: height * 0.44 }, height: height * 0.72 },
       // A phone on its side has no room above his balloon, so the name stays to the left of it.
       name: { at: isShort ? { x: width * 0.36, y: height * 0.2 } : { x: width * 0.5, y: height * 0.25 }, width: nameWidth, ring },
-      scene: at === SILENCE ? frameOfThePhone(width, height) : { at: { x: width * 0.34, y: height * (height < SHORT ? 0.48 : 0.45) }, height: Math.min(height * (height < SHORT ? 0.6 : 0.72), (width * 0.58 * SCENE.height) / SCENE.width) },
+      scene: at === SILENCE ? frameOfThePhone(width, height, along) : { at: { x: along(0.34), y: height * (height < SHORT ? 0.48 : 0.45) }, height: Math.min(height * (height < SHORT ? 0.6 : 0.72), (width * 0.58 * SCENE.height) / SCENE.width) },
       his,
       arrow: { tip: { x: his.x - ARROW_GAP, y: his.y }, towards: { x: 1, y: 0 }, length: radius * 0.42 }
     };
@@ -343,7 +351,7 @@ function layout(): Geometry {
       width: width * (isSquat ? 0.68 : 0.72),
       ring: { radius: width * (isSquat ? 0.54 : 0.6), view: TALK_VIEW, room: { x: 1.16, y: isSquat ? 1.7 : 1.9 }, lights: height < TINY ? LIGHTS_FEW : isSquat ? LIGHTS_ABOUT : LIGHTS_ABOVE, air: height < TINY ? AIR.small : AIR.usual }
     },
-    scene: at === SILENCE ? frameOfThePhone(width, height) : { at: { x: width * 0.5, y: height * (isSquat ? 0.285 : 0.33) }, height: Math.min(height * 0.4, (width * 0.92 * SCENE.height) / SCENE.width) },
+    scene: at === SILENCE ? frameOfThePhone(width, height, (share) => width * share) : { at: { x: width * 0.5, y: height * (isSquat ? 0.285 : 0.33) }, height: Math.min(height * 0.4, (width * 0.92 * SCENE.height) / SCENE.width) },
     his,
     // His light is by the edge here, so the arrow comes down on it, from under what the galaxy says.
     arrow: { tip: { x: his.x, y: his.y - ARROW_GAP * 0.7 }, towards: { x: 0, y: 1 }, length: height * 0.075 }
@@ -428,9 +436,19 @@ function starPlace({ width, height, heart, scene }: Geometry): Point {
 
 let isNameComing = false;
 
-/** The galaxy's words go around her heart, however many they are. */
+/** The galaxy's words go around her heart, however many they are, or right under his balloon if it would cover any of them. */
 function centreTheLine(): void {
-  if (!galaxyLine.hidden) galaxyLine.style.setProperty('--lift', `${-galaxyLine.offsetHeight / 2}px`);
+  if (galaxyLine.hidden) return;
+  const lift = -galaxyLine.offsetHeight / 2;
+  galaxyLine.style.setProperty('--lift', `${lift}px`);
+  const inTheWay = balloon();
+  // On a tall screen his balloon is always under her words.
+  if (inTheWay === null || stage.dataset['shape'] === 'tall') return;
+  // Offsets, because they ignore words still moving in.
+  const { offsetLeft, offsetTop } = galaxyLine;
+  const words = Array.from(galaxyLine.querySelectorAll<HTMLElement>('.word'), (word) => ({ left: offsetLeft + word.offsetLeft, top: offsetTop + word.offsetTop, width: word.offsetWidth, height: word.offsetHeight }));
+  const dip = dipUnder(words, inTheWay, LINES_GAP);
+  if (dip > 0) galaxyLine.style.setProperty('--lift', `${lift + dip}px`);
 }
 
 /**
@@ -592,17 +610,18 @@ function cancelCues(): void {
 }
 
 /** How a line is spaced: its voice sets the words and the pictures set the silences. With no voice, the writing does. */
-function paceOf({ who, say: { [lang]: text }, phrases }: Beat): Pace {
+function paceOf({ who, say: { [lang]: text }, phrases, gesture }: Beat): Pace {
   const clip = clipOf(lang, who, text);
   const parts = phrases ?? [];
   if (parts.length < 2) {
     const ms = clip?.ms ?? silentMs(text);
     return { starts: [0], spoken: [ms], ms };
   }
+  const look = gesture === 'gust' ? LOOK_MS.gust : LOOK_MS.usual;
   const looks = parts.map(({ picture }, index) => {
     const isBeforePunchline = index === parts.length - 2 && parts.at(-1)?.picture === null;
     const acts = picture === null || (index === 0 && isOverTheSame) ? 0 : actMs(picture);
-    return (picture === null ? BREATHE_MS : Math.max(LOOK_MS, acts)) + (isBeforePunchline ? PUNCHLINE_PAUSE_MS : 0);
+    return (picture === null ? BREATHE_MS : Math.max(look, acts)) + (isBeforePunchline ? PUNCHLINE_PAUSE_MS : 0);
   });
   if (clip?.phrases !== undefined) return spread(clip.phrases, clip.ms, looks);
   let clock = 0;
@@ -826,7 +845,7 @@ function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
   }
   const next = TALK[at + 1];
   const melts = next !== undefined && next.place === beat.place && meltsBefore(next) ? MELTS_MS : 0;
-  const gap = (isVoiced ? GAP_MS.voiced : GAP_MS.silent) + (beat.sky === 'words' ? READING_MS : 0) - melts;
+  const gap = (isVoiced ? GAP_MS.voiced : GAP_MS.silent) + beat.air + (beat.sky === 'words' ? READING_MS : 0) - melts;
   const isHers = beat.who === 'galaxy';
   const shortest = isHers && isOverTheSame ? 0 : isHers && shown === 'galaxy' ? SHORTEST_MS.galaxy : SHORTEST_MS.picture;
   const acts = isPicture(shown) && !still ? actMs(shown) - (performance.now() - shownAt) : 0;
@@ -834,7 +853,7 @@ function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
     turn.finish(Math.max(gap, shortest - toldMs, acts));
     return;
   }
-  silence = gsap.delayedCall((Math.max(0, acts) + beat.rest) / 1000, () => turn.finish(0));
+  silence = gsap.delayedCall((Math.max(0, acts) + beat.rest) / 1000, () => turn.finish(beat.air));
   cues.push(silence);
   if (beat.waiting !== null) makeThemWait(beat.waiting);
 }
@@ -1018,6 +1037,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   if (lines.him !== null) hug(hisLine);
   // As high as this line lets him, so it has to be written, and the galaxy's too.
   centreTheLine();
+  if (dawning !== null && whereNow() !== dawning.to) stopDawning();
   carrier.belong(whereNow(), roomToMove());
   // At night the farthest stars have the blue the sky had during the day.
   sky?.under(index === ENDING ? 'blue' : skyNow);
@@ -1094,6 +1114,35 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   cues.push(gsap.delayedCall(MELTS_MS / 1000, answer));
 }
 
+/** The page takes this long to go from one colour to another by itself (index.astro). */
+const REPAINTS_SECONDS = 0.6;
+/** The sky of where they go on from here comes out of what the stars are drawing. He does not move: he was there already. */
+function dawn({ from, seconds }: Dawn): void {
+  const to = TALK[at + 1]?.place;
+  if (to === undefined || to === whereNow()) return;
+  const source = (): Point => {
+    const { at: middle, height } = measure().scene;
+    const size = height / SCENE.height;
+    return { x: middle.x + (from.x - SCENE.width / 2) * size, y: middle.y + (from.y - SCENE.height / 2) * size };
+  };
+  const tide = { spread: 0 };
+  const spreads = (): void => sky?.tint({ from: source(), ink: PLACES[to].sky, edge: 'canary', spread: tide.spread });
+  dawning = {
+    to,
+    tide: gsap
+      .timeline({ onComplete: stopDawning })
+      .to(tide, { spread: 1, duration: seconds, ease: 'power1.in', onUpdate: spreads })
+      .call(() => carrier.find(to))
+      .to({}, { duration: REPAINTS_SECONDS })
+  };
+}
+
+function stopDawning(): void {
+  dawning?.tide.kill();
+  dawning = null;
+  sky?.tint(null);
+}
+
 /** The page has the colour of the place, and so do the holes of what the stars draw over it. */
 function enterPlace(place: Place): void {
   skyNow = PLACES[place].sky;
@@ -1133,6 +1182,7 @@ const carrier = createCarrier({
 /** She takes him to where the next line is said. What is written leaves before anything moves. */
 function leaveFor(route: Route): void {
   settle();
+  if (dawning !== null) stopDawning();
   const next = at + 1;
   voyage.leave(route, () => say(next));
   gsap.to([galaxyLine, hisLine], {
@@ -1373,6 +1423,12 @@ function leaveForTheTalks(event: MouseEvent): void {
   gsap.delayedCall(wait / 1000, goToTheTalks);
 }
 
+/** What happens in a picture besides the picture, between one frame and the next. */
+function followThePicture({ heard = [], dawns }: Scene, from: number, to: number): void {
+  sounds.follow(heard, from, to);
+  if (dawns !== undefined && !still && from <= dawns.at && dawns.at < to) dawn(dawns);
+}
+
 const isControl = (target: EventTarget | null): boolean => target instanceof Element && target.closest('a, button, form, .links, .op-hit') !== null;
 
 const onStage = (event: MouseEvent): { x: number; y: number } => {
@@ -1386,7 +1442,7 @@ onMotionBranch((branch) => {
   him = operatorFor('cover');
   const handle = createSky(
     { sky: canvas, dots: dotsCanvas, over },
-    { still: branch.still, acted: ({ heard = [] }, from, to) => sounds.follow(heard, from, to), told: (seconds) => hearLater(lit(seconds)) }
+    { still: branch.still, acted: followThePicture, told: (seconds) => hearLater(lit(seconds)) }
   );
   sky = handle;
   lay();
@@ -1396,6 +1452,7 @@ onMotionBranch((branch) => {
   Promise.all([learnTheName(handle), learnTheTalk(handle)]).catch((error: unknown) => console.error(error));
   return () => {
     settle();
+    stopDawning();
     letGo?.();
     letGo = null;
     handle.dispose();

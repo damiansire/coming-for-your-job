@@ -43,6 +43,7 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   couple: { en: 'Two foreheads together', es: 'Dos que juntan la frente' },
   family: { en: 'He walks with his kids: they grow with every step, and his hair goes white', es: 'Él camina con sus hijos: crecen a cada paso, y a él se le pone blanco el pelo' },
   picnic: { en: 'Under a tree, he makes his son fly', es: 'Bajo un árbol, hace volar a su hijo' },
+  making: { en: 'He draws a boat in the air, and it sails', es: 'Dibuja un barco en el aire, y el barco navega' },
   proud: { en: 'What he makes piles up under his feet, and he jumps on top', es: 'Lo que hace se apila bajo sus pies, y él salta arriba' },
   naming: { en: 'Two hours over the name of a variable', es: 'Dos horas pensando el nombre de una variable' },
   hurrying: { en: 'His PM over his shoulder, phone at the ear, asking', es: 'Su PM por encima del hombro de él, con el teléfono en la oreja, preguntando' },
@@ -67,7 +68,7 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   patting: { en: 'He pats the animator on the shoulder and looks at his watch', es: 'Él le da una palmada en el hombro a la que anima y mira su reloj' },
   rationing: { en: 'He gives the hand of stars one star, and takes back the second one', es: 'Él le da una estrella a la mano de estrellas, y se guarda la segunda' },
   waiting: { en: 'The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing', es: 'La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer' },
-  throned: { en: 'A huge armchair from behind. It turns around, and it is him', es: 'Un sillón enorme, de espaldas. Se da vuelta, y es él' },
+  throned: { en: 'A huge armchair from behind. It turns around, it is him, and the whole sky changes colour', es: 'Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color' },
   dangling: { en: 'In the armchair, his feet swing and do not reach the floor', es: 'En el sillón, sus pies se balancean y no llegan al piso' },
   climbing: { en: 'From his armchair he looks down: somebody young jumps, and does not reach a ladder that has lost its first rungs', es: 'Desde el sillón mira para abajo: alguien joven salta, y no llega a una escalera que perdió los primeros escalones' },
   teaching: { en: 'Somebody old offers a flame to somebody young, and turns into stars. The flame ends up over his hand', es: 'Alguien viejo le ofrece una llama a alguien joven, y se hace estrellas. La llama queda sobre la mano de él' },
@@ -130,7 +131,9 @@ export function guion(lang: Lang): string {
     const pictures = (beat.phrases ?? []).flatMap(({ picture }) => (picture === null ? [] : [PICTURES[picture][lang]]));
     const drawn = pictures.length > 0 ? pictures.join(' · ') : SKIES[beat.sky][lang];
     const red = beat.fear > 0 ? `${copy.red(Math.round(beat.fear * 100))}. ` : '';
-    const rest = beat.rest >= LEAST_REST_MS ? `. ${copy.rest(beat.rest / 1000)}` : '';
+    // Only the silences that are part of what happens. The time there is to think after a question is not told line by line.
+    const seconds = (beat.rest + beat.air) / 1000;
+    const rest = beat.rest >= LEAST_REST_MS ? `. ${copy.rest(seconds)}` : '';
     const key = beat.waiting === null ? '' : `. ${copy.key(beat.waiting.ask[lang], beat.waiting.answer[lang])}`;
     return row([String(index + 1), SPEAKERS[beat.who][lang], red + drawn + rest + key, beat.say[lang]]);
   });

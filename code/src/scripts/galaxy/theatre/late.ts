@@ -1,7 +1,7 @@
 // It is as dark as at the start, and he is awake again. This time it is not her he wants to write to.
 
 import type { Point } from '../shapes';
-import { blink, body, breath, HIM, ORANGE, PAPER, type Body, type Stance } from './cast';
+import { blink, body, breath, HIM, ORANGE, type Body, type Stance } from './cast';
 import { FLOOR } from './desk';
 import { cue } from './heard';
 import { inBed, message, OVER_HIM } from './home';

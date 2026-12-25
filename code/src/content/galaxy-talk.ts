@@ -27,10 +27,11 @@ export type Sky = 'galaxy' | 'words' | 'mine' | 'face' | 'fear' | 'bitter' | 'sm
  *   storm  in what they say out there, and in what he feels about it
  *   high   up where it is clear, with everything he has made lately
  *   dusk   what all of that costs
+ *   office in the armchair of whoever used to ask him how much longer. Nobody takes him there: he finds out that he is in it
  *   back   on his planet again, late
  *   late   there too, once it is as dark as it was at the start
  */
-export type Place = 'home' | 'aloft' | 'deep' | 'storm' | 'high' | 'dusk' | 'back' | 'late';
+export type Place = 'home' | 'aloft' | 'deep' | 'storm' | 'high' | 'dusk' | 'office' | 'back' | 'late';
 
 /**
  * What happens to him when the line lands. Null leaves him to his own life.
@@ -61,6 +62,7 @@ export type Picture =
   | 'couple'
   | 'family'
   | 'picnic'
+  | 'making'
   | 'proud'
   | 'naming'
   | 'hurrying'
@@ -131,13 +133,15 @@ export interface Beat {
   readonly say: Readonly<Record<Lang, string>>;
   /** Milliseconds of nothing after it. The key that goes on does not skip these: they are part of what is told. */
   readonly rest: number;
+  /** Milliseconds it stays in the air, on top of the silence there is after every line. The key that goes on skips these. */
+  readonly air: number;
   readonly waiting: Waiting | null;
 }
 
 /** A line before it is known where it is said. */
 type Line = Omit<Beat, 'place'>;
 
-const beat = (who: Speaker, sky: Sky, en: string, es: string, gesture: Gesture = null, fear = 0): Line => ({ who, sky, gesture, fear, phrases: null, say: { en, es }, rest: 0, waiting: null });
+const beat = (who: Speaker, sky: Sky, en: string, es: string, gesture: Gesture = null, fear = 0): Line => ({ who, sky, gesture, fear, phrases: null, say: { en, es }, rest: 0, air: 0, waiting: null });
 
 const phrase = (picture: Picture | null, en: string, es: string): Phrase => ({ picture, say: { en, es } });
 
@@ -147,6 +151,7 @@ const WANTS: readonly Phrase[] = [
   phrase('couple', 'To fall in love,', 'Enamorarme,'),
   phrase('family', 'watch my kids grow up,', 'ver crecer a mis hijos,'),
   phrase('picnic', 'a Sunday picnic with them.', 'un domingo de picnic con ellos.'),
+  phrase('making', 'And to spend my days making incredible things!', '¡Y pasar mis días creando cosas increíbles!'),
   // Said over the last picture, standing still: it is what holds the rest up.
   phrase(null, 'And for all of that, I need to work.', 'Y para todo eso necesito trabajar.')
 ];
@@ -172,7 +177,7 @@ const LATELY: readonly Phrase[] = [
 /** A line told in pictures. While he talks the stars draw what he says, always. */
 const told = (sky: Sky, phrases: readonly Phrase[], gesture: Gesture = null, fear = 0): Line => {
   const join = (lang: Lang): string => phrases.map(({ say }) => say[lang]).join(' ');
-  return { who: 'him', sky, gesture, fear, phrases, say: { en: join('en'), es: join('es') }, rest: 0, waiting: null };
+  return { who: 'him', sky, gesture, fear, phrases, say: { en: join('en'), es: join('es') }, rest: 0, air: 0, waiting: null };
 };
 
 /** The same line, said by somebody else: the stars go on drawing while she talks, or while somebody only moves his mouth. */
@@ -180,6 +185,13 @@ const by = (who: Speaker, line: Line): Line => ({ ...line, who });
 
 /** A line that is left there for a while before anybody says anything else. */
 const then = (rest: number, line: Line, waiting: Waiting | null = null): Line => ({ ...line, rest, waiting });
+
+/** How long: until somebody can answer it to themselves, and until it has sunk in. */
+const AIR_MS = { question: 2000, thought: 1000 } as const;
+/** It is asked to whoever is listening too, so nobody answers it before they have had the time to. */
+const asked = (line: Line): Line => ({ ...line, air: AIR_MS.question });
+/** It has to sink in before anybody says anything else. */
+const sinks = (line: Line): Line => ({ ...line, air: AIR_MS.thought });
 
 /** Everything they say in one place. */
 const at = (place: Place, lines: readonly Line[]): readonly Beat[] => lines.map((line) => ({ ...line, place }));
@@ -190,72 +202,74 @@ export const TALK: readonly Beat[] = [
     beat('galaxy', 'galaxy', 'Always.', 'Siempre.')
   ]),
   ...at('aloft', [
-    told('galaxy', [phrase('tugging', 'Are you coming for my job?', '¿Me venís a sacar el trabajo?')]),
-    beat('galaxy', 'galaxy', 'Which part?', '¿Qué parte?'),
+    sinks(told('galaxy', [phrase('tugging', 'Are you coming for my job?', '¿Me venís a sacar el trabajo?')])),
+    asked(beat('galaxy', 'galaxy', 'Which part?', '¿Qué parte?')),
     told('galaxy', [
       phrase('programmer', "I'm a programmer.", 'Soy programador.'),
       phrase('typing', "And I don't write code anymore.", 'Y ya no escribo código.'),
       phrase('replaced', 'Now you do it for me.', 'Ahora lo hacés vos por mí.')
     ]),
-    beat('galaxy', 'galaxy', 'Writing code was always the easy part.', 'Escribir código siempre fue la parte fácil.'),
-    told('galaxy', [phrase('thinking', 'But I did my thinking while I typed.', 'Pero mientras tipeaba, pensaba.')], 'lap'),
-    beat('galaxy', 'galaxy', "That I don't take. You'd have to give it to me.", 'Eso no te lo saco. Me lo podés dar, que es distinto.'),
+    sinks(beat('galaxy', 'galaxy', 'Writing code was always the easy part.', 'Escribir código siempre fue la parte fácil.')),
+    sinks(told('galaxy', [phrase('thinking', 'But I did my thinking while I typed.', 'Pero mientras tipeaba, pensaba.')], 'lap')),
+    asked(beat('galaxy', 'galaxy', "That I don't take. You'd have to give it to me.", 'Eso no te lo saco. Me lo podés dar, que es distinto.')),
     told('galaxy', [phrase('asking', 'So what are you?', '¿Y vos qué sos?')])
   ]),
   ...at('deep', [
     beat('galaxy', 'words', 'Look closer. Every light is something somebody wrote.', 'Mirá de cerca. Cada luz es algo que alguien escribió.'),
     beat('him', 'mine', 'That one rings a bell.', 'Esa me suena.'),
-    beat('galaxy', 'mine', "It's yours. You were explaining it to someone you'd never met.", 'Es tuya. Se lo explicabas a alguien que no conocías.'),
-    told('mine', [phrase('opened', 'Did you ask me if you could use it?', '¿Y me preguntaste si la podías usar?')]),
-    beat('galaxy', 'mine', 'No.', 'No.'),
+    sinks(beat('galaxy', 'mine', "It's yours. You were explaining it to someone you'd never met.", 'Es tuya. Se lo explicabas a alguien que no conocías.')),
+    asked(told('mine', [phrase('opened', 'Did you ask me if you could use it?', '¿Y me preguntaste si la podías usar?')])),
+    sinks(beat('galaxy', 'mine', 'No.', 'No.')),
     told('galaxy', [phrase('talking', 'And who do you think you are?', '¿Y quién te creés que sos?')]),
-    beat('galaxy', 'face', 'You. And everyone else.', 'Vos. Y todos los demás.', 'startle'),
-    beat('galaxy', 'face', 'And who are you?', '¿Y vos quién sos?'),
+    asked(beat('galaxy', 'face', 'You. And everyone else.', 'Vos. Y todos los demás.', 'startle')),
+    asked(beat('galaxy', 'face', 'And who are you?', '¿Y vos quién sos?')),
     told('face', [phrase('programmer', 'A programmer.', 'Programador.')])
   ]),
   ...at('storm', [
-    told('fear', OUT_THERE, 'gust', 0.45),
+    asked(told('fear', OUT_THERE, 'gust', 0.45)),
     beat('galaxy', 'fear', 'Great question.', 'Excelente pregunta.', null, 0.45),
     beat('him', 'fear', "You don't know.", 'No sabés.', null, 0.45),
-    beat('galaxy', 'fear', "No. And why aren't you asleep?", 'No. ¿Y vos por qué no dormís?', null, 0.55),
-    told('fear', WANTS, null, 0.9)
+    asked(beat('galaxy', 'fear', "No. And why aren't you asleep?", 'No. ¿Y vos por qué no dormís?', null, 0.55)),
+    sinks(told('fear', WANTS, null, 0.9))
   ]),
   ...at('high', [
     // What he gains comes first and the red goes down with it. What it costs comes after, and from there the red only climbs.
     told('fear', LATELY, 'hop', 0.25),
-    beat('galaxy', 'fear', 'Better, or just more?', '¿Mejor, o solo más?', null, 0.25),
-    told(
-      'fear',
-      [
-        phrase('polished', 'Better.', 'Mejor.'),
-        phrase('details', 'Now I have time for the small details.', 'Ahora tengo tiempo para los pequeños detalles.')
-      ],
-      null,
-      0.2
+    asked(beat('galaxy', 'fear', 'Better, or just more?', '¿Mejor, o solo más?', null, 0.25)),
+    sinks(
+      told(
+        'fear',
+        [
+          phrase('polished', 'Better.', 'Mejor.'),
+          phrase('details', 'Now I have time for the small details.', 'Ahora tengo tiempo para los pequeños detalles.')
+        ],
+        null,
+        0.2
+      )
     ),
-    told('fear', [phrase('sharing', 'What I make with you, is it mine?', 'Lo que hago con vos, ¿es mío?')], null, 0.2),
-    beat('galaxy', 'fear', 'When it breaks, whose is it?', 'Cuando sale mal, ¿de quién es?', null, 0.2),
+    asked(told('fear', [phrase('sharing', 'What I make with you, is it mine?', 'Lo que hago con vos, ¿es mío?')], null, 0.2)),
+    asked(beat('galaxy', 'fear', 'When it breaks, whose is it?', 'Cuando sale mal, ¿de quién es?', null, 0.2)),
     told('fear', [phrase('signing', 'Mine.', 'Mío.')], null, 0.15),
-    beat('galaxy', 'fear', "Then it's yours when it works, too.", 'Entonces cuando sale bien, también.', null, 0.15),
+    sinks(beat('galaxy', 'fear', "Then it's yours when it works, too.", 'Entonces cuando sale bien, también.', null, 0.15)),
     told('fear', [phrase('voicing', 'And if I want a voice, I type one.', 'Y si quiero una voz, la escribo.')], null, 0.15),
-    beat('galaxy', 'fear', 'Like yours. And mine.', 'Como la tuya. Y la mía.', 'startle', 0.2)
+    sinks(beat('galaxy', 'fear', 'Like yours. And mine.', 'Como la tuya. Y la mía.', 'startle', 0.2))
   ]),
   ...at('dusk', [
-    beat('galaxy', 'fear', 'What about the one who does voices?', '¿Y el que hace voces?', null, 0.25),
+    asked(beat('galaxy', 'fear', 'What about the one who does voices?', '¿Y el que hace voces?', null, 0.25)),
     told('fear', [phrase('studio', 'I could never have afforded him.', 'A él nunca lo hubiera podido pagar.')], null, 0.3),
     then(2000, beat('galaxy', 'fear', "You couldn't. Others could.", 'Vos no. Otros sí.', null, 0.35)),
     // The same thing he asked her about his own line. There is no voice to hear it with.
-    by('actor', told('fear', [phrase('mouthing', 'Did you ask me what it cost?', '¿Y me preguntaste cuánto salía?')], null, 0.35)),
+    sinks(by('actor', told('fear', [phrase('mouthing', 'Did you ask me what it cost?', '¿Y me preguntaste cuánto salía?')], null, 0.35))),
     beat('him', 'fear', 'No.', 'No.', null, 0.35),
-    beat('galaxy', 'fear', "And the animator? I'm the one drawing you.", '¿Y la que anima? A vos te estoy dibujando yo.', 'undrawn', 0.35),
+    asked(beat('galaxy', 'fear', "And the animator? I'm the one drawing you.", '¿Y la que anima? A vos te estoy dibujando yo.', 'undrawn', 0.35)),
     // The first question of the talk, turned around: this time it is him who came for the job.
-    told('fear', [phrase('taking', "So the one who came for people's jobs...", 'Entonces el que vino a sacar el trabajo...'), phrase(null, 'is me.', 'soy yo.')], null, 0.4),
-    beat('galaxy', 'fear', 'Which part?', '¿Qué parte?', null, 0.4),
+    asked(told('fear', [phrase('taking', "So the one who came for people's jobs...", 'Entonces el que vino a sacar el trabajo...'), phrase(null, 'is me.', 'soy yo.')], null, 0.4)),
+    asked(beat('galaxy', 'fear', 'Which part?', '¿Qué parte?', null, 0.4)),
     told('fear', [phrase('pressing', 'The easy part.', 'La fácil.')], null, 0.4),
     then(2000, beat('galaxy', 'fear', "That's what I said about yours.", 'Eso te dije yo de la tuya.', null, 0.4)),
     // From here he asks for things the way he used to be asked, and does not hear himself.
-    told('fear', [phrase('yawning', "Thing is, animating does nothing for me.", 'Es que a mí animar no me emociona.'), phrase('keeping', 'I only care about the result.', 'Solo me importa el resultado.')], null, 0.35),
-    beat('galaxy', 'fear', 'And who got excited about your code?', '¿Y a quién le emocionaba tu código?', null, 0.35),
+    sinks(told('fear', [phrase('yawning', "Thing is, animating does nothing for me.", 'Es que a mí animar no me emociona.'), phrase('keeping', 'I only care about the result.', 'Solo me importa el resultado.')], null, 0.35)),
+    asked(beat('galaxy', 'fear', 'And who got excited about your code?', '¿Y a quién le emocionaba tu código?', null, 0.35)),
     told('fear', [phrase('laughing', 'I did. And the other programmers...', 'A mí. Y a los otros programadores...')], null, 0.35),
     told(
       'fear',
@@ -272,44 +286,46 @@ export const TALK: readonly Beat[] = [
     }),
     // The same picture goes on: his chair has not finished growing.
     told('fear', [phrase('waiting', 'How about now?', '¿Y ahora?')], null, 0.35),
-    beat('galaxy', 'fear', 'And who used to talk to you like that?', '¿Y quién te hablaba así a vos?', null, 0.4),
-    then(3000, told('fear', [phrase('hurrying', 'My PM.', 'Mi PM.'), phrase('throned', "Didn't understand code, but wanted everything now.", 'No entendía de código, pero quería todo ya.')], null, 0.4)),
-    by('galaxy', told('fear', [phrase('throned', 'Comfy?', '¿Cómodo?')], null, 0.4)),
+    asked(beat('galaxy', 'fear', 'And who used to talk to you like that?', '¿Y quién te hablaba así a vos?', null, 0.4)),
+    then(3000, told('fear', [phrase('hurrying', 'My PM.', 'Mi PM.'), phrase('throned', "Didn't understand code, but wanted everything now.", 'No entendía de código, pero quería todo ya.')], null, 0.4))
+  ]),
+  ...at('office', [
+    sinks(by('galaxy', told('fear', [phrase('throned', 'Comfy?', '¿Cómodo?')], null, 0.4))),
     told('fear', [phrase('dangling', "My feet don't reach the floor.", 'No llego al piso.')], null, 0.4),
-    then(1000, by('galaxy', told('fear', [phrase('dangling', 'Neither did his.', 'Él tampoco.')], null, 0.4))),
+    sinks(then(1000, by('galaxy', told('fear', [phrase('dangling', 'Neither did his.', 'Él tampoco.')], null, 0.4)))),
     // What can be seen from up there.
-    told('fear', [phrase('climbing', 'What about someone just starting out?', '¿Y el que recién arranca?')], null, 0.5),
-    beat('galaxy', 'fear', 'They used to learn on the easy part. Now I do the easy part.', 'Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.', null, 0.55),
-    told('fear', [phrase('teaching', 'So who teaches them?', '¿Y quién le enseña?')], null, 0.55),
-    by('galaxy', told('fear', [phrase('teaching', 'You?', '¿Vos?')], null, 0.55)),
-    told('fear', [phrase('running', "I don't have time. They want twice as much, for the same pay.", 'No tengo tiempo. Me piden el doble, por lo mismo.')], 'run', 0.6),
+    asked(told('fear', [phrase('climbing', 'What about someone just starting out?', '¿Y el que recién arranca?')], null, 0.5)),
+    asked(beat('galaxy', 'fear', 'They used to learn on the easy part. Now I do the easy part.', 'Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.', null, 0.55)),
+    asked(told('fear', [phrase('teaching', 'So who teaches them?', '¿Y quién le enseña?')], null, 0.55)),
+    sinks(by('galaxy', told('fear', [phrase('teaching', 'You?', '¿Vos?')], null, 0.55))),
+    sinks(told('fear', [phrase('running', "I don't have time. They want twice as much, for the same pay.", 'No tengo tiempo. Me piden el doble, por lo mismo.')], 'run', 0.6)),
     // She has not forgotten what he said when he was up in the clear.
-    by('galaxy', told('fear', [phrase('halfway', "Didn't you have time for the small details?", '¿No tenías tiempo para los pequeños detalles?')], null, 0.65)),
-    told('fear', [phrase('noticed', 'Until they noticed.', 'Hasta que se dieron cuenta.')], null, 0.7),
-    beat('galaxy', 'fear', "I didn't decide that.", 'Eso no lo decidí yo.', null, 0.75),
-    told('fear', [phrase('unseen', 'Then who did?', '¿Y quién?')], null, 0.8),
-    by('galaxy', told('fear', [phrase('blaming', 'Everyone tells me it was the one next to them.', 'Todos me dicen que fue el de al lado.')], null, 0.9))
+    asked(by('galaxy', told('fear', [phrase('halfway', "Didn't you have time for the small details?", '¿No tenías tiempo para los pequeños detalles?')], null, 0.65))),
+    sinks(told('fear', [phrase('noticed', 'Until they noticed.', 'Hasta que se dieron cuenta.')], null, 0.7)),
+    sinks(beat('galaxy', 'fear', "I didn't decide that.", 'Eso no lo decidí yo.', null, 0.75)),
+    asked(told('fear', [phrase('unseen', 'Then who did?', '¿Y quién?')], null, 0.8)),
+    asked(by('galaxy', told('fear', [phrase('blaming', 'Everyone tells me it was the one next to them.', 'Todos me dicen que fue el de al lado.')], null, 0.9)))
   ]),
   ...at('back', [
-    told('face', [phrase('turning', 'I used to ask a coworker. Now I ask you.', 'Antes le preguntaba a un compañero. Ahora te pregunto a vos.')]),
+    asked(told('face', [phrase('turning', 'I used to ask a coworker. Now I ask you.', 'Antes le preguntaba a un compañero. Ahora te pregunto a vos.')])),
     // Nothing melts from here to the mate: it is one look at an empty chair.
     then(3000, by('galaxy', told('face', [phrase('turning', 'I know the answer.', 'Yo sé la respuesta.'), phrase('leaning', 'He knew how you were doing.', 'Él sabía cómo estabas.')]))),
     told('face', [phrase('offering', 'Want some mate?', '¿Un mate?')], 'offer'),
-    by('galaxy', told('face', [phrase('reaching', "I've read about it a million times. Never had one.", 'Leí sobre el mate un millón de veces. Nunca probé uno.')])),
+    sinks(by('galaxy', told('face', [phrase('reaching', "I've read about it a million times. Never had one.", 'Leí sobre el mate un millón de veces. Nunca probé uno.')]))),
     beat('galaxy', 'bitter', "It's bitter.", 'Es amargo.'),
-    beat('him', 'smile', "That part you can't take from me.", 'Esa parte no me la sacás.', 'hop'),
+    sinks(beat('him', 'smile', "That part you can't take from me.", 'Esa parte no me la sacás.', 'hop')),
     by('galaxy', told('smile', [phrase('returning', 'Thank you.', 'Gracias.')])),
     told('smile', [phrase('correcting', 'No. With mate, "thank you" means you don\'t want any more.', 'No. «Gracias» es cuando no querés más.')]),
     by('galaxy', told('smile', [phrase('refilling', "Then I'll have another.", 'Entonces, otro.')])),
-    beat('galaxy', 'face', 'And your coworker? How is he?', '¿Y tu compañero? ¿Cómo está?'),
+    asked(beat('galaxy', 'face', 'And your coworker? How is he?', '¿Y tu compañero? ¿Cómo está?')),
     beat('him', 'face', "I don't know.", 'No sé.'),
-    beat('galaxy', 'galaxy', 'Me neither. Nobody ever wrote that down.', 'Yo tampoco. Eso no lo escribió nadie.')
+    asked(beat('galaxy', 'galaxy', 'Me neither. Nobody ever wrote that down.', 'Yo tampoco. Eso no lo escribió nadie.'))
   ]),
   ...at('late', [
     // The bed of the first line, and the same words. This time they are not for her.
     then(200, told('galaxy', [phrase('texting', 'Are you awake?', '¿Estás despierto?')])),
     by('galaxy', told('galaxy', [phrase('texting', 'Always.', 'Siempre.')])),
-    told('galaxy', [phrase('shielding', "That wasn't for you.", 'No era para vos.')]),
+    sinks(told('galaxy', [phrase('shielding', "That wasn't for you.", 'No era para vos.')])),
     by('galaxy', told('galaxy', [phrase('bouncing', "The ball's done. Anything else I can help you with?", 'Ya está la pelota. ¿Te ayudo con algo más?')])),
     then(2500, told('galaxy', [phrase('closing', 'Thank you.', 'Gracias.')], 'dark')),
     beat('him', 'name', 'Your turn.', 'Te toca a vos.')

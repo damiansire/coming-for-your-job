@@ -49,6 +49,14 @@ export function extentOf(dots: readonly Point[]): Box {
 
 const overlaps = (a: Box, b: Box): boolean => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
 
+/** How far down some words have to go to be read right under what covers any of them. 0 if nothing does. */
+export function dipUnder(words: readonly Box[], inTheWay: Box, gap: number): number {
+  const keepOff: Box = { left: inTheWay.left - gap, top: inTheWay.top - gap, width: inTheWay.width + gap * 2, height: inTheWay.height + gap * 2 };
+  if (!words.some((word) => overlaps(word, keepOff))) return 0;
+  const under = words.filter(({ left, width }) => left < keepOff.left + keepOff.width && keepOff.left < left + width);
+  return Math.max(...under.map(({ top }) => keepOff.top + keepOff.height - top));
+}
+
 /** Where the ink of a drawing may go sideways: its left edge no further left than this, its right edge no further right. */
 export interface Lane {
   readonly left: number;

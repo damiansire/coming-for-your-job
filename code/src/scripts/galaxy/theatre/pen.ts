@@ -163,6 +163,14 @@ export interface Scene {
   readonly best: number;
   /** What is heard while it happens. Nothing, in a few of them, on purpose. */
   readonly heard?: readonly Cue[];
+  /** The moment the sky takes the colour of where they go on from here, how long it takes, and where in the picture it comes from. */
+  readonly dawns?: Dawn;
+}
+
+export interface Dawn {
+  readonly at: number;
+  readonly seconds: number;
+  readonly from: Point;
 }
 
 /** The stars of one part, one after another. */

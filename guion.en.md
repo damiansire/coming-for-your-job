@@ -31,7 +31,7 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 20 | The galaxy | 45% red. The spiral, its lights turning red | Great question. |
 | 21 | Him | 45% red. The spiral, its lights turning red | You don't know. |
 | 22 | The galaxy | 55% red. The spiral, its lights turning red | No. And why aren't you asleep? |
-| 23 | Him | 90% red. Him in bed, awake: a light goes from his phone up to the sky · Everybody around the table, and he serves from the pot · Two foreheads together · He walks with his kids: they grow with every step, and his hair goes white · Under a tree, he makes his son fly | Fear. I want there to always be food on the table. To fall in love, watch my kids grow up, a Sunday picnic with them. And for all of that, I need to work. |
+| 23 | Him | 90% red. Him in bed, awake: a light goes from his phone up to the sky · Everybody around the table, and he serves from the pot · Two foreheads together · He walks with his kids: they grow with every step, and his hair goes white · Under a tree, he makes his son fly · He draws a boat in the air, and it sails | Fear. I want there to always be food on the table. To fall in love, watch my kids grow up, a Sunday picnic with them. And to spend my days making incredible things! And for all of that, I need to work. |
 | 24 | Him | 25% red. What he makes piles up under his feet, and he jumps on top · Two hours over the name of a variable · His PM over his shoulder, phone at the ear, asking · He juggles the ball he drew, a piece of film and a megaphone | But I've never done this much. I used to get stuck for two hours on a variable name, with my PM asking how much longer. Now, in that time, I animate, I edit and I do marketing. |
 | 25 | The galaxy | 25% red. The spiral, its lights turning red | Better, or just more? |
 | 26 | Him | 20% red. He breathes on a grey stone and wipes it until it shines · He puts the light in a tiny lighthouse with tweezers, next to the ones he never finished | Better. Now I have time for the small details. |
@@ -58,10 +58,10 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 47 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing. Then, 5 seconds of silence. Meanwhile the "Next" key says "How about now?", and it answers "Almost." to whoever touches it | How much longer? I want to go, and I still have to shut the computer down. |
 | 48 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing | How about now? |
 | 49 | The galaxy | 40% red. The spiral, its lights turning red | And who used to talk to you like that? |
-| 50 | Him | 40% red. His PM over his shoulder, phone at the ear, asking · A huge armchair from behind. It turns around, and it is him. Then, 3 seconds of silence | My PM. Didn't understand code, but wanted everything now. |
-| 51 | The galaxy | 40% red. A huge armchair from behind. It turns around, and it is him | Comfy? |
+| 50 | Him | 40% red. His PM over his shoulder, phone at the ear, asking · A huge armchair from behind. It turns around, it is him, and the whole sky changes colour. Then, 3 seconds of silence | My PM. Didn't understand code, but wanted everything now. |
+| 51 | The galaxy | 40% red. A huge armchair from behind. It turns around, it is him, and the whole sky changes colour | Comfy? |
 | 52 | Him | 40% red. In the armchair, his feet swing and do not reach the floor | My feet don't reach the floor. |
-| 53 | The galaxy | 40% red. In the armchair, his feet swing and do not reach the floor. Then, 1 second of silence | Neither did his. |
+| 53 | The galaxy | 40% red. In the armchair, his feet swing and do not reach the floor. Then, 2 seconds of silence | Neither did his. |
 | 54 | Him | 50% red. From his armchair he looks down: somebody young jumps, and does not reach a ladder that has lost its first rungs | What about someone just starting out? |
 | 55 | The galaxy | 55% red. The spiral, its lights turning red | They used to learn on the easy part. Now I do the easy part. |
 | 56 | Him | 55% red. Somebody old offers a flame to somebody young, and turns into stars. The flame ends up over his hand | So who teaches them? |

@@ -50,6 +50,7 @@ export const PLACES: Readonly<Record<Place, Where>> = {
   storm: { stance: { ...GROUND, aside: 0.06, up: 0.16, size: 0.9, lean: 4, sunk: 1, held: 0.8, adrift: 2.1 }, sky: 'storm', wind: { x: 0.12, y: 0.02 } },
   high: { stance: { ...GROUND, up: 0.3, sunk: 1, held: 1, adrift: 1.2 }, sky: 'high', wind: { x: 0, y: 0.055 } },
   dusk: { stance: { ...GROUND, up: 0.12, size: 0.92, sunk: 1, held: 0.92, adrift: 0.9 }, sky: 'dusk', wind: { x: 0, y: -0.012 } },
+  office: { stance: { ...GROUND, up: 0.12, size: 0.92, sunk: 1, held: 0.92, adrift: 0.9 }, sky: 'office', wind: { x: 0, y: -0.012 } },
   back: { stance: GROUND, sky: 'evening', wind: CALM },
   late: { stance: GROUND, sky: 'night', wind: CALM }
 };
