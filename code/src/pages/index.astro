@@ -34,6 +34,15 @@ const DESCRIPTION = 'Damián Sire, developer, has an honest conversation with a 
 const SHARE_IMAGE = new URL('og.png', HERE).href;
 /** The star that starts the talk. On the last screen it is also the one that takes away what a visitor writes. */
 const STAR = 'M0 -46 C5 -15 15 -5 46 0 C15 5 5 15 0 46 C-5 15 -15 5 -46 0 C-15 -5 -5 -15 0 -46Z';
+/** The keys that move the talk, drawn like everything he has: the colour a little off, its dots, and the ink line over them. */
+const CAP = 'M15 2.5 C25 3.7 37 3.7 47 2.5 C52 2.5 54 4.7 54.8 9.3 L60 62 V161 H2 V62 L7.2 9.3 C8 4.7 10 2.5 15 2.5Z';
+const FRONT = 'M4.6 37.2 C5 42.7 8.2 44.4 13.6 44.4 C25 45.4 37 45.4 48.4 44.4 C53.8 44.4 57 42.7 57.4 37.2';
+const KEYS = [
+  { id: 'back', label: copy.back, dots: 'dotB', arrow: 'M43 23.3 H20 M28.5 14.6 L19.8 23.3 L28.5 32', shortcuts: 'ArrowLeft PageUp' },
+  { id: 'forward', label: copy.forward, dots: 'dotO', arrow: 'M19 23.3 H42 M33.5 14.6 L42.2 23.3 L33.5 32', shortcuts: 'ArrowRight PageDown' }
+] as const;
+/** What they stand in: the blue of his jumper, with its shade on the same side. */
+const KEYBOARD = 'M2.5 75 V10 C2.5 5 5 2.5 10 2.5 H131.4 C136.4 2.5 138.9 5 138.9 10 V75Z';
 const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a mate, next to a phone made of stars with a message he has not sent yet: Are you awake?';
 ---
 
@@ -146,14 +155,22 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
           <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d={STAR}></path><path class="mark" d="M-6 -11 L12 0 L-6 11Z"></path></svg>
           <span id="next-label">{copy.play}</span>
         </button>
-        <button class="star star--step" id="back" type="button" hidden>
-          <svg viewBox="-50 -38 100 76" aria-hidden="true" focusable="false"><path d="M44 -13 L0 -13 L0 -34 L-44 0 L0 34 L0 13 L44 13Z"></path></svg>
-          <span id="back-label">{copy.back}</span>
-        </button>
-        <button class="star star--step star--forward" id="forward" type="button" hidden>
-          <svg viewBox="-50 -38 100 76" aria-hidden="true" focusable="false"><path d="M-44 -13 L0 -13 L0 -34 L44 0 L0 34 L0 13 L-44 13Z"></path></svg>
-          <span id="forward-label">{copy.forward}</span>
-        </button>
+        {KEYS.map(({ id, label, dots, arrow, shortcuts }) => (
+          <button class="key" id={id} type="button" aria-keyshortcuts={shortcuts} hidden>
+            <svg viewBox="0 0 62 161.2" aria-hidden="true" focusable="false">
+              <path class="edge" d={CAP}></path>
+              <g class="plate"><path class="cap" d={CAP}></path><path d="M3 50 H57 V161 H3Z" fill={`url(#${dots}2)`}></path><path class="tone" d="M9 6 H53 V42 H6Z" fill={`url(#${dots}1)`}></path></g>
+              <path class="ln" d={CAP}></path>
+              <path class="ln ln-fine" d={FRONT}></path>
+              <path class="ln arrow" d={arrow}></path>
+            </svg>
+            <span id={`${id}-label`}>{label}</span>
+          </button>
+        ))}
+        <svg class="keyboard" viewBox="0 0 141.4 74.4" aria-hidden="true" focusable="false">
+          <g class="plate"><path class="ink-blue" d={KEYBOARD}></path><path d="M84 6 H133 V75 H70Z" fill="url(#dotK2)"></path></g>
+          <path class="ln" d={KEYBOARD}></path>
+        </svg>
       </div>
 
       <!-- He has just said it is your turn. First, a line to write on: the star at its end is the one that started the talk,
@@ -204,6 +221,8 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
     height: 100svh;
     min-height: 340px;
     overflow: hidden;
+    /* Some of the drawings go on under its edge, and a hidden box can still be scrolled down to them. */
+    overflow: clip;
     /* The one of the place where they are (course.ts). It starts at night. */
     background: var(--sky, var(--night));
     color: var(--paper);
@@ -449,9 +468,9 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
     .sign:hover { rotate: -2deg; }
   }
 
-  /* ---------- The star that moves the talk on ---------- */
+  /* ---------- The star that starts the talk, and the keys that move it ---------- */
 
-  /* stage.ts says where: on his phone before the talk, and from then on under whatever the stars are showing. */
+  /* stage.ts says where: on his phone before the talk, and from then on on the bottom edge of the screen. */
   .steps {
     position: absolute;
     top: 0;
@@ -474,30 +493,140 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
     touch-action: manipulation;
   }
   .star svg { width: clamp(54px, 4.2vw, 88px); overflow: visible; }
-  .star .mark { fill: var(--over); stroke: none; }
+  .star .mark { fill: var(--over); }
   .star path:not(.mark) { fill: var(--canary); stroke: var(--over); stroke-width: 4; stroke-linejoin: round; transition: scale .2s ease-out; }
-  .star--step { min-width: 84px; min-height: 56px; font-weight: 600; font-size: clamp(14px, .95vw, 19px); }
-  .star--step svg { width: clamp(36px, 2.8vw, 58px); }
-  /* On the first line there is nothing to go back to, but the other arrow must not move because of it. */
-  .star--step:disabled { visibility: hidden; }
-  .star--step path:not(.mark) { fill: var(--paper); stroke-width: 6; }
-  .star--forward path:not(.mark) { fill: var(--canary); }
   @media (hover: hover) { .star:hover path { scale: 1.16; } }
   .star:active path { scale: .78; transition: none; }
-  /* Pressed, and waiting for the line to end. */
-  .steps[data-hurried] .star--forward path { scale: .84; }
-  /* She is taking her time. The key says what he would, and answers whoever touches it. */
-  .steps[data-waiting] .star--forward span { margin-inline: -3em; }
-  .steps[data-answered] .star--forward span { color: var(--canary); }
-  @media (prefers-reduced-motion: no-preference) {
-    /* They are not the star on his phone, so they do not travel from it: they show up where they stay. */
-    .star--step { animation: shows-up .35s .25s ease-out backwards; }
-    .star:not(.star--step) svg { animation: call 1.9s ease-in-out infinite; }
-    .steps[data-hurried] .star--forward svg { animation: waits .9s ease-in-out infinite; }
-  }
-  @keyframes shows-up { from { opacity: 0; } }
-  @keyframes waits { 50% { translate: 5px 0; } }
+  @media (prefers-reduced-motion: no-preference) { .star svg { animation: call 1.9s ease-in-out infinite; } }
   @keyframes call { 50% { scale: 1.14; } }
+
+  /* The two arrow keys of a keyboard like the one he works on, printed the way he is. They stand on the bottom edge of the
+     screen, which is on this side of it: wherever she takes him, they stay. */
+  .steps {
+    /* How wide a key is: 62 of the units he is drawn with, at his size where there is room. The same line and the same dots. */
+    --key: clamp(50px, calc(var(--him) * .17), 84px);
+    /* What a phone keeps for itself at the bottom of the screen. */
+    --under: env(safe-area-inset-bottom, 0px);
+  }
+  .stage[data-shape="tall"] .steps { --key: clamp(50px, calc(var(--him) * .24), 84px); }
+  .stage[data-talking] .steps { gap: 0; align-items: end; }
+  .key {
+    position: relative;
+    flex: none;
+    width: calc(var(--key) * 1.14);
+    height: calc(var(--key) * 1.3 + var(--under));
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .key svg {
+    position: absolute;
+    left: calc(var(--key) * .12);
+    bottom: calc(var(--key) * -1.42 + var(--under));
+    width: var(--key);
+    height: calc(var(--key) * 2.6);
+    overflow: visible;
+  }
+  #forward svg { left: calc(var(--key) * .02); }
+  .keyboard {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--key) * -.94 + var(--under));
+    display: none;
+    width: calc(var(--key) * 2.28);
+    height: calc(var(--key) * 1.2);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .stage[data-talking] .keyboard { display: block; }
+  .key .arrow { stroke-width: 4.4; }
+  .key .cap { fill: var(--paper); }
+  #forward .cap { fill: var(--canary); }
+  /* What the keyboard is on has a paper edge, as he does when somebody lifts him. */
+  .key .edge { fill: none; stroke: var(--paper); stroke-width: 12; stroke-linejoin: round; visibility: hidden; }
+  .key:focus-visible .edge { visibility: visible; }
+  /* As his, and a hair more upwards: with so little of it over the line, it would come out in pieces. */
+  .steps .plate { transform: translate(2.5px, -2.6px); }
+  .key .tone { visibility: hidden; }
+
+  /* Down: its side goes out of sight, and its colour falls into its line. */
+  @media (hover: hover) { .key:hover svg { translate: 0 calc(var(--key) * -.06); } }
+  .key:is(:active, [data-down]) svg, .steps[data-hurried] #forward svg { translate: 0 calc(var(--key) * .22); }
+  .key:is(:active, [data-down]) .plate, .steps[data-hurried] #forward .plate { transform: none; }
+  /* And there it stays until the line ends, with the dots of its side on its face. */
+  .steps[data-hurried] #forward .tone { visibility: visible; }
+  /* On the first line there is nothing to go back to: that key is still all the way down, and only its top shows. */
+  .key:disabled { cursor: default; }
+  .steps .key:disabled svg { translate: 0 calc(var(--key) * .74); }
+  .key:disabled .plate { transform: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .key svg { transition: translate .16s ease-out; }
+    .key .plate { transition: transform .16s ease-out; }
+    .key:active :is(svg, .plate) { transition-duration: .05s; }
+    /* The drawings and not the buttons, which are always where they are touched: a browser goes after what it cannot see. */
+    .key svg, .keyboard { animation: comes-up .35s .25s ease-out backwards; }
+  }
+  @keyframes comes-up { from { translate: 0 calc(var(--key) * 1.4); } }
+
+  /* What it says goes over it. Most of the time nothing: an arrow key has no words. */
+  .key span {
+    position: absolute;
+    left: calc(var(--key) * .62);
+    bottom: 100%;
+    color: var(--paper);
+    font: 600 clamp(14px, calc(var(--him) * .05), 24px)/1.2 var(--f-text);
+    white-space: nowrap;
+    /* The stars are not kept away from a word that is there for a moment. */
+    text-shadow: 1.5px 0 var(--over), -1.5px 0 var(--over), 0 1.5px var(--over), 0 -1.5px var(--over);
+    opacity: 0;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+  #forward span { left: calc(var(--key) * .52); }
+  @media (hover: hover) { .key:not(:disabled):hover span { opacity: 1; transition: opacity .1s .2s; } }
+  .key:focus-visible span { opacity: 1; }
+  /* She is taking her time, and the key says what he would, the way he says things (.his-line). */
+  .steps[data-waiting] #forward span {
+    --line: max(2.5px, .07em);
+    --tail: max(16px, .45em);
+    bottom: calc(100% + 9px);
+    padding: .5em .8em .55em;
+    border: var(--line) solid var(--over);
+    border-radius: max(14px, .5em);
+    background: var(--paper);
+    color: var(--over);
+    font: 500 clamp(14px, calc(var(--him) * .06), 30px)/1.3 var(--f-mono);
+    text-shadow: none;
+    opacity: 1;
+  }
+  .steps[data-waiting] #forward span::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - var(--tail) / 2);
+    bottom: calc(var(--tail) * -.625);
+    width: var(--tail);
+    height: var(--tail);
+    border: solid var(--over);
+    border-width: 0 var(--line) var(--line) 0;
+    background: var(--paper);
+    transform: rotate(45deg);
+  }
+  /* And she answers whoever touches it, the way she does: in the sky. */
+  .steps[data-answered] #forward span { border-color: transparent; background: none; color: var(--paper); font: 750 clamp(20px, calc(var(--him) * .085), 42px)/1.1 var(--f-sub); font-stretch: 80%; letter-spacing: -.01em; }
+  .steps[data-answered] #forward span::after { content: none; }
+  .stage[data-shape="tall"] .steps[data-waiting] #forward span { font-size: clamp(15px, calc(var(--him) * .075), 30px); }
+  .stage[data-shape="tall"] .steps[data-answered] #forward span { font-size: clamp(20px, calc(var(--him) * .1), 42px); }
+  /* On its side a phone has a picture right over them, and what she says beside them: there a key only talks if it has
+     something to say, and to the side. */
+  @media (max-height: 499px) {
+    .stage[data-shape="wide"] .steps:not([data-waiting]) .key span { opacity: 0; }
+    .stage[data-shape="wide"] .steps[data-waiting] #forward span { --tail: 12px; left: calc(100% + 9px); bottom: calc(var(--key) * .74 + var(--under)); translate: 0 50%; }
+    .stage[data-shape="wide"] .steps[data-waiting] #forward span::after { left: calc(var(--tail) * -.625); bottom: calc(50% - var(--tail) / 2); border-width: 0 0 var(--line) var(--line); }
+  }
 
   /* ---------- The last screen ---------- */
 
@@ -611,7 +740,9 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
   }
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes grow-back { 0%, 45% { scale: 0; } 75% { scale: 1.15; } 100% { scale: 1; } }
-  @keyframes come-up { from { opacity: 0; translate: 0 10px; } }
+  /* Nothing to touch until it can be seen: whoever is still touching would open a link that is not there yet. The keyboard does
+     reach it, because what is typed before it comes up is kept. */
+  @keyframes come-up { from { opacity: 0; pointer-events: none; translate: 0 10px; } }
 
   /* The line under the galaxy, then what he says, and the ways out beside him, level with his head. */
   .stage[data-shape="tall"] .after { --row: 44px; display: contents; }
@@ -749,7 +880,7 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
   .stage[data-caption] .galaxy-line[data-roomy] { font-size: clamp(18px, calc(var(--scene-tall) * .054), 46px); }
   /* The narrowest phones have room for one line between the drawing and what he says. */
   @media (max-width: 340px) { .stage[data-caption] .galaxy-line:is(*, [data-roomy]) { font-size: 16px; } }
-  /* On its side a phone has the keys next to it. It is no wider than what there is up to them (stage.ts, starPlace). */
+  /* On its side a phone has the keys in the corner and him on the other side, so it is no wider than what there is up to him. */
   @media (max-height: 499px) {
     .stage[data-shape="wide"][data-caption] .galaxy-line { --w: min(calc(var(--scene-tall) * 1.5), calc(58vw - 102px)); }
     .stage[data-shape="wide"] .unheard-line { --w: min(calc(var(--scene-tall) * 1.2), calc(58vw - 102px)); }
