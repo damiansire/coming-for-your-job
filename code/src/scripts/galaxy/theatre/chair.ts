@@ -4,6 +4,7 @@ import type { Point } from '../shapes';
 import { ANIMATOR, blink, body, CANARY, COWORKER, DARK, HIM, MANAGER, ORANGE, PALE, PAPER, RED, SKIN, type Look, type Stance } from './cast';
 import { behind, chair, DESK_Y, floor, FLOOR, office, seatedAt, sitting } from './desk';
 import { standing } from './gait';
+import { cue, cues, every } from './heard';
 import type { Cloth, Form, Pen, Scene, State } from './pen';
 import { bar, between, box, from, hand, herHand, sideLaptop, tipOf } from './props';
 import { ball, clock, glint, question, rays, ring, SHEET_OF_PAPER } from './things';
@@ -20,6 +21,12 @@ function pencil(pen: Pen, id: string, tip: Point, away: Point, long = 34): void 
 
 // ---------- Somebody works, and somebody else is over their shoulder ----------
 
+/** How many times in a second his hand comes down on the back of the chair, and what that sounds like. */
+const PATS = 2.2;
+const patsUntil = (first: number, last: number) => cues(every(1 / PATS, (first + 0.5) / PATS, last), 'land', { level: 0.7, rate: 1.3 });
+/** When each question comes up. */
+const ASKS = [0.35, 1.05, 1.75] as const;
+
 /**
  * Both scenes have the same desk, the same clock and the same place behind the chair. The first time he is the one who
  * sits, with his manager behind him. The second time he is the one who stands there.
@@ -28,9 +35,10 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
   lasts: 4.6,
   told: 2.6,
   best: 1.5,
+  heard: isHis ? [...patsUntil(1, 4.6), ...cues(ASKS, 'pop')] : [...patsUntil(0, 1.3), cue(1.6, 'pencil', { take: 2 })],
   draw(pen, t) {
     const seat = 420;
-    const taps = Math.max(0, sway(t, 2.2)) * (isHis ? ease(t, 0.3, 0.5) : 1 - ease(t, 1.2, 1.5));
+    const taps = Math.max(0, sway(t, PATS)) * (isHis ? ease(t, 0.3, 0.5) : 1 - ease(t, 1.2, 1.5));
     const looks = isHis ? 0 : ease(t, 1.35, 1.75);
     const sinks = isHis ? 0.5 + 0.5 * ease(t, 0.8, 1.8) : ease(t, 1.7, 2.5);
     pen.light({ at: { x: 250, y: 90 }, reach: 460, near: 0.6, rest: 0.3 });
@@ -96,7 +104,7 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
     });
     // The hand that will not stay still, over everything.
     over.farArm();
-    for (const [index, starts] of [0.35, 1.05, 1.75].entries()) {
+    for (const [index, starts] of ASKS.entries()) {
       const life = isHis ? t - starts : -1;
       question(pen, `asks-${index}`, { x: 452 - index * 70, y: 62 - (index % 2) * 9 - clamp(life) * 5 }, 38, clamp(life / 0.28) * (life > 0 ? 1 : 0));
     }
@@ -111,16 +119,20 @@ const patting = overTheShoulder(ANIMATOR, HIM, false);
 /** How high the ball is on each frame of its jump, 0 to 1. */
 const highOn = (frame: number): number => Math.abs(Math.sin((((frame % 8) + 8) % 8) * (Math.PI / 8)));
 
+/** How many of them go by in a second. */
+const SHEETS = 0.82;
+
 const yawning: Scene = {
   lasts: 5,
   told: 2.6,
   best: 1.7,
+  heard: cues(every(1 / SHEETS, 1 / SHEETS, 5), 'page', { level: 0.5 }),
   draw(pen, t) {
     const yawn = swell(t, 0.7, 1.45, 2.5);
     const size = 1.46;
     pen.light({ at: { x: 0.2, y: -0.9 }, near: 0.6, rest: 0.34 });
     // Frame after frame, each one a bit further on. They go by in front of him.
-    const gone = t * 0.82;
+    const gone = t * SHEETS;
     const first = Math.floor(gone);
     for (let slot = 0; slot < 6; slot += 1) {
       // Each sheet keeps its name on its whole way, and takes it again once it is out of sight on the other side.
@@ -163,6 +175,7 @@ const keeping: Scene = {
   lasts: 4.4,
   told: 2.3,
   best: 1.8,
+  heard: [cue(0.1, 'page', { take: 3 }), cue(1, 'note', { take: 7 }), cue(1.09, 'note', { take: 9 })],
   draw(pen, t) {
     // All of them fall, and he only has eyes for the last one.
     const lifts = settle(t, 0.35, 1.05, 1);
@@ -212,10 +225,14 @@ const keeping: Scene = {
 
 const FRIEND: Look = { hair: 'long', hairCloth: DARK, shirt: PALE, legs: DARK, shoes: PAPER, sleeve: 0.42 };
 
+/** How many times in a second the ball is on the desk. */
+const JUMPS = 1.5;
+
 const laughing: Scene = {
   lasts: 6.4,
   told: 4.7,
   best: 1.5,
+  heard: cues(every(1 / JUMPS, 4, 6.4), 'ball', { level: 0.7 }),
   draw(pen, t) {
     const [seat, beside] = [396, 552];
     // First he reads it alone, and smiles. Then somebody else sees why.
@@ -290,7 +307,7 @@ const laughing: Scene = {
     pen.line('joke-a', [{ x: 116, y: 150 }, { x: 214, y: 150 }], { ink: 'canary', size: 3.6 * code, apart: 6, until: ease(t, 0.15, 0.6) });
     pen.line('joke-b', [{ x: 138, y: 172 }, { x: 254, y: 172 }], { ink: 'paper', size: 3.6 * code, apart: 6, until: ease(t, 0.35, 0.8) });
     pen.line('joke-c', [{ x: 116, y: 194 }, { x: 166, y: 194 }], { ink: 'orange', size: 3.6 * code, apart: 6, until: ease(t, 0.55, 0.95) });
-    const jumps = Math.abs(sway(t, 0.75));
+    const jumps = Math.abs(sway(t, JUMPS / 2));
     const flat = clamp(1 - jumps * 5) * ease(t, 3.5, 3.6);
     ball(pen, 'ball', { x: 214, y: DESK_Y - 30 - jumps * 108 + flat * 6 }, ease(t, 3.05, 3.5), flat, { x: 0.8, y: -0.2 }, blink(t, 1));
     him.nearArm();
@@ -314,6 +331,7 @@ const rationing: Scene = {
   lasts: 4.8,
   told: 2.9,
   best: 1,
+  heard: [cue(0.94, 'coin'), cue(2.5, 'coin', { level: 0.6 })],
   draw(pen, t) {
     const purse: Point = { x: 548, y: 236 };
     const palm: Point = { x: 226, y: 300 + sway(t, 0.3) * 3 };
@@ -363,12 +381,15 @@ const GROWS = [1.2, 2.6, 4.2, 6.4, 8.8, 11.2] as const;
 const grownAt = (t: number): number => GROWS.reduce((sum, at) => sum + settle(t, at, at + 0.55, 1.9), 0) / GROWS.length;
 /** How long she takes with each frame. */
 const EACH = 1.55;
+/** His fingers, over and over. */
+const DRUMS = 0.86;
 const EASEL: Point = { x: 178, y: 210 };
 
 const waiting: Scene = {
   lasts: 15,
   told: 4.4,
   best: 4.9,
+  heard: [...cues(GROWS, 'creak'), ...cues(every(DRUMS, DRUMS, 15), 'fingers', { level: 0.6 }), ...cues(every(EACH, EACH, 15), 'pencil', { take: 3, level: 0.5 })],
   draw(pen, t) {
     // The last of these is the one he has when he finds out.
     const grown = grownAt(t);
@@ -409,7 +430,7 @@ const waiting: Scene = {
     pen.ribbon('chair.back', [{ x: x + mix(48, 60, grown), y: seatY - tall }, { x: x + mix(56, 72, grown), y: seatY - tall * 0.5 }, { x: x + mix(46, 54, grown), y: seatY - 6 }], (along) => wide * mix(1.12, 0.86, along), cloth, {}, { pieces: 7 });
     pen.ribbon('chair.seat', [{ x: x - mix(38, 52, grown), y: seatY }, { x: x + 48, y: seatY }], mix(9, 17, grown), cloth, {}, { pieces: 6 });
     // He looks at the clock, at her, and at the clock. His fingers do not stop.
-    const drums = t % 0.86;
+    const drums = t % DRUMS;
     const drum = Math.max(0, Math.sin(clamp(drums / 0.42) * Math.PI * 3)) * 6;
     const jolt = GROWS.reduce((sum, at) => sum + swell(t, at, at + 0.14, at + 0.6), 0);
     const looksUp = through(t, [0, 0], [0.6, 1], [1.5, 1], [2, 0], [3.4, 0], [3.8, 1], [4.6, 1], [5, 0], [7, 0], [7.4, 1], [8.2, 1], [8.6, 0], [10.6, 0], [11, 1]);

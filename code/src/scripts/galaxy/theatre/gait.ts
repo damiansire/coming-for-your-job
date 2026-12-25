@@ -56,6 +56,20 @@ function going(kind: 'walk' | 'run', x: number, gone: number, ground: number, si
   return { at: { x, y: ground - (STANDING - low) * size }, nearFoot: foot(0), farFoot: foot(0.5), swing: Math.cos(turns * Math.PI * 2) };
 }
 
+/** How somebody goes: how big they are, and how far they have got at every second. */
+export interface Going {
+  readonly size: number;
+  gone(t: number): number;
+}
+const LOOKS_PER_SECOND = 120;
+/** When their feet land, one after the other, until some second. */
+export function footfalls(kind: 'walk' | 'run', { size, gone }: Going, until: number): readonly number[] {
+  const step = (STRIDE[kind] * size) / 2;
+  const stepsBy = (look: number): number => Math.floor(gone(look / LOOKS_PER_SECOND) / step);
+  const looks = Array.from({ length: Math.floor(until * LOOKS_PER_SECOND) }, (_, index) => index + 1);
+  return looks.filter((look) => stepsBy(look) > stepsBy(look - 1)).map((look) => look / LOOKS_PER_SECOND);
+}
+
 /** Somebody who walks: how far they have gone, in scene units, says where in the step they are. */
 export const walking = (x: number, gone: number, ground: number, size: number, facing: 1 | -1 = 1): Gait => going('walk', x, gone, ground, size, facing);
 export const running = (x: number, gone: number, ground: number, size: number, facing: 1 | -1 = 1): Gait => going('run', x, gone, ground, size, facing);

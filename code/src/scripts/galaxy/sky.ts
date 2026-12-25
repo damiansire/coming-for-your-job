@@ -33,7 +33,7 @@ import {
 } from './shapes';
 import type { Ink, Print } from './print';
 import { farthest, spreadAt } from './spread';
-import { INKS, SCENE, type Play } from './theatre/pen';
+import { INKS, SCENE, type Play, type Scene } from './theatre/pen';
 
 /** What the galaxy draws, or it at rest. */
 export type Figure = 'galaxy' | Printed | Picture;
@@ -427,7 +427,16 @@ interface Canvases {
   readonly over?: HTMLCanvasElement;
 }
 
-export function createSky(canvases: Canvases, options: { readonly still: boolean; readonly spin?: number }): SkyHandle {
+interface Options {
+  readonly still: boolean;
+  readonly spin?: number;
+  /** What a picture has acted out since the last frame: from one second of it to another. */
+  acted?(scene: Scene, from: number, to: number): void;
+  /** When each of the lights that say something is lit, in seconds from now. */
+  told?(seconds: readonly number[]): void;
+}
+
+export function createSky(canvases: Canvases, options: Options): SkyHandle {
   const { sky: canvas } = canvases;
   const context = canvas.getContext('2d');
   if (context === null) throw new Error('The sky needs a 2D canvas');
@@ -779,8 +788,11 @@ export function createSky(canvases: Canvases, options: { readonly still: boolean
     y[star] = place.y;
   };
 
+  /** How long what is up has been acting. It starts when the stars have come. */
+  const actedFor = (): number => (acting === null ? 0 : Math.max(0, clock - acting.began - CURTAIN_SECONDS));
+
   const placeStars = (g: Geometry, dt: number): void => {
-    acting?.play.at(options.still ? acting.play.scene.best : Math.max(0, clock - acting.began - CURTAIN_SECONDS));
+    acting?.play.at(options.still ? acting.play.scene.best : actedFor());
     aim(g);
     const { count, x, y, wasX, wasY, drawn, pass, toX, toY, toSize, toPass } = stars;
     if (dt > 0) {
@@ -1309,7 +1321,9 @@ export function createSky(canvases: Canvases, options: { readonly still: boolean
     if (!alive && !isBusy()) return;
     dirty = false;
     if (alive) {
+      const before = actedFor();
       clock += dt;
+      if (acting !== null) options.acted?.(acting.play.scene, before, actedFor());
       // Close up, the same turn would carry the words off the screen.
       spin += dt * SPIN_PER_SECOND * (1 - camera.zoom * 0.96) * (figure === 'name' ? LAST_SPIN : 1 + whirling);
       passed.x += wind.x * dt;
@@ -1471,7 +1485,9 @@ export function createSky(canvases: Canvases, options: { readonly still: boolean
     const all = Math.max(0, ...Array.from(said.values(), ({ from }) => from)) + TELLING.fade;
     gsap.killTweensOf(camera, 'told');
     camera.told = options.still ? all : 0;
-    if (!options.still) gsap.to(camera, { told: all, duration: all, ease: 'none' });
+    if (options.still) return;
+    gsap.to(camera, { told: all, duration: all, ease: 'none' });
+    options.told?.(Array.from(said.values(), ({ from }) => from).sort((one, other) => one - other));
   };
 
   const wave = (from: Point | null): void => {

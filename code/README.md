@@ -14,6 +14,9 @@ https://damiansire.github.io/coming-for-your-job/.
 - **Him:** an SVG character with springs and a mouth that follows the voice (`src/components/art/`, `src/scripts/cast/`).
 - **The voices:** one clip per line, recorded with Gemini TTS. The page plays them by exact text, so a changed line goes
   quiet until it is recorded again, and a test says so. The voice actor's line is the only one without a clip, on purpose.
+- **The sounds:** short recordings of real things (`public/sounds/`), each at the second it happens. A scene says what is
+  heard in it next to how it is drawn (`heard`), `src/scripts/galaxy/score.ts` has what is heard between scenes, and a
+  test says if a recording is missing or nobody uses it.
 - Reduced motion freezes the sky; the keyboard works; without JavaScript the page shows the whole talk as text.
 
 Tested only in headless Edge and Chromium. Real phones, Safari and Firefox are still to check: an issue from any of them
@@ -41,4 +44,4 @@ to that exact text. By sending a contribution you agree that it goes under the l
 ## License
 
 The code is [MIT](../LICENSE). The words, voices and drawings of the talk are [CC BY-NC-ND 4.0](LICENSE-CONTENT.txt).
-Both ask for credit to Damián Sire. The details are in [LICENSING.md](LICENSING.md).
+Both ask for credit to Damián Sire. The sounds are in the public domain. The details are in [LICENSING.md](LICENSING.md).

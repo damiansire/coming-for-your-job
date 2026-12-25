@@ -4,6 +4,7 @@ import type { Point } from '../shapes';
 import { blink, body, breath, CANARY, DARK, HIM, ORANGE, PALE, PAPER, RED, STANDING, type Stance } from './cast';
 import { behind, DESK_Y, floor, FLOOR, office, sitting } from './desk';
 import { planted, standing } from './gait';
+import { cue, cues, every } from './heard';
 import type { Cloth, Form, Pattern, Pen, Scene, Veil } from './pen';
 import { between, box, hand, herHand, onHand, sideLaptop, tipOf } from './props';
 import { ball, burst, clock, glint, longOf, ring, SHEET_OF_PAPER, word } from './things';
@@ -26,23 +27,26 @@ const BLOCKS = [
   block(CANARY, flat('over', 0), 'M-14 -13 L-26 0 L-14 13 L-9 9 L-17 0 L-9 -9Z M14 -13 L26 0 L14 13 L9 9 L17 0 L9 -9Z')
 ] as const;
 const COMES = [0.08, 0.72, 1.36] as const;
+/** He is on top of each of them this long after it comes. */
+const UP_IN = 0.44;
+const onTopAt = (index: number): number => (COMES[index] ?? 0) + UP_IN;
 
 const proud: Scene = {
   lasts: 4.2,
   told: 2.7,
   best: 2.3,
+  heard: [...COMES.map((_, index) => cue(onTopAt(index), 'block', { take: index, rate: 0.9 + index * 0.1 })), ...cues([2, 2.09, 2.21], 'pop'), cue(2.42, 'land', { level: 0.7 })],
   draw(pen, t) {
     const size = 0.92;
-    const lands = (index: number): number => (COMES[index] ?? 0) + 0.44;
-    const level = COMES.filter((_, index) => t >= lands(index)).length;
-    const rising = COMES.findIndex((from0, index) => t >= from0 && t < lands(index));
-    const jump = rising < 0 ? 0 : (t - (COMES[rising] ?? 0)) / 0.44;
+    const level = COMES.filter((_, index) => t >= onTopAt(index)).length;
+    const rising = COMES.findIndex((from0, index) => t >= from0 && t < onTopAt(index));
+    const jump = rising < 0 ? 0 : (t - (COMES[rising] ?? 0)) / UP_IN;
     const cheers = settle(t, 1.95, 2.35, 1.5);
     const lastHop = clamp((t - 2) / 0.42);
     const air = Math.sin(clamp(jump) * Math.PI);
     const up = air * 34 + jump * STEP + Math.sin(lastHop * Math.PI) * 24;
     const isUp = rising >= 0 || (lastHop > 0 && lastHop < 1);
-    const landed = Math.max(...COMES.map((_, index) => swell(t, lands(index) - 0.01, lands(index) + 0.07, lands(index) + 0.3)), swell(t, 2.41, 2.49, 2.74));
+    const landed = Math.max(...COMES.map((_, index) => swell(t, onTopAt(index) - 0.01, onTopAt(index) + 0.07, onTopAt(index) + 0.3)), swell(t, 2.41, 2.49, 2.74));
     const ready = Math.max(...COMES.map((from0) => swell(t, from0 - 0.14, from0 - 0.02, from0 + 0.08)));
     const ground = FLOOR - level * STEP;
     const squat = landed * 15 + ready * 12;
@@ -77,7 +81,7 @@ const proud: Scene = {
     burst(pen, 'party', { x: 330, y: 150 }, clamp((t - 2) / 1.7), 300, ['canary', 'paper', 'orange'], 46);
     pen.specks('dust', 24, (index) => {
       const which = index % 3;
-      const life = clamp((t - lands(which)) / 0.5);
+      const life = clamp((t - onTopAt(which)) / 0.5);
       if (life <= 0 || life >= 1) return null;
       const side = index % 2 === 0 ? 1 : -1;
       return { x: 330 + side * (70 + thrown(life, 0, 1) * (20 + index)), y: FLOOR - (which + 1) * STEP + STEP - 3 - thrown(life, 0, 1) * (index % 5) * 4, size: 3 * (1 - life), ink: 'paper' };
@@ -141,6 +145,7 @@ const juggling: Scene = {
   lasts: 6,
   told: 2.8,
   best: 1.9,
+  heard: cues(every(BEAT, AIR - BEAT, 6), 'ball', { level: 0.65 }),
   draw(pen, t) {
     const size = 0.98;
     const legs = standing(HANDS.x, FLOOR, size, 19);
@@ -192,16 +197,19 @@ const TRIED = [
   { text: 'foo', from: 0.52 },
   { text: 'tmp2', from: 0.98 }
 ] as const;
+/** When the name comes to him. */
+const FOUND = 1.78;
+
 const naming: Scene = {
   lasts: 4.4,
   told: 2.7,
   best: 2.5,
+  heard: [cue(0, 'clock'), cue(FOUND, 'idea')],
   draw(pen, t) {
-    const found = 1.78;
-    const wakes = settle(t, found, found + 0.45, 1.3);
-    const stuck = 1 - ease(t, found, found + 0.3);
-    pen.light({ at: { x: 210, y: 130 }, reach: mix(210, 420, ease(t, found, found + 0.4)), near: 0.55, rest: 0.27 });
-    clock(pen, 'clock', { x: 566, y: 66 }, 0.96, 1 + 2 * thrown(t, 0, found));
+    const wakes = settle(t, FOUND, FOUND + 0.45, 1.3);
+    const stuck = 1 - ease(t, FOUND, FOUND + 0.3);
+    pen.light({ at: { x: 210, y: 130 }, reach: mix(210, 420, ease(t, FOUND, FOUND + 0.4)), near: 0.55, rest: 0.27 });
+    clock(pen, 'clock', { x: 566, y: 66 }, 0.96, 1 + 2 * thrown(t, 0, FOUND));
     floor(pen, 'floor', FLOOR + 6, 330, 270);
     office(pen, 470);
     const groans = sway(t, 1.1) * stuck;
@@ -212,7 +220,7 @@ const naming: Scene = {
         lean: mix(24, 6, wakes),
         hunch: mix(0.6, 0.12, wakes),
         head: { turn: mix(-0.4, -0.58, wakes), nod: mix(20, -8, wakes) + groans * 3, tilt: mix(-6, 0, wakes) + groans * 3 },
-        face: { eyes: mix(0.4, blink(t, 3), wakes), look: { x: -0.7, y: mix(0.5, -0.5, wakes) }, brow: mix(-0.9, 0, wakes), raise: wakes * 0.9, smile: mix(-0.7, 1, wakes), mouth: 0.35 * swell(t, found, found + 0.3, found + 0.9) },
+        face: { eyes: mix(0.4, blink(t, 3), wakes), look: { x: -0.7, y: mix(0.5, -0.5, wakes) }, brow: mix(-0.9, 0, wakes), raise: wakes * 0.9, smile: mix(-0.7, 1, wakes), mouth: 0.35 * swell(t, FOUND, FOUND + 0.3, FOUND + 0.9) },
         near: { x: mix(424, 336, wakes), y: mix(196, 270, wakes) + groans * 2, bend: { x: -0.1, y: 1 }, turn: mix(-50, 10, wakes) },
         far: { x: mix(382, 308, wakes), y: mix(178, 268, wakes) + groans * 2, bend: { x: -0.1, y: 1 }, turn: mix(-40, 10, wakes) }
       }),
@@ -229,22 +237,22 @@ const naming: Scene = {
     const line = 150;
     pen.line('blank', [{ x: 92, y: line + 14 }, { x: 304, y: line + 14 }], { ink: 'pale', size: 2.3, apart: 7 });
     TRIED.forEach(({ text, from: from0 }, index) => {
-      const next = TRIED[index + 1]?.from ?? found;
+      const next = TRIED[index + 1]?.from ?? FOUND;
       const out = ease(t, next - 0.06, next + 0.1);
       const high = 34;
       const x = 198 - (longOf(text) * high) / 2;
       word(pen, `try-${index}`, text, { x, y: line + out * 34 }, high, 'paper', t >= next + 0.1 ? 0 : clamp((t - from0) / 0.2), 0.105 * (1 - out));
       pen.line(`no-${index}`, [{ x: x - 10, y: line - 6 + out * 34 }, { x: x + longOf(text) * high + 4, y: line - 24 + out * 34 }], { ink: 'orange', size: 3.4 * (1 - out), apart: 5, until: clamp((t - from0 - 0.24) / 0.1), shown: t > from0 + 0.24 && t < next + 0.1 ? 1 : 0 });
     });
-    const pop = settle(t, found, found + 0.26, 2.2);
+    const pop = settle(t, FOUND, FOUND + 0.26, 2.2);
     const high = 42 * Math.max(0.01, pop);
-    word(pen, 'name', 'price', { x: 198 - (longOf('price') * high) / 2, y: line }, high, 'canary', t < found ? 0 : 1, 0.115);
-    ring(pen, 'found', { x: 196, y: line - 18 }, clamp((t - found) / 0.8), 190, 'canary', 54);
-    const taps = settle(t, 1.2, found, 0.3);
+    word(pen, 'name', 'price', { x: 198 - (longOf('price') * high) / 2, y: line }, high, 'canary', t < FOUND ? 0 : 1, 0.115);
+    ring(pen, 'found', { x: 196, y: line - 18 }, clamp((t - FOUND) / 0.8), 190, 'canary', 54);
+    const taps = settle(t, 1.2, FOUND, 0.3);
     herHand(
       pen,
       'her',
-      { at: { x: mix(-60, 74, taps) - ease(t, 2.5, 3.6) * 60, y: mix(-60, 44, taps) - ease(t, 2.5, 3.6) * 50 }, turn: 44 + swell(t, found - 0.1, found, found + 0.3) * 6, size: 1.06, curl: [0.04, 0.62, 0.74, 0.8], thumb: 0.5, spread: 0.6, arm: [{ x: -90, y: -90 }] },
+      { at: { x: mix(-60, 74, taps) - ease(t, 2.5, 3.6) * 60, y: mix(-60, 44, taps) - ease(t, 2.5, 3.6) * 50 }, turn: 44 + swell(t, FOUND - 0.1, FOUND, FOUND + 0.3) * 6, size: 1.06, curl: [0.04, 0.62, 0.74, 0.8], thumb: 0.5, spread: 0.6, arm: [{ x: -90, y: -90 }] },
       t
     );
   }
@@ -256,6 +264,7 @@ const polished: Scene = {
   lasts: 4,
   told: 2.5,
   best: 2.2,
+  heard: [cue(0.62, 'wipe'), cue(1.7, 'note', { take: 9 })],
   draw(pen, t) {
     const size = 1.7;
     const breathes = swell(t, 0.05, 0.4, 0.72);
@@ -329,18 +338,21 @@ function beams(pen: Pen, at: Point, turn: number, shown: number, long: number): 
 
 const UNFINISHED = [{ x: 62, high: 78 }, { x: 116, high: 52 }, { x: 168, high: 24 }] as const;
 
+/** The last lamp is in its place. */
+const PLACED = 1.34;
+
 const details: Scene = {
   lasts: 4.6,
   told: 2.4,
   best: 2.3,
+  heard: [cue(PLACED, 'lamp', { take: 1, level: 0.7 }), cue(PLACED + 0.03, 'note', { take: 7 }), cue(PLACED + 0.13, 'note', { take: 9 })],
   draw(pen, t) {
     const size = 1.5;
-    const placed = 1.34;
-    const comes = ease(t, 0, placed);
-    const works = 1 - ease(t, placed, placed + 0.3);
-    const back = settle(t, placed + 0.16, placed + 0.75, 1);
-    const lit = t > placed ? ease(t, placed, placed + 0.2) : 0;
-    const turn = Math.max(0, t - placed - 0.1) * 1.75;
+    const comes = ease(t, 0, PLACED);
+    const works = 1 - ease(t, PLACED, PLACED + 0.3);
+    const back = settle(t, PLACED + 0.16, PLACED + 0.75, 1);
+    const lit = t > PLACED ? ease(t, PLACED, PLACED + 0.2) : 0;
+    const turn = Math.max(0, t - PLACED - 0.1) * 1.75;
     const shakes = sway(t, 7) * 0.8 * works;
     const veil: Veil = { at: { x: 330, y: 200 }, wide: 420, tall: 268, soft: 0.3 };
     pen.veil(veil);
@@ -393,8 +405,8 @@ const details: Scene = {
     const grips = works > 0.1 ? 1 : 0;
     for (const side of [-1, 1]) pen.line(`tweezers-${side}`, [{ x: holds.x - 14, y: holds.y - 6 }, { x: mix(holds.x, tip.x, 0.6), y: mix(holds.y, tip.y, 0.6) + side * 5 }, { x: tip.x + 4, y: tip.y + side * 1.4 }], { ink: 'pale', size: 1.9 * grips, apart: 3.8 });
     him.farArm();
-    glint(pen, 'last', t > placed ? lamp : tip, mix(0.8, 0.5, lit) + swell(t, placed - 0.02, placed + 0.14, placed + 0.7) * 2.2, 'paper', t * 30);
-    ring(pen, 'lights', lamp, clamp((t - placed) / 1), 240, 'canary', 60);
+    glint(pen, 'last', t > PLACED ? lamp : tip, mix(0.8, 0.5, lit) + swell(t, PLACED - 0.02, PLACED + 0.14, PLACED + 0.7) * 2.2, 'paper', t * 30);
+    ring(pen, 'lights', lamp, clamp((t - PLACED) / 1), 240, 'canary', 60);
   }
 };
 
@@ -404,6 +416,7 @@ const sharing: Scene = {
   lasts: 4.6,
   told: 2.4,
   best: 2.4,
+  heard: [cue(1.4, 'note', { take: 3 }), cue(1.47, 'note', { take: 6 })],
   draw(pen, t) {
     const size = 1.28;
     // He brings it closer to himself, and finds out that it is still tied to her.
@@ -468,6 +481,7 @@ const signing: Scene = {
   lasts: 3.8,
   told: 2.3,
   best: 1.6,
+  heard: [cue(0.08, 'pencil', { take: 0 }), cue(1.24, 'pencil', { take: 1 })],
   draw(pen, t) {
     const writes = writtenBy(t);
     const under = ease(t, 1.24, 1.5);
@@ -537,23 +551,35 @@ const CONTRACT: Form = {
 
 const STRINGS = 6;
 const LETTERS_IN_A_LINE = 98;
+const rowAt = (index: number): number => 92 + index * 35;
+interface Strum {
+  readonly from: number;
+  readonly until: number;
+  readonly isDown: boolean;
+}
+/** Down, up, and down again. */
+const STRUMS: readonly Strum[] = [
+  { from: 0.3, until: 0.85, isDown: true },
+  { from: 1.35, until: 1.9, isDown: false },
+  { from: 2.5, until: 3.05, isDown: true }
+];
+const pluckedBy = ({ from, until, isDown }: Strum, index: number): number => {
+  const share = (rowAt(index) - 78) / 208;
+  return mix(from, until, isDown ? share : 1 - share);
+};
+/** The note of each string. */
+const TUNED_TO = [0, 2, 3, 5, 7, 8] as const;
+
 const voicing: Scene = {
   lasts: 4.6,
   told: 2.3,
   best: 1.25,
+  heard: STRUMS.flatMap((strum) => TUNED_TO.map((take, index) => cue(pluckedBy(strum, index), 'note', { take, level: 0.8 }))),
   draw(pen, t) {
     const size = 1.2;
-    const row = (index: number): number => 92 + index * 35;
-    // Down, up, and down again.
-    const strums: readonly { readonly from: number; readonly until: number; readonly isDown: boolean }[] = [
-      { from: 0.3, until: 0.85, isDown: true },
-      { from: 1.35, until: 1.9, isDown: false },
-      { from: 2.5, until: 3.05, isDown: true }
-    ];
     const handY = through(t, [0, 78], [0.3, 78], [0.85, 286], [1.35, 286], [1.9, 78], [2.5, 78], [3.05, 286], [3.8, 250]);
-    const pluckedAt = (index: number): number => strums.reduce((latest, { from: from0, until, isDown }) => {
-      const share = (row(index) - 78) / 208;
-      const when = mix(from0, until, isDown ? share : 1 - share);
+    const pluckedAt = (index: number): number => STRUMS.reduce((latest, strum) => {
+      const when = pluckedBy(strum, index);
       return t >= when ? when : latest;
     }, -9);
     const loud = (index: number): number => Math.exp(-(t - pluckedAt(index)) * 1.5);
@@ -569,7 +595,7 @@ const voicing: Scene = {
       const wave = Math.sin(x * 0.052 - t * 15 + index) * 15 * much + Math.sin(x * 0.021 - t * 9) * 7 * much;
       const isOnPaper = x < 118;
       const end = 1 - ease(x, 560, 660);
-      return { x, y: row(index) + wave, size: (isGap ? 2.7 * clamp(much * 1.6) : isOnPaper ? 2 : 2.7 + much * 1) * end, ink: isOnPaper ? 'over' : much > 0.34 ? 'canary' : 'paper' };
+      return { x, y: rowAt(index) + wave, size: (isGap ? 2.7 * clamp(much * 1.6) : isOnPaper ? 2 : 2.7 + much * 1) * end, ink: isOnPaper ? 'over' : much > 0.34 ? 'canary' : 'paper' };
     });
     const legs = standing(484, FLOOR, size, 18, -1);
     const plays = (handY - 182) / 104;
@@ -705,14 +731,16 @@ const PILE = [
 /** When each one is let go. There is less and less time between one and the next. */
 const letGo = (index: number): number => 0.12 + 1.95 * (index / (PILE.length - 1)) ** 0.62;
 
+const landsAt = (index: number): number => letGo(index) + LANDS_IN;
+
 const noticed: Scene = {
   lasts: 4.8,
   told: 2.9,
   best: 2.9,
+  heard: PILE.map((_, index) => cue(landsAt(index), 'block', { take: 1 + (index % 2), level: 0.8, rate: 0.8 + hashed(index) * 0.45 })),
   draw(pen, t) {
-    const landed = (index: number): number => letGo(index) + LANDS_IN;
-    const jolt = Math.max(...PILE.map((_, index) => swell(t, landed(index) - 0.01, landed(index) + 0.04, landed(index) + 0.2)));
-    const first = landed(0);
+    const jolt = Math.max(...PILE.map((_, index) => swell(t, landsAt(index) - 0.01, landsAt(index) + 0.04, landsAt(index) + 0.2)));
+    const first = landsAt(0);
     const buried = ease(t, first, 2.4);
     const startle = swell(t, first - 0.02, first + 0.1, first + 0.5);
     const veil: Veil = { at: { x: 372, y: 170 }, wide: 460, tall: 310, soft: 0.24 };
@@ -742,14 +770,14 @@ const noticed: Scene = {
     glint(pen, 'last', { x: let0.x - drops * 22, y: let0.y + drops * drops * (TABLE_Y - 8 - let0.y) }, 0.85 * (1 - ease(t, first + 0.42, first + 0.62)), 'paper', 12 + drops * 200);
     PILE.forEach(([x, row], index) => {
       const falls = clamp((t - letGo(index)) / LANDS_IN);
-      const bounce = Math.sin(clamp((t - landed(index)) / 0.16) * Math.PI) * 7;
+      const bounce = Math.sin(clamp((t - landsAt(index)) / 0.16) * Math.PI) * 7;
       const crooked = (hashed(index + 0.7) - 0.5) * (row === 0 ? 5 : 12);
       unfinished(pen, `more-${index}`, { x: x + (hashed(index) - 0.5) * 6, y: mix(-190, TABLE_Y - row * EACH_FLOOR, falls * falls) - bounce }, HIGH_EACH, crooked + (1 - falls) * (index % 2 === 0 ? 16 : -14));
     });
     pen.specks('dust', 60, (index) => {
       const one = index % PILE.length;
       const [x, row] = PILE[one] ?? PILE[0];
-      const life = clamp((t - landed(one)) / 0.5);
+      const life = clamp((t - landsAt(one)) / 0.5);
       if (life <= 0 || life >= 1) return null;
       const side = index % 2 === 0 ? 1 : -1;
       return { x: x + side * (18 + thrown(life, 0, 1) * (14 + hashed(index) * 26)), y: TABLE_Y - row * EACH_FLOOR - thrown(life, 0, 1) * hashed(index + 0.3) * 16, size: 2.6 * (1 - life), ink: 'paper' };

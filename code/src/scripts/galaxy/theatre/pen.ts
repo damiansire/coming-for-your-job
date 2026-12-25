@@ -7,6 +7,7 @@
 import { hash } from '../../core/seed';
 import type { Ink } from '../print';
 import type { Point } from '../shapes';
+import type { Cue } from './heard';
 import { createPlate, type Stencil } from './plate';
 import { scatter, spacing } from './scatter';
 import { clamp, ease, mix } from './time';
@@ -160,6 +161,8 @@ export interface Scene {
   readonly told: number;
   /** The moment that says it all, for whoever asked for less motion. */
   readonly best: number;
+  /** What is heard while it happens. Nothing, in a few of them, on purpose. */
+  readonly heard?: readonly Cue[];
 }
 
 /** The stars of one part, one after another. */

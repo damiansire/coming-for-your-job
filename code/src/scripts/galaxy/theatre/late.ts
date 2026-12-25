@@ -3,6 +3,7 @@
 import type { Point } from '../shapes';
 import { blink, body, breath, HIM, ORANGE, PAPER, type Body, type Stance } from './cast';
 import { FLOOR } from './desk';
+import { cue } from './heard';
 import { inBed, message, OVER_HIM } from './home';
 import type { Cloth, Pen, Scene } from './pen';
 import { bar, sideLaptop } from './props';
@@ -53,6 +54,7 @@ const texting: Scene = {
   lasts: 3.8,
   told: 2,
   best: 1.5,
+  heard: [cue(0.42, 'tap'), cue(0.5, 'whoosh', { take: 0 }), cue(2.44, 'note', { take: 5 }), cue(2.44, 'buzz')],
   draw(pen, t) {
     farWindow(pen, t, false, 0);
     pen.view(FROM_AFAR);
@@ -95,6 +97,7 @@ const shielding: Scene = {
   lasts: 3,
   told: 1.2,
   best: 1,
+  heard: [cue(0.3, 'rub', { take: 0 })],
   draw(pen, t) {
     farWindow(pen, t, false, 0);
     pen.view(FROM_AFAR);
@@ -151,7 +154,7 @@ const sits = (him: Body, phone: () => void): void => {
 const HELD: Point = { x: SEAT.x + 72, y: SEAT.y - 44 };
 const held = (pen: Pen, on: number) => (): void => pen.ribbon('phone', [{ x: HELD.x - 6, y: HELD.y - 15 }, { x: HELD.x + 6, y: HELD.y + 13 }], 4.6, { lit: 'paper', base: 'paper', shade: 'paper', flat: mix(0.25, 1, on) }, {}, { pieces: 3, fine: 1.6 });
 
-/** Every time the ball is on the ground: when, and where. */
+/** Every time the ball is on the ground: when, and where. It knocks each time a bit softer. */
 const HOPS = [
   { at: 0.95, x: 196 },
   { at: 1.42, x: 268 },
@@ -187,6 +190,7 @@ const bouncing: Scene = {
   lasts: 5,
   told: 2.9,
   best: 2.9,
+  heard: [cue(0.2, 'idea', { level: 0.8 }), ...HOPS.map((hop, index) => cue(hop.at, 'ball', { level: 1.3 - index * 0.16 })), cue(3.92, 'ball', { level: 0.6 })],
   draw(pen, t) {
     farWindow(pen, t, false, 0);
     const { at, flat } = ballAt(t);
@@ -215,13 +219,17 @@ const bouncing: Scene = {
 
 // ---------- He shuts it. All there is left is the window, and somebody in it who is writing ----------
 
+/** Somebody turns on the light, over there. */
+const LIGHTS_AT = SHUTS_AT + 0.75;
+
 const closing: Scene = {
   lasts: 6,
   told: 3,
   best: 2.9,
+  heard: [cue(SHUTS_AT, 'lid'), cue(LIGHTS_AT + 0.15, 'note', { take: 5, level: 0.6 })],
   draw(pen, t) {
-    const lights = ease(t, SHUTS_AT + 0.75, SHUTS_AT + 1.05);
-    farWindow(pen, t, t > SHUTS_AT + 0.75, lights);
+    const lights = ease(t, LIGHTS_AT, LIGHTS_AT + 0.3);
+    farWindow(pen, t, t > LIGHTS_AT, lights);
     // He does not even look at it. The dark comes from all sides and ends where the light came from.
     const reaches = ease(t, 0.1, 0.62);
     const shuts = ease(t, 0.66, SHUTS_AT);

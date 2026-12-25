@@ -5,6 +5,7 @@ import type { Point } from '../shapes';
 import { blink, body, HIM, type Face, type Look } from './cast';
 import { floor, FLOOR } from './desk';
 import { standing } from './gait';
+import { cue } from './heard';
 import type { Scene } from './pen';
 import { herHand, STARLIGHT } from './props';
 import { ring, SHEET_OF_PAPER } from './things';
@@ -21,6 +22,7 @@ const opened: Scene = {
   lasts: 4.4,
   told: 3,
   best: 1.75,
+  heard: [cue(0.45, 'page', { take: 3 }), cue(0.85, 'page', { take: 2 }), cue(1.6, 'page', { take: 0 })],
   draw(pen, t) {
     const size = 1.26;
     const wakes = ease(t, 0.42, 0.62);
@@ -112,6 +114,7 @@ const talking: Scene = {
   lasts: 4.4,
   told: 2.2,
   best: 2.1,
+  heard: [cue(0.98, 'pane')],
   draw(pen, t) {
     const glass = 330;
     const contact: Point = { x: glass, y: 196 };

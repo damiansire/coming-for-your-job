@@ -4,6 +4,7 @@ import type { Point } from '../shapes';
 import { blink, body, BOY, breath, DARK, GIRL, HER, HIM, ORANGE, PALE, PAPER, type Look } from './cast';
 import { floor, FLOOR } from './desk';
 import { standing, walking } from './gait';
+import { cue, cues } from './heard';
 import type { Cloth, Form, Pattern, Scene } from './pen';
 import { bar, box, steam } from './props';
 import { CROWN, rays, SUN } from './things';
@@ -30,6 +31,7 @@ const eating: Scene = {
   lasts: 4.6,
   told: 2.8,
   best: 1.35,
+  heard: [...cues([1, 2.75], 'soup'), ...cues([1.5, 3.25], 'spoon')],
   draw(pen, t) {
     const lamp: Point = { x: 326 + sway(t, 0.16) * 4, y: 16 };
     pen.light({ at: { x: lamp.x, y: 96 }, reach: 330, near: 0.5, rest: 0.3, ink: 'paper' });
@@ -151,6 +153,7 @@ const couple: Scene = {
   lasts: 4.2,
   told: 2.4,
   best: 1.9,
+  heard: [cue(0.95, 'heart'), cue(1.85, 'heart', { level: 0.7 })],
   draw(pen, t) {
     const near = settle(t, 0.05, 1.05, 0.8);
     const touch = ease(t, 0.9, 1.1);
@@ -222,6 +225,7 @@ const family: Scene = {
   lasts: 4.4,
   told: 3.2,
   best: 1.9,
+  heard: GROWS.map((at, index) => cue(at, 'note', { take: [0, 2, 3, 5, 7][index] ?? 0 })),
   draw(pen, t) {
     const size = 1.17;
     const x = 170 + t * PACE;
@@ -307,6 +311,7 @@ const picnic: Scene = {
   lasts: 4.6,
   told: 2.2,
   best: 1.15,
+  heard: [cue(0.3, 'laugh')],
   draw(pen, t) {
     // He pushes with his legs, and up goes the plane.
     const flies = 0.5 + 0.5 * sway(t, 0.52, -0.2);
