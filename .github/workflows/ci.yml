@@ -3,8 +3,21 @@ name: CI
 on:
   push:
     branches: [main]
+  # Whatever its base is, so a pull request that builds on another one is checked too.
   pull_request:
-    branches: [main]
+  # Once a week, because the runner and Node change without a commit. Pages only follows a push, so this publishes nothing.
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces the run in progress, so an older commit cannot be published after a newer one. The event is in the
+# name because the weekly run is also on main, and it must not cancel the run that publishes.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # One blocking gate: the same `npm run verify` that runs locally. No continue-on-error.
 jobs:

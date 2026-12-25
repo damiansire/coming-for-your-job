@@ -1,34 +1,54 @@
 name: Pages
 
+# It starts when CI ends, not with the push: a commit that fails its checks is not published.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
+# Only the deploy job can publish. The build runs the install scripts of every dependency, and they must not hold that token.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# One deploy at a time; a newer push waits instead of cancelling the one going out.
+# One deploy at a time, and every run waits its turn. Without the queue, a run that has nothing to publish would take the
+# place of a deploy that is waiting.
 concurrency:
   group: pages
   cancel-in-progress: false
+  queue: max
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Only a push to the default branch of this repo, with CI green. All four conditions are needed: a fork can have a
+    # branch called main, and the CI of its pull request would otherwise publish its code. By hand, only from main.
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+       github.event.workflow_run.conclusion == 'success')
     defaults:
       run:
         working-directory: code
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The commit that CI approved, not the tip of main, which may already have others.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: code/.node-version
           cache: npm
           cache-dependency-path: code/package-lock.json
       - run: npm ci
+      # By hand there is no CI run behind it, so the same gate runs here.
+      - if: github.event_name == 'workflow_dispatch'
+        run: npm run verify
       - run: npm run build
         env:
           # GitHub Pages serves the repo at /<repo>/, so every asset path has to start there.
@@ -40,6 +60,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
