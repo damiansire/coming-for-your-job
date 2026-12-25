@@ -1,5 +1,5 @@
-// The sky: one canvas of printed dots that can be a galaxy, a face or a name. It knows nothing about the talk. It is
-// told which shape to take and where the words are, and it moves every star there without ever cutting.
+// The sky: printed dots that can be a galaxy, a face or a name. It knows nothing about the talk. It is told which shape to
+// take and where the words are, and it moves every star there without ever cutting.
 //
 // A star's place has two owners that never touch each other: the shape (a blend from wherever it was to wherever it
 // belongs, plus the clearing the words open) and the push (a spring the pointer and the taps add speed to).
@@ -8,13 +8,30 @@ import { gsap, isPressRunning } from '../core/motion';
 import { hash, hashBetween } from '../core/seed';
 import { tokens, type TokenName } from '../core/tokens';
 import { HIS_LINE, type Picture } from '../../content/galaxy-talk';
+import { arcsOn, cardOn, type Dots } from './dots';
 import { glintAt, glints, grainOf, NAME_SHARE, shineAt, type Grain, type Polar, type Room } from './epilogue';
 import { trade } from './flow';
 import { fingerOf, handAt, type Finger, type Grip } from './hand';
 import { createLights, type Around, type Start } from './lights';
 import { boxOf, extentOf } from './room';
-import { arrowDots, CLEARING_REACH, clearedDistance, easeInOut, isAfraid, orbitOf, seen, type Arrow, type Orbit, type Point, type View } from './shapes';
-import type { Dot, Ink, Print } from './print';
+import {
+  arrowDots,
+  CLEARING_REACH,
+  clearedDistance,
+  courageOf,
+  easeInOut,
+  flatOf,
+  orbitOf,
+  projected,
+  projectionOf,
+  seen,
+  type Arrow,
+  type Orbit,
+  type Point,
+  type Projection,
+  type View
+} from './shapes';
+import type { Ink, Print } from './print';
 import { farthest, spreadAt } from './spread';
 import { INKS, SCENE, type Play } from './theatre/pen';
 
@@ -131,48 +148,78 @@ interface Words {
   readonly from: number;
 }
 
-interface Star {
-  readonly key: number;
-  /** Far stars never join a figure: they are the sky behind it. */
-  readonly far: boolean;
-  readonly orbit: Orbit;
-  readonly delay: number;
-  readonly size: number;
-  readonly homeInk: Ink;
+/**
+ * What is known of the stars, a list for each thing, where every star has its number. The far ones go first. All of them are gone
+ * through several times on every frame: when each was an object, most of that was waiting for the memory.
+ */
+interface Stars {
+  readonly count: number;
+  /** The first of the ones that are not far. Far stars never join a figure: they are the sky behind it. */
+  readonly near: number;
+  readonly orbits: readonly Orbit[];
+  /** Where it is in the disc before the disc turns, and how far off its plane. */
+  readonly discX: Float64Array;
+  readonly discY: Float64Array;
+  readonly lift: Float64Array;
+  /** Where it is in the far sky when it is one more of it, in shares of the screen. */
+  readonly farX: Float64Array;
+  readonly farY: Float64Array;
+  readonly delay: Float64Array;
+  readonly size: Float64Array;
+  /** How much fear it takes to turn it red. */
+  readonly courage: Float64Array;
+  /** What it is printed in when it is only a star: the number of its pass. */
+  readonly home: Uint8Array;
   /** How it looks when it is part of the name. */
-  readonly grain: Grain;
-  /** Where it set off from, in pixels, and how it looked. */
-  fromX: number;
-  fromY: number;
-  fromSize: number;
-  fromInk: Ink;
-  wasOnTop: boolean;
-  /** Where it was last drawn, before the push, and how fast it was going there, in pixels per second. */
-  x: number;
-  y: number;
-  paceX: number;
-  paceY: number;
-  /** How fast it was going when it set off. */
-  goesX: number;
-  goesY: number;
-  /** When it sets off, as a share of the waiting. */
-  waits: number;
-  drawnSize: number;
-  ink: Ink;
-  /** Part of something that moves over the rest of its drawing, so it is printed after it. */
-  onTop: boolean;
-  /** It was out when it set off, so it comes on where it goes. */
-  isRelit: boolean;
+  readonly grains: readonly Grain[];
+  /** Where it belongs right now, how big it is there and its pass. */
+  readonly toX: Float64Array;
+  readonly toY: Float64Array;
+  readonly toSize: Float64Array;
+  readonly toPass: Uint8Array;
   /** From where it is to where its trail ends. Zero, and it has none. */
-  tailX: number;
-  tailY: number;
-  pushX: number;
-  pushY: number;
-  speedX: number;
-  speedY: number;
-  words: Words | null;
-  /** Its place in the arrow that points at his light, for the ones that make it. */
-  arrow: Point | null;
+  readonly tailX: Float64Array;
+  readonly tailY: Float64Array;
+  /** Where it set off from, in pixels, and how it looked. */
+  readonly fromX: Float64Array;
+  readonly fromY: Float64Array;
+  readonly fromSize: Float64Array;
+  readonly fromPass: Uint8Array;
+  /** Where it was last drawn, before the push, and where it had been the time before. */
+  readonly x: Float64Array;
+  readonly y: Float64Array;
+  readonly wasX: Float64Array;
+  readonly wasY: Float64Array;
+  readonly drawn: Float64Array;
+  readonly pass: Uint8Array;
+  /** How fast it was going when it set off, in pixels per second. */
+  readonly goesX: Float64Array;
+  readonly goesY: Float64Array;
+  /** When it sets off, as a share of the waiting. */
+  readonly waits: Float64Array;
+  /** 1 if it was out when it set off, so it comes on where it goes. */
+  readonly isRelit: Uint8Array;
+  readonly pushX: Float64Array;
+  readonly pushY: Float64Array;
+  readonly speedX: Float64Array;
+  readonly speedY: Float64Array;
+  /** How big this frame draws it. Zero, and it does not. */
+  readonly shown: Float64Array;
+  /** The ones this frame draws, pass by pass. */
+  readonly order: Uint16Array;
+}
+
+/** A print with its dots in lists, as the stars are. */
+interface Listed extends Print {
+  readonly x: Float64Array;
+  readonly y: Float64Array;
+  readonly pass: Uint8Array;
+}
+
+/** What takes any place of the disc to the screen, for as long as nothing moves. */
+interface Lens extends Projection {
+  readonly x: number;
+  readonly y: number;
 }
 
 interface Drop {
@@ -191,9 +238,9 @@ interface Holding {
   isInFront: boolean;
 }
 
-/** Every ink twice, the second time for what goes over the rest of its drawing. */
+/** Every ink twice, the second time for what goes over the rest of its drawing. What a star is printed in is a number in here. */
 const PASSES: readonly Ink[] = [...INKS, ...INKS];
-const PASS_OF = new Map(INKS.map((ink, pass) => [ink, pass]));
+const passOf = (ink: Ink): number => INKS.indexOf(ink);
 // Not one of the two inks on purpose: the orange is already the planet and the heart, and fear has to look like neither.
 const RED = '#FF2A3C';
 const FAR_SHARE = 0.11;
@@ -278,7 +325,8 @@ const POINTER_RESTS = { after: 0.25, seconds: 0.6 } as const;
 const HUSH = { spread: 0.5, seconds: 0.2 } as const;
 /** With fewer stars than this in them, words are not in the way of a drawing. */
 const IN_THE_WAY = 30;
-const MAX_STEP = 0.034;
+/** A frame that takes longer than this many seconds does not count whole, or everything would jump. */
+const MAX_STEP = 0.05;
 const SPEAK_SECONDS = 1.1;
 /** How much bigger a wave makes the dots it goes by. The ones of the name touch already: any more and the letters are blots. */
 const WAVE = { swells: 0.75, name: 0.3 } as const;
@@ -299,9 +347,6 @@ const MOUTH: Point = { x: 0.18, y: 0.34 };
 const JAW = { drop: 0.06, width: 0.12, chin: 0.5 } as const;
 const SWELL = 0.55;
 
-/** Where a star is and how it looks and moves: all there is to it for whoever looks. */
-type Looks = Pick<Star, 'x' | 'y' | 'drawnSize' | 'ink' | 'onTop' | 'paceX' | 'paceY' | 'pushX' | 'pushY' | 'speedX' | 'speedY'>;
-
 /** How far a place is from a box. Inside it is below zero, down to the line that goes along the middle of it. */
 function outside({ left, top, width, height }: Box, x: number, y: number): number {
   const dx = Math.max(left - x, x - left - width);
@@ -309,35 +354,115 @@ function outside({ left, top, width, height }: Box, x: number, y: number): numbe
   return dx > 0 && dy > 0 ? Math.sqrt(dx * dx + dy * dy) : Math.max(dx, dy);
 }
 
-function takeOver(star: Star, { x, y, drawnSize, ink, onTop, paceX, paceY, pushX, pushY, speedX, speedY }: Looks): void {
-  star.x = x;
-  star.y = y;
-  star.drawnSize = drawnSize;
-  star.ink = ink;
-  star.onTop = onTop;
-  star.paceX = paceX;
-  star.paceY = paceY;
-  star.pushX = pushX;
-  star.pushY = pushY;
-  star.speedX = speedX;
-  star.speedY = speedY;
+function starsOf(count: number): Stars {
+  const near = Math.ceil(count * FAR_SHARE);
+  const orbits = Array.from({ length: count }, (_, star) => orbitOf(star));
+  const flat = orbits.map(flatOf);
+  const each = (what: (star: number, orbit: Orbit) => number): Float64Array => Float64Array.from(orbits.map((orbit, star) => what(star, orbit)));
+  const numbers = (): Float64Array => new Float64Array(count);
+  const passes = (): Uint8Array => new Uint8Array(count);
+  const nearCore = ({ radius }: Orbit): number => Math.max(0, 1 - radius / 0.42);
+  const homeOf = (orbit: Orbit, star: number): Ink => {
+    const roll = hash(star + 0.91);
+    if (star < near) return roll < 0.7 ? 'pale' : 'paper';
+    return hash(star + 0.97) < 0.07 + nearCore(orbit) * 0.75 ? 'orange' : roll < 0.16 ? 'pale' : 'paper';
+  };
+  return {
+    count,
+    near,
+    orbits,
+    discX: Float64Array.from(flat.map(({ x }) => x)),
+    discY: Float64Array.from(flat.map(({ y }) => y)),
+    lift: each((_, { lift }) => lift),
+    farX: each((star) => hash(star + 0.07)),
+    farY: each((star) => hash(star + 0.13)),
+    delay: each((star) => hash(star + 0.19)),
+    size: each((star, orbit) => (star < near ? hashBetween(star + 0.29, 0.5, 1.2) : 0.55 + Math.pow(hash(star + 0.91), 3) * 2.2 + nearCore(orbit) * 0.7)),
+    courage: each((star, orbit) => courageOf(orbit, star)),
+    home: Uint8Array.from(orbits.map((orbit, star) => passOf(homeOf(orbit, star)))),
+    grains: orbits.map((_, star) => grainOf(star)),
+    toX: numbers(),
+    toY: numbers(),
+    toSize: numbers(),
+    toPass: passes(),
+    tailX: numbers(),
+    tailY: numbers(),
+    fromX: numbers(),
+    fromY: numbers(),
+    fromSize: numbers(),
+    fromPass: passes(),
+    x: numbers(),
+    y: numbers(),
+    wasX: numbers(),
+    wasY: numbers(),
+    drawn: numbers(),
+    pass: passes(),
+    goesX: numbers(),
+    goesY: numbers(),
+    waits: numbers(),
+    isRelit: passes(),
+    pushX: numbers(),
+    pushY: numbers(),
+    speedX: numbers(),
+    speedY: numbers(),
+    shown: numbers(),
+    order: new Uint16Array(count)
+  };
 }
 
-/** The second canvas goes over him, for the few stars that pass on this side of him. Without one they all go behind. */
-export function createSky(canvas: HTMLCanvasElement, options: { readonly still: boolean; readonly spin?: number; readonly over?: HTMLCanvasElement }): SkyHandle {
+/** A print with its dots in lists, as the stars are. */
+const listed = (print: Print): Listed => ({
+  ...print,
+  x: Float64Array.from(print.dots.map(({ x }) => x)),
+  y: Float64Array.from(print.dots.map(({ y }) => y)),
+  pass: Uint8Array.from(print.dots.map(({ ink }) => passOf(ink)))
+});
+
+interface Canvases {
+  /** For what is written among the stars. */
+  readonly sky: HTMLCanvasElement;
+  /** Under it, for the dots, which the graphics card paints. Where it cannot, they go on the one above. */
+  readonly dots?: HTMLCanvasElement;
+  /** Over him, for the few stars that pass on this side of him. Without it they all go behind. */
+  readonly over?: HTMLCanvasElement;
+}
+
+export function createSky(canvases: Canvases, options: { readonly still: boolean; readonly spin?: number }): SkyHandle {
+  const { sky: canvas } = canvases;
   const context = canvas.getContext('2d');
   if (context === null) throw new Error('The sky needs a 2D canvas');
-  const over = options.over?.getContext('2d') ?? null;
+  const over = canvases.over?.getContext('2d') ?? null;
+  const inFrontOfHim = over === null ? null : arcsOn(over);
+  const byHand = arcsOn(context);
+  const card = canvases.dots === undefined ? null : cardOn(canvases.dots);
+  let dots = card ?? byHand;
+  /**
+   * The card may be taken away at any moment, by a driver that starts again or a phone that needs the memory. A canvas without
+   * its card is a white box, so it goes too.
+   */
+  const loseTheCard = (): void => {
+    dots = byHand;
+    canvases.dots?.remove();
+    dirty = true;
+  };
+  canvases.dots?.addEventListener('webglcontextlost', loseTheCard);
   const token = tokens();
   /** All of them stay as they are but the blue, which is whatever the page has under the drawings. */
   const colour: Record<Ink, string> = { paper: token.paper, orange: token.orange, over: token.over, pale: token['on-blue-2'], red: RED, canary: token.canary, blue: token.blue };
+  const inkOf = (pass: number): string => colour[PASSES[pass] ?? 'paper'];
   const lights = createLights(context, { still: options.still, star: token.canary, words: token.paper, font: MONO, over });
 
   let geometry: Geometry | null = null;
-  let stars: readonly Star[] = [];
-  let hisStar: Star | null = null;
+  let stars = starsOf(0);
+  /** The number of his. */
+  let hisStar = -1;
   /** The few that flash on the last screen. */
-  let flashing: readonly Star[] = [];
+  let flashing: readonly number[] = [];
+  /** What some of them say, and the places of some in the arrow to his. */
+  const said = new Map<number, Words>();
+  const inLine = new Map<number, Point>();
+  /** How long the last step they took was, in seconds. */
+  let lasted = 0;
   /** Where the name has ink, in its own units, once it is printed. */
   let nameInk: Box | null = null;
   let figure: Figure = 'galaxy';
@@ -348,6 +473,8 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
   let travel = 1;
   let dirty = true;
   let ringing = false;
+  /** Some star is out of its place because something pushed it. */
+  let arePushed = false;
   /** Where the wave comes from, when it is not from the middle of what is up. */
   let waveFrom: Point | null = null;
   let loudness = 0;
@@ -368,12 +495,14 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     const roll = hash(key + 0.51);
     return { finger: fingerOf(key), ink: roll < 0.24 ? 'canary' : roll < 0.46 ? 'pale' : 'paper', x: 0, y: 0, size: 0, isInFront: false };
   });
-  const prints = new Map<Figure, Print>();
+  const prints = new Map<Figure, Listed>();
   const plays = new Map<Figure, Play>();
   /** What the stars are playing, and when it began. */
   let acting: { readonly play: Play; readonly began: number } | null = null;
   /** They come from a picture, or from her face. */
   let wasDrawn = false;
+  /** Something else is up, and the stars have yet to set off for it: how, and the tick it changed in. */
+  let leaving: { isPageDrawn: boolean; readonly go: () => void } | null = null;
 
   // Everything GSAP eases lives here. The draw only reads it. A wave below zero is no wave.
   const camera = { zoom: 0, words: 0, his: 0, arrow: 0, open: 0, wave: -1, shake: 0, fear: 0, told: 0, dark: 0 };
@@ -385,107 +514,74 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
   let writing: readonly string[] = [];
 
   const populate = (count: number): void => {
-    stars = Array.from({ length: count }, (_, key): Star => {
-      const orbit = orbitOf(key);
-      const far = key < count * FAR_SHARE;
-      const roll = hash(key + 0.91);
-      const nearCore = Math.max(0, 1 - orbit.radius / 0.42);
-      const galaxyInk: Ink = hash(key + 0.97) < 0.07 + nearCore * 0.75 ? 'orange' : roll < 0.16 ? 'pale' : 'paper';
-      const homeInk: Ink = far ? (roll < 0.7 ? 'pale' : 'paper') : galaxyInk;
-      return {
-        key,
-        far,
-        orbit,
-        delay: hash(key + 0.19),
-        size: far ? hashBetween(key + 0.29, 0.5, 1.2) : 0.55 + Math.pow(roll, 3) * 2.2 + nearCore * 0.7,
-        homeInk,
-        grain: grainOf(key),
-        fromX: 0,
-        fromY: 0,
-        fromSize: 0,
-        fromInk: homeInk,
-        wasOnTop: false,
-        x: 0,
-        y: 0,
-        paceX: 0,
-        paceY: 0,
-        goesX: 0,
-        goesY: 0,
-        waits: 0,
-        drawnSize: 0,
-        ink: homeInk,
-        onTop: false,
-        isRelit: false,
-        tailX: 0,
-        tailY: 0,
-        pushX: 0,
-        pushY: 0,
-        speedX: 0,
-        speedY: 0,
-        words: null,
-        arrow: null
-      };
-    });
-    flashing = stars.filter(({ key }) => glints(key));
+    stars = starsOf(count);
+    const { near, orbits } = stars;
+    flashing = Array.from(orbits.keys()).filter((star) => glints(star));
     // His light: away from the middle, so the camera has somewhere to go, and in company, so there is something to
     // read when it gets there.
-    const company = (star: Star): number => {
-      const here = seen(star.orbit, 0);
-      let near = 0;
-      for (const other of stars) {
-        if (other.far) continue;
-        const there = seen(other.orbit, 0);
-        if (Math.hypot(there.x - here.x, there.y - here.y) < COMPANY_RADIUS) near += 1;
-      }
-      return near;
-    };
-    const candidates = stars.filter((star) => !star.far && star.orbit.radius > 0.4 && star.orbit.radius < 0.6).slice(0, CANDIDATES);
+    const places = orbits.slice(near).map((orbit) => seen(orbit, 0));
+    const company = (here: Point): number =>
+      places.reduce((sum, { x, y }) => sum + ((x - here.x) ** 2 + (y - here.y) ** 2 < COMPANY_RADIUS ** 2 ? 1 : 0), 0);
     let most = -1;
-    for (const star of candidates) {
-      const near = company(star);
-      if (near <= most) continue;
-      most = near;
-      hisStar = star;
+    let asked = 0;
+    for (const [index, place] of places.entries()) {
+      const radius = orbits[near + index]?.radius ?? 0;
+      if (radius <= 0.4 || radius >= 0.6) continue;
+      const around = company(place);
+      if (around > most) [most, hisStar] = [around, near + index];
+      asked += 1;
+      if (asked === CANDIDATES) break;
     }
   };
 
   /** Dot size follows the galaxy's, or a small phone gets moire and a wide screen gets dust. */
   const unit = (g: Geometry): number => Math.max(0.85, Math.min(1.9, g.radius / 520));
 
-  const galaxyPlace = (star: Star, g: Geometry, zoom: number): Point => {
-    const p = seen(star.orbit, spin);
-    const x = g.heart.x + p.x * g.radius;
-    const y = g.heart.y + p.y * g.radius;
-    if (zoom === 0 || hisStar === null) return { x, y };
-    const focus = seen(hisStar.orbit, spin);
-    const focusX = g.heart.x + focus.x * g.radius;
-    const focusY = g.heart.y + focus.y * g.radius;
-    const scale = 1 + (CLOSE_UP - 1) * zoom;
+  /** The galaxy as it is seen now, with the camera this close to his light. */
+  const lensOf = (g: Geometry, zoom: number): Lens => {
+    const turned = projectionOf(spin);
+    const { discX, discY, lift } = stars;
+    const his = projected(turned, discX[hisStar] ?? 0, discY[hisStar] ?? 0, lift[hisStar] ?? 0);
+    const size = g.radius * (1 + (CLOSE_UP - 1) * zoom);
+    const focus = { x: g.heart.x + his.x * g.radius, y: g.heart.y + his.y * g.radius };
     return {
-      x: focusX + (g.his.x - focusX) * zoom + (x - focusX) * scale,
-      y: focusY + (g.his.y - focusY) * zoom + (y - focusY) * scale
+      xx: turned.xx * size,
+      xy: turned.xy * size,
+      xLift: turned.xLift * size,
+      yx: turned.yx * size,
+      yy: turned.yy * size,
+      yLift: turned.yLift * size,
+      x: focus.x + (g.his.x - focus.x) * zoom - his.x * size,
+      y: focus.y + (g.his.y - focus.y) * zoom - his.y * size
     };
   };
 
-  // Reused for every star of every frame, so thousands of them do not allocate an object each.
-  const target: Pick<Star, 'x' | 'y' | 'ink' | 'onTop' | 'tailX' | 'tailY'> & { size: number } = { x: 0, y: 0, size: 0, ink: 'paper', onTop: false, tailX: 0, tailY: 0 };
+  /** Where a star of the galaxy is through that lens. */
+  const through = (lens: Lens, star: number): Point => {
+    const { x, y } = projected(lens, stars.discX[star] ?? 0, stars.discY[star] ?? 0, stars.lift[star] ?? 0);
+    return { x: lens.x + x, y: lens.y + y };
+  };
 
-  /** Behind everything, and going by. Whatever leaves on one side comes in on the other. */
-  const aimAtTheFarSky = (star: Star, g: Geometry, size: number): void => {
-    const speed = (PASSING.slowest + PASSING.spread * star.delay) * g.height;
+  /** Behind everything, and going by: the stars from one number to another. Whatever leaves on one side comes in on the other. */
+  const aimAtTheFarSky = (g: Geometry, first: number, until: number, scale: number): void => {
+    const { farX, farY, delay, size, home, toX, toY, toSize, toPass, tailX, tailY } = stars;
     const width = g.width + PASSING.margin * 2;
     const height = g.height + PASSING.margin * 2;
-    const across = hash(star.key + 0.07) + (passed.x * speed) / width;
-    const along = hash(star.key + 0.13) + (passed.y * speed) / height;
-    target.x = (across - Math.floor(across)) * width - PASSING.margin;
-    target.y = (along - Math.floor(along)) * height - PASSING.margin;
-    target.size = size;
-    target.ink = star.homeInk;
+    const goneX = (passed.x * g.height) / width;
+    const goneY = (passed.y * g.height) / height;
     const blown = Math.hypot(wind.x, wind.y);
-    if (blown <= PASSING.trailFrom) return;
-    const trail = -speed * PASSING.trailSeconds * (1 - PASSING.trailFrom / blown);
-    target.tailX = wind.x * trail;
-    target.tailY = wind.y * trail;
+    const trail = blown <= PASSING.trailFrom ? 0 : -g.height * PASSING.trailSeconds * (1 - PASSING.trailFrom / blown);
+    for (let star = first; star < until; star += 1) {
+      const speed = PASSING.slowest + PASSING.spread * (delay[star] ?? 0);
+      const across = (farX[star] ?? 0) + goneX * speed;
+      const along = (farY[star] ?? 0) + goneY * speed;
+      toX[star] = (across - Math.floor(across)) * width - PASSING.margin;
+      toY[star] = (along - Math.floor(along)) * height - PASSING.margin;
+      toSize[star] = (size[star] ?? 0) * scale;
+      toPass[star] = home[star] ?? 0;
+      tailX[star] = wind.x * trail * speed;
+      tailY[star] = wind.y * trail * speed;
+    }
   };
 
   const isFace = (): boolean => figure === 'face' || figure === 'bitter' || figure === 'smile';
@@ -494,32 +590,32 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     shown === 'name' ? { at: g.name.at, height: g.name.width / print.aspect } : g.face;
 
   /** What is under the mouth goes down with the voice, less and less until the chin, so it opens and the jaw stays on. */
-  const jawDrop = (dot: Dot): number => {
-    if (loudness === 0 || !isFace() || dot.y < MOUTH.y || dot.y > JAW.chin) return 0;
-    const aside = (dot.x - MOUTH.x) / JAW.width;
-    return loudness * JAW.drop * Math.exp(-aside * aside * 2) * (1 - (dot.y - MOUTH.y) / (JAW.chin - MOUTH.y));
+  const jawDrop = (x: number, y: number): number => {
+    if (y < MOUTH.y || y > JAW.chin) return 0;
+    const aside = (x - MOUTH.x) / JAW.width;
+    return loudness * JAW.drop * Math.exp(-aside * aside * 2) * (1 - (y - MOUTH.y) / (JAW.chin - MOUTH.y));
   };
 
-  /** The first of the stars that are not far. They are the ones that draw. */
-  const firstNear = (): number => Math.ceil(stars.length * FAR_SHARE);
-  /** This star has a part in what is up. */
-  const isActing = (star: Star): boolean => acting !== null && !star.far && star.key - firstNear() < acting.play.count;
-  /** The dot of a figure that is this star's, if there are enough for it to have one. */
-  const dotOf = (star: Star, print: Print): Dot | undefined => print.dots[star.key - firstNear()];
+  /** How many have a part in what is up. They are the first of the ones that are not far. */
+  const acts = (): number => (acting === null ? 0 : Math.min(acting.play.count, stars.count - stars.near));
 
   /** How far into the arrow this star is, 0 to 1. They do not all set off at once. */
-  const inArrow = (star: Star): number =>
-    star.arrow === null || camera.arrow === 0 ? 0 : easeInOut(Math.min(1, Math.max(0, (camera.arrow - star.delay * ARROW.delay) / (1 - ARROW.delay))));
+  const inArrow = (star: number): number =>
+    camera.arrow === 0 || !inLine.has(star) ? 0 : easeInOut(Math.min(1, Math.max(0, (camera.arrow - (stars.delay[star] ?? 0) * ARROW.delay) / (1 - ARROW.delay))));
 
-  /** Takes target from the star's place in the galaxy to its place in the arrow. */
-  const lineUp = (star: Star, g: Geometry, scale: number): void => {
-    const share = inArrow(star);
-    if (share === 0 || star.arrow === null) return;
+  /** Takes the ones of the arrow from their place in the galaxy to the one they have in it. */
+  const lineUp = (g: Geometry, scale: number): void => {
+    if (camera.arrow === 0) return;
+    const { toX, toY, toSize, toPass } = stars;
     const nudge = Math.sin(clock * Math.PI * 2 * ARROW.rate) * ARROW.nudge * scale;
-    target.x += (star.arrow.x + g.arrow.towards.x * nudge - target.x) * share;
-    target.y += (star.arrow.y + g.arrow.towards.y * nudge - target.y) * share;
-    target.size += (ARROW.dot * scale - target.size) * share;
-    if (share > 0.5) target.ink = 'orange';
+    for (const [star, place] of inLine) {
+      const share = inArrow(star);
+      const [x, y, size] = [toX[star] ?? 0, toY[star] ?? 0, toSize[star] ?? 0];
+      toX[star] = x + (place.x + g.arrow.towards.x * nudge - x) * share;
+      toY[star] = y + (place.y + g.arrow.towards.y * nudge - y) * share;
+      toSize[star] = size + (ARROW.dot * scale - size) * share;
+      if (share > 0.5) toPass[star] = passOf('orange');
+    }
   };
 
   /** Where the name has ink on screen, or null until it is printed. */
@@ -537,150 +633,198 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     nameRoom = { x: ink.left + ink.width / 2, y: ink.top + ink.height / 2, rx: (ink.width / 2) * room.x, ry: (ink.height / 2) * room.y };
   };
 
-  /** A place of the galaxy around the name. Its inner edge is a little further out for some stars than for others. */
-  const ringPlace = (orbit: Orbit, g: Geometry, room: Room, seed: number): Point => {
+  /** A place of the galaxy around the name, as far as the room it leaves. */
+  const ringPlace = (orbit: Orbit, g: Geometry, room: Room): Point => {
     const { radius, view } = g.name.ring;
     const p = seen(orbit, spin, view);
-    const fray = 1 + seed * RING_LOOK.fray;
-    return outOf({ x: room.x, y: room.y, rx: room.rx * fray, ry: room.ry * fray }, 1, room.x + p.x * radius, room.y + p.y * radius, seed);
+    return outOf(room, 1, room.x + p.x * radius, room.y + p.y * radius, 0);
   };
 
-  const aimAtTheRing = (star: Star, g: Geometry, room: Room, scale: number): void => {
-    const place = ringPlace(star.orbit, g, room, star.delay);
-    target.x = place.x;
-    target.y = place.y;
-    target.size = star.size * scale * RING_LOOK.dot;
-    target.ink = star.homeInk;
+  /** The galaxy the name came out of, from this star on. Its inner edge is a little further out for some than for others. */
+  const aimAtTheRing = (g: Geometry, room: Room, first: number, scale: number): void => {
+    const { count, discX, discY, lift, delay, size, home, toX, toY, toSize, toPass, tailX, tailY } = stars;
+    const { radius, view } = g.name.ring;
+    const turned = projectionOf(spin, view);
+    for (let star = first; star < count; star += 1) {
+      const p = projected(turned, discX[star] ?? 0, discY[star] ?? 0, lift[star] ?? 0);
+      const seed = delay[star] ?? 0;
+      const place = outOf(room, 1, room.x + p.x * radius, room.y + p.y * radius, seed, 1 + seed * RING_LOOK.fray);
+      toX[star] = place.x;
+      toY[star] = place.y;
+      toSize[star] = (size[star] ?? 0) * scale * RING_LOOK.dot;
+      toPass[star] = home[star] ?? 0;
+      tailX[star] = tailY[star] = 0;
+    }
   };
 
-  /** Takes target from ink to starlight: each dot of the name with its own size and colour, and a light that goes along it. */
-  const setInStars = ({ grain, delay }: Star, dot: Dot, print: Print, pitch: number): void => {
-    const twinkle = grain.twinkle === 0 ? 0 : Math.sin((clock * grain.twinkle + delay) * Math.PI * 2) * NAME_LIGHT.twinkle;
-    const shine = options.still ? 0 : shineAt(dot.x / print.aspect + dot.y * NAME_LIGHT.slant, clock) * NAME_LIGHT.shine;
-    target.x += grain.x * pitch;
-    target.y += grain.y * pitch;
-    target.size *= grain.size * (1 + twinkle + shine);
-    target.ink = grain.ink;
+  const aimAtTheGalaxy = (g: Geometry, scale: number): void => {
+    const { count, near, discX, discY, lift, size, home, courage, toX, toY, toSize, toPass } = stars;
+    const { xx, xy, xLift, yx, yy, yLift, x, y } = lensOf(g, camera.zoom);
+    const grown = scale * (1 + camera.zoom * 1.5);
+    for (let star = near; star < count; star += 1) {
+      const across = discX[star] ?? 0;
+      const down = discY[star] ?? 0;
+      const up = lift[star] ?? 0;
+      toX[star] = x + across * xx + down * xy + up * xLift;
+      toY[star] = y + across * yx + down * yy + up * yLift;
+      toSize[star] = (size[star] ?? 0) * grown;
+      toPass[star] = home[star] ?? 0;
+    }
+    lineUp(g, scale);
+    if (camera.fear <= 0) return;
+    for (let star = near; star < count; star += 1) if ((courage[star] ?? 1) <= camera.fear) toPass[star] = passOf('red');
   };
 
-  /** Fills target with where this star belongs right now. */
-  const aim = (star: Star, g: Geometry): void => {
-    const scale = unit(g);
-    target.onTop = false;
-    target.tailX = 0;
-    target.tailY = 0;
-    if (star.far) {
-      aimAtTheFarSky(star, g, star.size * scale);
-      if (figure === 'name' && star.delay < DUSK.share) {
-        target.size *= DUSK.growth;
-        target.ink = 'blue';
-      }
-      return;
+  const aimAtThePicture = (g: Geometry, play: Play): void => {
+    const { near, toX, toY, toSize, toPass } = stars;
+    const { at, height } = g.scene;
+    const size = height / SCENE.height;
+    for (let slot = 0; slot < acts(); slot += 1) {
+      const star = near + slot;
+      const y = play.y[slot] ?? 0;
+      const shake = camera.shake === 0 ? 0 : camera.shake * Math.sin(clock * 57 + y * 0.016) * 0.022 * height;
+      toX[star] = at.x + ((play.x[slot] ?? 0) - SCENE.width / 2) * size + shake;
+      toY[star] = at.y + (y - SCENE.height / 2) * size;
+      toSize[star] = (play.size[slot] ?? 0) * size;
+      toPass[star] = (play.ink[slot] ?? 0) + (slot >= play.over ? INKS.length : 0);
     }
-    if (acting !== null) {
-      const slot = star.key - firstNear();
-      if (slot >= acting.play.count) {
-        aimAtTheFarSky(star, g, star.size * scale * 0.7);
-        return;
-      }
-      const { play } = acting;
-      const { at, height } = g.scene;
-      const size = height / SCENE.height;
-      const shake = camera.shake * Math.sin(clock * 57 + (play.y[slot] ?? 0) * 0.016) * 0.022 * height;
-      target.x = at.x + ((play.x[slot] ?? 0) - SCENE.width / 2) * size + shake;
-      target.y = at.y + ((play.y[slot] ?? 0) - SCENE.height / 2) * size;
-      target.size = (play.size[slot] ?? 0) * size;
-      target.ink = INKS[play.ink[slot] ?? 0] ?? 'paper';
-      target.onTop = slot >= play.over;
-      return;
-    }
-    const print = figure === 'galaxy' ? undefined : prints.get(figure);
-    if (print === undefined) {
-      const place = galaxyPlace(star, g, camera.zoom);
-      target.x = place.x;
-      target.y = place.y;
-      target.size = star.size * scale * (1 + camera.zoom * 1.5);
-      target.ink = star.homeInk;
-      lineUp(star, g, scale);
-      if (camera.fear > 0 && isAfraid(star.orbit, star.key, camera.fear)) target.ink = 'red';
-      return;
-    }
-    const dot = dotOf(star, print);
-    if (dot === undefined) {
-      // Left over once the figure is full. Around the name they are the galaxy it came out of. Around the rest, only sky.
-      if (figure === 'name' && nameRoom !== null) aimAtTheRing(star, g, nameRoom, scale);
-      else aimAtTheFarSky(star, g, star.size * scale * 0.7);
-      return;
-    }
+  };
+
+  const aimAtThePrint = (g: Geometry, print: Listed, dots: number): void => {
+    const { near, toX, toY, toSize, toPass } = stars;
     const { at, height } = frameOf(figure, print, g);
     const breath = figure === 'name' ? 0 : Math.sin(clock * 0.8) * 0.007;
-    const shake = camera.shake * Math.sin(clock * 57 + dot.y * 7) * 0.022;
-    target.x = at.x + (dot.x + shake + dot.y * breath) * height;
-    target.y = at.y + (dot.y * (1 + breath) + jawDrop(dot)) * height;
-    target.size = print.pitch * height * DOT_FILL;
-    target.ink = dot.ink;
-    if (figure === 'name') setInStars(star, dot, print, print.pitch * height);
+    const isTalking = loudness > 0 && isFace();
+    for (let dot = 0; dot < dots; dot += 1) {
+      const star = near + dot;
+      const x = print.x[dot] ?? 0;
+      const y = print.y[dot] ?? 0;
+      const shake = camera.shake === 0 ? 0 : camera.shake * Math.sin(clock * 57 + y * 7) * 0.022;
+      toX[star] = at.x + (x + shake + y * breath) * height;
+      toY[star] = at.y + (y * (1 + breath) + (isTalking ? jawDrop(x, y) : 0)) * height;
+      toSize[star] = print.pitch * height * DOT_FILL;
+      toPass[star] = print.pass[dot] ?? 0;
+    }
+    if (figure === 'name') setInStars(print, dots, print.pitch * height);
   };
 
-  /** Where a point ends up once the clearing has made its room. */
-  const outOf = (room: typeof clearing, open: number, x: number, y: number, seed: number): Point => {
-    const dx = (x - room.x) / room.rx;
-    const dy = (y - room.y) / room.ry;
-    const distance = Math.hypot(dx, dy);
+  /** From ink to starlight: each dot of the name with its own size and colour, and a light that goes along it. */
+  const setInStars = (print: Listed, dots: number, pitch: number): void => {
+    const { near, delay, grains, toX, toY, toSize, toPass } = stars;
+    for (let dot = 0; dot < dots; dot += 1) {
+      const star = near + dot;
+      const grain = grains[star];
+      if (grain === undefined) return;
+      const twinkle = grain.twinkle === 0 ? 0 : Math.sin((clock * grain.twinkle + (delay[star] ?? 0)) * Math.PI * 2) * NAME_LIGHT.twinkle;
+      const shine = options.still ? 0 : shineAt((print.x[dot] ?? 0) / print.aspect + (print.y[dot] ?? 0) * NAME_LIGHT.slant, clock) * NAME_LIGHT.shine;
+      toX[star] = (toX[star] ?? 0) + grain.x * pitch;
+      toY[star] = (toY[star] ?? 0) + grain.y * pitch;
+      toSize[star] = (toSize[star] ?? 0) * grain.size * (1 + twinkle + shine);
+      toPass[star] = passOf(grain.ink);
+    }
+  };
+
+  /** Works out where every star belongs right now, and how it looks there. */
+  const aim = (g: Geometry): void => {
+    const { count, near, delay, toSize, toPass, tailX, tailY } = stars;
+    const scale = unit(g);
+    aimAtTheFarSky(g, 0, near, scale);
+    if (figure === 'name') {
+      for (let star = 0; star < near; star += 1) {
+        if ((delay[star] ?? 1) >= DUSK.share) continue;
+        toSize[star] = (toSize[star] ?? 0) * DUSK.growth;
+        toPass[star] = passOf('blue');
+      }
+    }
+    const print = figure === 'galaxy' ? undefined : prints.get(figure);
+    let drawing = count - near;
+    if (acting !== null) {
+      aimAtThePicture(g, acting.play);
+      drawing = acts();
+    } else if (print === undefined) {
+      aimAtTheGalaxy(g, scale);
+    } else {
+      drawing = Math.min(drawing, print.x.length);
+      aimAtThePrint(g, print, drawing);
+    }
+    // Only what is in the sky behind leaves a trail.
+    tailX.fill(0, near, near + drawing);
+    tailY.fill(0, near, near + drawing);
+    // Left over once the figure is full. Around the name they are the galaxy it came out of. Around the rest, only sky.
+    if (figure === 'name' && acting === null && nameRoom !== null) aimAtTheRing(g, nameRoom, near + drawing, scale);
+    else aimAtTheFarSky(g, near + drawing, count, scale * 0.7);
+  };
+
+  /** Where a point ends up once a room has been made for something else, a bit wider for some than for others. */
+  const outOf = (room: Room, open: number, x: number, y: number, seed: number, wide = 1): Point => {
+    const dx = x - room.x;
+    const dy = y - room.y;
+    const across = room.rx * wide;
+    const down = room.ry * wide;
+    const distance = Math.sqrt((dx / across) ** 2 + (dy / down) ** 2);
     if (distance >= CLEARING_REACH) return { x, y };
     const to = clearedDistance(distance, open);
     // Dead centre has no way out of its own, so it takes one from the star's seed.
-    const angle = distance < 0.001 ? seed * Math.PI * 2 : Math.atan2(dy, dx);
-    return { x: room.x + Math.cos(angle) * to * room.rx, y: room.y + Math.sin(angle) * to * room.ry };
+    if (distance < 0.001) return { x: room.x + Math.cos(seed * Math.PI * 2) * to * across, y: room.y + Math.sin(seed * Math.PI * 2) * to * down };
+    return { x: room.x + (dx * to) / distance, y: room.y + (dy * to) / distance };
   };
 
   /** Moves a star out of the clearing, in place. Only the galaxy opens up: what it draws is whole until it has melted. */
-  const makeWay = (star: Star, there: number): void => {
-    if (camera.open === 0) return;
+  const makeWay = (star: number, there: number): void => {
     const isGalaxy = figure === 'galaxy' ? there : 1 - there;
     if (isGalaxy <= 0) return;
-    const place = outOf(clearing, camera.open * (1 - inArrow(star)) * isGalaxy, star.x, star.y, star.delay);
-    star.x = place.x;
-    star.y = place.y;
+    const { x, y, delay } = stars;
+    const place = outOf(clearing, camera.open * (1 - inArrow(star)) * isGalaxy, x[star] ?? 0, y[star] ?? 0, delay[star] ?? 0);
+    x[star] = place.x;
+    y[star] = place.y;
   };
 
   const placeStars = (g: Geometry, dt: number): void => {
     acting?.play.at(options.still ? acting.play.scene.best : Math.max(0, clock - acting.began - CURTAIN_SECONDS));
+    aim(g);
+    const { count, x, y, wasX, wasY, drawn, pass, toX, toY, toSize, toPass } = stars;
+    if (dt > 0) {
+      wasX.set(x);
+      wasY.set(y);
+      lasted = dt;
+    }
+    if (travel < 1) {
+      travelOn();
+      return;
+    }
+    x.set(toX);
+    y.set(toY);
+    drawn.set(toSize);
+    pass.set(toPass);
+    if (camera.open > 0 && figure === 'galaxy') for (let star = 0; star < count; star += 1) makeWay(star, 1);
+  };
+
+  /** Every star on its way from where it set off to where it belongs. */
+  const travelOn = (): void => {
+    const { count, near, x, y, drawn, pass, toX, toY, toSize, toPass, fromX, fromY, fromSize, fromPass, goesX, goesY, waits, isRelit } = stars;
     // What a star had when it set off wears out.
     const since = travel * travelSeconds();
     const coasts = MOMENTUM.seconds * (1 - Math.exp(-since / MOMENTUM.seconds));
     const waiting = isRelighting ? DARK.waiting : DELAY_SHARE;
-    for (const star of stars) {
-      const beforeX = star.x;
-      const beforeY = star.y;
-      aim(star, g);
-      star.tailX = target.tailX;
-      star.tailY = target.tailY;
-      const t = travel >= 1 ? 1 : easeInOut(Math.min(1, Math.max(0, (travel - star.waits * waiting) / (1 - waiting))));
-      if (t >= 1) {
-        star.x = target.x;
-        star.y = target.y;
-        star.drawnSize = target.size;
-        star.ink = target.ink;
-        star.onTop = target.onTop;
+    for (let star = 0; star < count; star += 1) {
+      const t = easeInOut(Math.min(1, Math.max(0, (travel - (waits[star] ?? 0) * waiting) / (1 - waiting))));
+      // The far ones are in their place in every figure, and they may be going by fast.
+      if (t >= 1 || star < near || isRelit[star] === 1) {
+        x[star] = toX[star] ?? 0;
+        y[star] = toY[star] ?? 0;
       } else {
-        // The far ones are in their place in every figure, and they may be going by fast.
-        const moved = star.far || star.isRelit ? 1 : t;
-        const fromX = star.fromX + star.goesX * coasts;
-        const fromY = star.fromY + star.goesY * coasts;
-        const dx = target.x - fromX;
-        const dy = target.y - fromY;
-        const bow = Math.sin(moved * Math.PI) * SWIRL;
-        star.x = fromX + dx * moved - dy * bow;
-        star.y = fromY + dy * moved + dx * bow;
-        star.drawnSize = star.fromSize + (target.size - star.fromSize) * t;
-        star.ink = t < 0.5 ? star.fromInk : target.ink;
-        star.onTop = t < 0.5 ? star.wasOnTop : target.onTop;
+        const startX = (fromX[star] ?? 0) + (goesX[star] ?? 0) * coasts;
+        const startY = (fromY[star] ?? 0) + (goesY[star] ?? 0) * coasts;
+        const dx = (toX[star] ?? 0) - startX;
+        const dy = (toY[star] ?? 0) - startY;
+        const bow = Math.sin(t * Math.PI) * SWIRL;
+        x[star] = startX + dx * t - dy * bow;
+        y[star] = startY + dy * t + dx * bow;
       }
-      makeWay(star, t);
-      if (dt <= 0) continue;
-      star.paceX = (star.x - beforeX) / dt;
-      star.paceY = (star.y - beforeY) / dt;
+      const size = fromSize[star] ?? 0;
+      drawn[star] = size + ((toSize[star] ?? 0) - size) * t;
+      pass[star] = (t < 0.5 ? fromPass[star] : toPass[star]) ?? 0;
+      if (camera.open > 0) makeWay(star, t);
     }
   };
 
@@ -706,31 +850,43 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     pointerRested += dt;
     const holds = Math.min(1, Math.max(0, 1 - (pointerRested - POINTER_RESTS.after) / POINTER_RESTS.seconds));
     if (holds === 0) pointer = null;
-    for (const star of stars) {
+    if (pointer === null && !arePushed) return;
+    arePushed = false;
+    const { count, x, y, pushX, pushY, speedX, speedY } = stars;
+    for (let star = 0; star < count; star += 1) {
+      let atX = pushX[star] ?? 0;
+      let atY = pushY[star] ?? 0;
+      let goesX = speedX[star] ?? 0;
+      let goesY = speedY[star] ?? 0;
       let held = false;
       if (pointer !== null) {
-        const dx = star.x + star.pushX - pointer.x;
-        const dy = star.y + star.pushY - pointer.y;
-        const distance = Math.hypot(dx, dy);
+        const dx = (x[star] ?? 0) + atX - pointer.x;
+        const dy = (y[star] ?? 0) + atY - pointer.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
         if (distance < PUSH.pointerReach && distance > 0.5) {
           held = true;
           const force = (1 - distance / PUSH.pointerReach) * PUSH.pointerForce * holds * dt;
-          star.speedX += (dx / distance) * force;
-          star.speedY += (dy / distance) * force;
+          goesX += (dx / distance) * force;
+          goesY += (dy / distance) * force;
         }
       }
-      if (star.pushX === 0 && star.pushY === 0 && star.speedX === 0 && star.speedY === 0) continue;
-      star.speedX += (-PUSH.stiffness * star.pushX - PUSH.damping * star.speedX) * dt;
-      star.speedY += (-PUSH.stiffness * star.pushY - PUSH.damping * star.speedY) * dt;
-      star.pushX += star.speedX * dt;
-      star.pushY += star.speedY * dt;
+      if (atX === 0 && atY === 0 && goesX === 0 && goesY === 0) continue;
+      goesX += (-PUSH.stiffness * atX - PUSH.damping * goesX) * dt;
+      goesY += (-PUSH.stiffness * atY - PUSH.damping * goesY) * dt;
+      atX += goesX * dt;
+      atY += goesY * dt;
       // A star the pointer still holds must keep its small push, or it would drop it and take it back on every frame.
-      if (!held && Math.abs(star.pushX) + Math.abs(star.pushY) + Math.abs(star.speedX) + Math.abs(star.speedY) < 0.05) {
-        star.pushX = star.pushY = star.speedX = star.speedY = 0;
-      } else if (!held || Math.abs(star.speedX) + Math.abs(star.speedY) > HELD_SPEED) {
+      if (!held && Math.abs(atX) + Math.abs(atY) + Math.abs(goesX) + Math.abs(goesY) < 0.05) {
+        atX = atY = goesX = goesY = 0;
+      } else {
+        arePushed = true;
         // A star leaning on a resting pointer is not going anywhere, so it is no reason to keep drawing.
-        ringing = true;
+        if (!held || Math.abs(goesX) + Math.abs(goesY) > HELD_SPEED) ringing = true;
       }
+      pushX[star] = atX;
+      pushY[star] = atY;
+      speedX[star] = goesX;
+      speedY[star] = goesY;
     }
   };
 
@@ -756,31 +912,33 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
 
   /** The arrow takes the lights nearest to it, which also leaves the sky around it empty. None that has a line to carry. */
   const handOutArrow = (g: Geometry): void => {
-    for (const star of stars) star.arrow = null;
-    const dots = arrowDots(g.arrow, ARROW.pitch * unit(g));
+    inLine.clear();
     const { left, top, width, height } = arrowBox(g);
     const middle = { x: left + width / 2, y: top + height / 2 };
-    const away = new Map<Star, number>();
-    for (const star of stars) {
-      if (star.far || star === hisStar || star.words !== null) continue;
-      const place = galaxyPlace(star, g, 1);
-      away.set(star, Math.hypot(place.x - middle.x, place.y - middle.y));
+    const lens = lensOf(g, 1);
+    const free: { readonly star: number; readonly away: number }[] = [];
+    for (let star = stars.near; star < stars.count; star += 1) {
+      if (star === hisStar || said.has(star)) continue;
+      const place = through(lens, star);
+      free.push({ star, away: Math.hypot(place.x - middle.x, place.y - middle.y) });
     }
-    const nearest = [...away].sort(([, one], [, other]) => one - other);
-    dots.forEach((dot, index) => {
-      const star = nearest[index]?.[0];
-      if (star !== undefined) star.arrow = dot;
+    free.sort((one, other) => one.away - other.away);
+    arrowDots(g.arrow, ARROW.pitch * unit(g)).forEach((dot, index) => {
+      const nearest = free[index];
+      if (nearest !== undefined) inLine.set(nearest.star, dot);
     });
   };
 
   /** Gives lines to the lights that can carry one without touching another, the page's own text or his light. */
   const handOutWords = (g: Geometry): void => {
-    for (const star of stars) star.words = null;
-    const lights = stars.filter((star) => !star.far && star !== hisStar);
-    const places = lights.map((star) => {
-      const place = galaxyPlace(star, g, 1);
-      return { star, at: clearingAhead === null ? place : outOf(clearingAhead, 1, place.x, place.y, star.delay) };
-    });
+    said.clear();
+    const lens = lensOf(g, 1);
+    const places: { readonly star: number; readonly at: Point }[] = [];
+    for (let star = stars.near; star < stars.count; star += 1) {
+      if (star === hisStar) continue;
+      const place = through(lens, star);
+      places.push({ star, at: clearingAhead === null ? place : outOf(clearingAhead, 1, place.x, place.y, stars.delay[star] ?? 0) });
+    }
     const isNarrow = g.width < NARROW;
     const size = WORDS_PX * unit(g);
     const gapX = WORDS_GAP.x * size;
@@ -793,12 +951,12 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     };
     const enough = isNarrow ? ENOUGH_ROOM_NARROW : Infinity;
     const write = (words: Words): void => {
-      let best: { readonly star: Star; readonly box: Box } | null = null;
+      let best: { readonly star: number; readonly box: Box } | null = null;
       let mostRoom = -1;
       // It takes the same room wherever it goes, and measuring it for every light would stop the sky for a moment.
       const { left, top, width, height } = wordsBox(words, 0, 0);
       for (const { star, at } of places) {
-        if (star.words !== null) continue;
+        if (said.has(star)) continue;
         const box: Box = { left: left + at.x, top: top + at.y, width, height };
         if (!fits(box)) continue;
         // They go as far as they can from each other and from the page's text, so the eye takes them one by one.
@@ -808,7 +966,7 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
         mostRoom = room;
       }
       if (best === null) return;
-      best.star.words = words;
+      said.set(best.star, words);
       taken.push(best.box);
     };
 
@@ -820,135 +978,158 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
   /** How much of a line is in by now, 0 to 1. */
   const isIn = ({ from }: Words): number => (from === 0 ? 1 : Math.min(1, Math.max(0, (camera.told - from) / TELLING.fade)));
 
-  /** 1 in open sky, 0 over text, and a short ramp between so nothing pops as the sky turns. */
-  const roomAt = (x: number, y: number, boxes: readonly Box[], edge = QUIET_EDGE): number => {
-    let level = 1;
-    for (const box of boxes) {
-      const outX = Math.max(box.left - x, 0, x - box.left - box.width);
-      const outY = Math.max(box.top - y, 0, y - box.top - box.height);
-      if (outX < edge && outY < edge) level = Math.min(level, Math.sqrt(outX * outX + outY * outY) / edge);
-    }
-    return level;
-  };
-
   /** His line is drawn on the canvas, so the stars keep clear of it too while it shows. */
   const quietBoxes = (g: Geometry): readonly Box[] => {
     const boxes = [...quiet, ...lights.written()];
     if (camera.his > 0.5) boxes.push({ left: g.his.x - 20, top: g.his.y - 20, width: hisWidth + 50, height: 40 });
     if (camera.words < 0.3) return boxes;
-    for (const { words, x, y } of stars) if (words !== null) boxes.push(wordsBox(words, x, y));
+    for (const [star, words] of said) boxes.push(wordsBox(words, stars.x[star] ?? 0, stars.y[star] ?? 0));
     return boxes;
   };
   let hisWidth = 0;
+  /** The left, top, right and bottom of each of them on this frame, one after another. */
+  let quietEdges = new Float64Array(0);
+
+  /** 1 in open sky, 0 over text, and a short ramp between so nothing pops as the sky turns. */
+  const roomAt = (x: number, y: number, edge = QUIET_EDGE): number => {
+    let level = 1;
+    for (let box = 0; box < quietEdges.length; box += 4) {
+      const outX = Math.max((quietEdges[box] ?? 0) - x, 0, x - (quietEdges[box + 2] ?? 0));
+      if (outX >= edge) continue;
+      const outY = Math.max((quietEdges[box + 1] ?? 0) - y, 0, y - (quietEdges[box + 3] ?? 0));
+      if (outY < edge) level = Math.min(level, Math.sqrt(outX * outX + outY * outY) / edge);
+    }
+    return level;
+  };
 
   /** How much of a star has gone where words are about to be. What a picture leaves there goes little by little, or they would cut it. */
-  const hushed = (star: Star): number =>
-    wasDrawn && travel < 1 ? Math.min(1, Math.max(0, (travel * travelSeconds() - star.waits * HUSH.spread) / HUSH.seconds)) : 1;
+  const hushed = (star: number): number =>
+    wasDrawn && travel < 1 ? Math.min(1, Math.max(0, (travel * travelSeconds() - (stars.waits[star] ?? 0) * HUSH.spread) / HUSH.seconds)) : 1;
 
-  /** What each pass of this frame has to paint: across, down and radius of a dot, then the next one's. */
-  const batches = PASSES.map((): number[] => []);
+  /** How many of the stars each pass has on this frame, and then where its next one goes. */
+  const passes = new Uint16Array(PASSES.length);
 
-  const drawDots = (g: Geometry): void => {
-    const boxes = quietBoxes(g);
+  /** Works out how big every star is drawn, and puts them in the order they are: the passes go one over another. Says how many. */
+  const lookAtThem = (g: Geometry): number => {
+    const { count, near, x, y, pushX, pushY, drawn, pass, delay, shown, order } = stars;
     const middle = waveFrom ?? (figure === 'galaxy' ? g.heart : figure === 'name' ? g.name.at : isFace() ? g.face.at : g.scene.at);
     const swells = figure === 'name' ? WAVE.name : WAVE.swells;
-    const stepsBack = camera.words * (1 - TOLD_DOTS);
+    const louder = loudness > 0 && figure === 'galaxy' ? 1 + loudness * SWELL : 1;
     const frays = wasDrawn && travel < 1 ? FRAYED_EDGE * (1 - travel) : 0;
-    for (const batch of batches) batch.length = 0;
-    for (const star of stars) {
-      if (star === hisStar || star.drawnSize === 0) continue;
-      const x = star.x + star.pushX;
-      const y = star.y + star.pushY;
-      if (x < -8 || y < -8 || x > g.width + 8 || y > g.height + 8) continue;
-      const room = roomAt(x, y, boxes, star.far ? QUIET_EDGE : QUIET_EDGE + star.delay * frays);
-      let size = star.drawnSize * (star.far || room === 1 ? room : 1 - (1 - room) * hushed(star));
-      if (star.words !== null) size *= 1 - camera.words;
-      else if (stepsBack > 0) size *= 1 - stepsBack * (1 - inArrow(star));
-      if (!star.far) {
+    const acting = near + acts();
+    passes.fill(0);
+    for (let star = 0; star < count; star += 1) {
+      shown[star] = 0;
+      let size = drawn[star] ?? 0;
+      if (size === 0 || star === hisStar) continue;
+      const atX = (x[star] ?? 0) + (pushX[star] ?? 0);
+      const atY = (y[star] ?? 0) + (pushY[star] ?? 0);
+      if (atX < -8 || atY < -8 || atX > g.width + 8 || atY > g.height + 8) continue;
+      const isFar = star < near;
+      const room = roomAt(atX, atY, isFar ? QUIET_EDGE : QUIET_EDGE + (delay[star] ?? 0) * frays);
+      if (room < 1) size *= isFar ? room : 1 - (1 - room) * hushed(star);
+      // With something to read among them, the rest step back.
+      if (camera.words > 0) size *= 1 - camera.words * (said.has(star) ? 1 : (1 - TOLD_DOTS) * (1 - inArrow(star)));
+      if (!isFar) {
         if (camera.wave >= 0) {
-          const [dx, dy] = [x - middle.x, (y - middle.y) * 1.4];
+          const dx = atX - middle.x;
+          const dy = (atY - middle.y) * 1.4;
           const away = Math.sqrt(dx * dx + dy * dy) / g.radius - camera.wave * 1.5;
           size *= 1 + swells * Math.exp(-away * away * 40) * (1 - camera.wave);
         }
-        if (loudness > 0 && figure === 'galaxy') size *= 1 + loudness * SWELL;
+        size *= louder;
       }
-      if (camera.dark > 0 && !isActing(star)) size *= 1 - camera.dark;
+      if (camera.dark > 0 && (isFar || star >= acting)) size *= 1 - camera.dark;
       if (size < 0.15) continue;
-      const batch = batches[(PASS_OF.get(star.ink) ?? 0) + (star.onTop ? INKS.length : 0)];
-      if (batch === undefined) continue;
-      batch.push(x, y, size);
-      if (star.tailX === 0 && star.tailY === 0) continue;
-      for (const [share, left] of TRAIL) batch.push(x + star.tailX * share, y + star.tailY * share, size * left);
+      shown[star] = size;
+      const own = pass[star] ?? 0;
+      passes[own] = (passes[own] ?? 0) + 1;
     }
-    batches.forEach((batch, pass) => {
-      if (batch.length === 0) return;
-      context.fillStyle = colour[PASSES[pass] ?? 'paper'];
-      context.beginPath();
-      for (let at = 0; at < batch.length; at += 3) {
-        const [x, y, size] = [batch[at] ?? 0, batch[at + 1] ?? 0, batch[at + 2] ?? 0];
-        context.moveTo(x + size, y);
-        context.arc(x, y, size, 0, Math.PI * 2);
-      }
-      context.fill();
-    });
+    let many = 0;
+    for (let own = 0; own < passes.length; own += 1) {
+      const those = passes[own] ?? 0;
+      passes[own] = many;
+      many += those;
+    }
+    for (let star = 0; star < count; star += 1) {
+      if (shown[star] === 0) continue;
+      const own = pass[star] ?? 0;
+      const next = passes[own] ?? 0;
+      order[next] = star;
+      passes[own] = next + 1;
+    }
+    return many;
+  };
+
+  const drawDots = (g: Geometry, on: Dots): void => {
+    const { x, y, pushX, pushY, pass, tailX, tailY, drawn, shown, order } = stars;
+    const many = lookAtThem(g);
+    let last = -1;
+    for (let next = 0; next < many; next += 1) {
+      const star = order[next] ?? 0;
+      const own = pass[star] ?? 0;
+      if (own !== last) on.ink(inkOf(own));
+      last = own;
+      const atX = (x[star] ?? 0) + (pushX[star] ?? 0);
+      const atY = (y[star] ?? 0) + (pushY[star] ?? 0);
+      const size = shown[star] ?? 0;
+      on.dot(atX, atY, size);
+      const trailX = tailX[star] ?? 0;
+      const trailY = tailY[star] ?? 0;
+      if (trailX === 0 && trailY === 0) continue;
+      for (const [share, left] of TRAIL) on.dot(atX + trailX * share, atY + trailY * share, size * left);
+    }
+    if (hisStar < 0 || isHisLit()) return;
+    on.ink(inkOf(pass[hisStar] ?? 0));
+    on.dot((x[hisStar] ?? 0) + (pushX[hisStar] ?? 0), (y[hisStar] ?? 0) + (pushY[hisStar] ?? 0), drawn[hisStar] ?? 0);
   };
 
   /** Her hand: what of it is behind him, or on this side. */
-  const drawHand = (g: Geometry, on: CanvasRenderingContext2D, isInFront: boolean): void => {
+  const drawHand = (on: Dots, isInFront: boolean): void => {
     if (grip === null) return;
-    const boxes = quietBoxes(g);
     for (const ink of INKS) {
-      on.fillStyle = colour[ink];
-      on.beginPath();
+      on.ink(colour[ink]);
       for (const star of hand) {
         if (star.ink !== ink || star.isInFront !== isInFront || star.size === 0) continue;
-        const size = star.size * roomAt(star.x, star.y, boxes);
-        if (size < 0.15) continue;
-        on.moveTo(star.x + size, star.y);
-        on.arc(star.x, star.y, size, 0, Math.PI * 2);
+        const size = star.size * roomAt(star.x, star.y);
+        if (size >= 0.15) on.dot(star.x, star.y, size);
       }
-      on.fill();
     }
   };
 
   /** What of her hand is on this side of him. Its canvas has a size only while there is something to put on it. */
   const drawInFront = (g: Geometry): void => {
-    if (over === null) return;
+    if (over === null || inFrontOfHim === null) return;
     if (grip === null && !lights.isRoundHim()) {
       if (over.canvas.width > 0) over.canvas.width = 0;
       return;
     }
     if (over.canvas.width !== canvas.width) over.canvas.width = canvas.width;
     if (over.canvas.height !== canvas.height) over.canvas.height = canvas.height;
-    const scale = canvas.width / g.width;
-    over.setTransform(scale, 0, 0, scale, 0, 0);
-    over.clearRect(0, 0, g.width, g.height);
-    drawHand(g, over, true);
+    inFrontOfHim.begin(g.width, g.height);
+    drawHand(inFrontOfHim, true);
+    inFrontOfHim.end();
   };
 
   /** A colour that comes from somewhere as print does: dots that grow until there is nothing between them. */
   const drawSpread = (g: Geometry, from: Point, ink: string, spread: number): void => {
     if (spread <= 0) return;
-    context.fillStyle = ink;
+    dots.ink(ink);
     if (spread >= 1) {
-      context.fillRect(0, 0, g.width, g.height);
+      dots.flood();
       return;
     }
     const pitch = SPREAD.pitch * unit(g);
     const far = farthest(g.width, g.height, from);
-    context.beginPath();
     for (let row = 0; row * pitch < (g.height + pitch) * 2; row += 1) {
       const y = (row * pitch) / 2;
       for (let x = ((row % 2) * pitch) / 2; x < g.width + pitch; x += pitch) {
         const dx = x - from.x;
         const dy = y - from.y;
         const size = spreadAt(Math.hypot(dx, dy) / far, Math.atan2(dy, dx), spread) * SPREAD.dot * pitch;
-        if (size < 0.3) continue;
-        context.moveTo(x + size, y);
-        context.arc(x, y, size, 0, Math.PI * 2);
+        if (size >= 0.3) dots.dot(x, y, size);
       }
     }
-    context.fill();
   };
 
   /** The sky of the next place, with the bright edge that goes in front of it. */
@@ -963,45 +1144,48 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
   const drawFlashes = (g: Geometry): void => {
     if (figure !== 'name' || options.still || travel < 1) return;
     const pixel = Math.max(1, Math.round(unit(g) * 1.4));
-    const boxes = quietBoxes(g);
     for (const star of flashing) {
-      const arms = glintAt(star.key, clock);
+      const arms = glintAt(star, clock);
       if (arms === 0) continue;
-      const x = Math.round(star.x + star.pushX);
-      const y = Math.round(star.y + star.pushY);
-      if (roomAt(x, y, boxes) < 1) continue;
-      context.fillStyle = colour[star.ink === 'blue' ? 'pale' : star.ink];
-      context.fillRect(x - arms * pixel, y, (arms * 2 + 1) * pixel, pixel);
-      context.fillRect(x, y - arms * pixel, pixel, (arms * 2 + 1) * pixel);
+      const { x, y } = whereIs(star);
+      const [left, top] = [Math.round(x), Math.round(y)];
+      if (roomAt(left, top) < 1) continue;
+      const ink = PASSES[stars.pass[star] ?? 0] ?? 'paper';
+      context.fillStyle = colour[ink === 'blue' ? 'pale' : ink];
+      context.fillRect(left - arms * pixel, top, (arms * 2 + 1) * pixel, pixel);
+      context.fillRect(left, top - arms * pixel, pixel, (arms * 2 + 1) * pixel);
     }
   };
+
+  /** Where a star is on the screen, push and all. */
+  const whereIs = (star: number): Point => ({ x: (stars.x[star] ?? 0) + (stars.pushX[star] ?? 0), y: (stars.y[star] ?? 0) + (stars.pushY[star] ?? 0) });
 
   const drawWords = (): void => {
     if (camera.words < 0.02) return;
     context.textBaseline = 'middle';
     context.textAlign = 'left';
     context.fillStyle = colour.paper;
-    for (const star of stars) {
-      if (star.words === null) continue;
-      const { text, px } = star.words;
-      const x = star.x + star.pushX;
-      const y = star.y + star.pushY;
-      context.globalAlpha = camera.words * (1 - camera.his * 0.5) * isIn(star.words);
+    for (const [star, words] of said) {
+      const { text, px } = words;
+      const { x, y } = whereIs(star);
+      context.globalAlpha = camera.words * (1 - camera.his * 0.5) * isIn(words);
       context.font = `500 ${px.toFixed(1)}px ${MONO}`;
       context.fillText(text, x + (LAMP.radius + LAMP.gap) * px, y);
       context.beginPath();
-      context.arc(x, y, LAMP.radius * px * isIn(star.words), 0, Math.PI * 2);
+      context.arc(x, y, LAMP.radius * px * isIn(words), 0, Math.PI * 2);
       context.fill();
     }
     context.globalAlpha = 1;
   };
 
+  /** Until she shows him which one is his, it is one more dot. */
+  const isHisLit = (): boolean => camera.his > 0;
+
   const drawHisLight = (g: Geometry): void => {
-    if (hisStar === null) return;
-    const x = hisStar.x + hisStar.pushX;
-    const y = hisStar.y + hisStar.pushY;
-    const size = hisStar.drawnSize + camera.his * 5;
-    context.fillStyle = camera.his > 0 ? colour.orange : colour[hisStar.ink];
+    if (hisStar < 0 || !isHisLit()) return;
+    const { x, y } = whereIs(hisStar);
+    const size = (stars.drawn[hisStar] ?? 0) + camera.his * 5;
+    context.fillStyle = colour.orange;
     context.beginPath();
     context.arc(x, y, size, 0, Math.PI * 2);
     context.fill();
@@ -1043,14 +1227,24 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     context.fill();
   };
 
+  /** Something is up that is not a dot. */
+  const isWriting = (): boolean => figure === 'name' || lights.isUp() || camera.words > 0 || isHisLit() || drops.length > 0;
+  // It may be a canvas that another sky has left something on.
+  let wasWriting = true;
+
   const draw = (g: Geometry): void => {
-    const scale = canvas.width / g.width;
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    context.clearRect(0, 0, g.width, g.height);
+    quietEdges = Float64Array.from(quietBoxes(g).flatMap(({ left, top, width, height }) => [left, top, left + width, top + height]));
+    dots.begin(g.width, g.height);
     drawTide(g);
-    drawDots(g);
-    drawHand(g, context, false);
+    drawDots(g, dots);
+    drawHand(dots, false);
+    dots.end();
     drawInFront(g);
+    const writes = isWriting();
+    // On its own canvas, what is written has to be wiped by itself. An empty one is left alone: it is as big as the screen.
+    if (dots !== byHand && (writes || wasWriting)) byHand.begin(g.width, g.height);
+    wasWriting = writes;
+    if (!writes) return;
     drawFlashes(g);
     const around = aroundTheName(g);
     if (around !== null) lights.draw(around);
@@ -1069,7 +1263,7 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       name,
       room,
       scale: unit(g),
-      place: (orbit) => ringPlace(orbit, g, room, 0),
+      place: (orbit) => ringPlace(orbit, g, room),
       isClear: (box) => {
         if (box.left < EDGE_OF_LIGHTS || box.left + box.width > g.width - EDGE_OF_LIGHTS || box.top < EDGE_OF_LIGHTS || box.top + box.height > g.height) return false;
         return ![name, ...quiet, ...inFront].some((other) => touch(box, other, LIGHT_GAP, g.name.ring.air));
@@ -1083,7 +1277,7 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     if (geometry === null || print === undefined || figure !== 'name') return;
     const around = aroundTheName(geometry);
     if (around === null) return;
-    const free = stars.filter((star) => !star.far && dotOf(star, print) === undefined).map(({ orbit }) => ({ orbit, at: around.place(orbit) }));
+    const free = stars.orbits.slice(stars.near + print.dots.length).map((orbit) => ({ orbit, at: around.place(orbit) }));
     const nearest = (near: Point, taken: ReadonlySet<Orbit>): Orbit | null => {
       let best: Orbit | null = null;
       let least = Infinity;
@@ -1103,6 +1297,13 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
 
   const frame = (_time: number, deltaMs: number): void => {
     if (geometry === null) return;
+    if (leaving !== null) {
+      if (!leaving.isPageDrawn) {
+        leaving.isPageDrawn = true;
+        return;
+      }
+      leave();
+    }
     const dt = Math.min(MAX_STEP, deltaMs / 1000);
     const alive = !options.still && isPressRunning();
     if (!alive && !isBusy()) return;
@@ -1135,24 +1336,24 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
 
   /** Every star trades places with the one that is best placed for where it has to go. Nobody sees it: they are all alike. */
   const tradePlaces = (g: Geometry, before: Play | null): void => {
-    const near = stars.slice(firstNear());
-    const from = { x: new Float32Array(near.length), y: new Float32Array(near.length) };
-    const to = { x: new Float32Array(near.length), y: new Float32Array(near.length) };
-    const seenNow = new Uint8Array(near.length);
-    const willBeSeen = new Uint8Array(near.length);
-    const tied = new Uint8Array(near.length);
+    aim(g);
+    const { count, near, x, y, pushX, pushY, drawn, toX, toY, toSize } = stars;
+    const many = count - near;
+    const from = { x: new Float32Array(many), y: new Float32Array(many) };
+    const to = { x: new Float32Array(toX.subarray(near)), y: new Float32Array(toY.subarray(near)) };
+    const seenNow = new Uint8Array(many);
+    const willBeSeen = new Uint8Array(many);
+    const tied = new Uint8Array(many);
     // Up close, the ones that say something or point at his light are themselves.
     const isUpClose = closeness !== 'far' || camera.words > 0.02 || camera.arrow > 0;
-    near.forEach((star, index) => {
-      from.x[index] = star.x + star.pushX;
-      from.y[index] = star.y + star.pushY;
-      seenNow[index] = star.drawnSize > SEEN_SIZE ? 1 : 0;
-      tied[index] = star === hisStar || (isUpClose && (star.words !== null || star.arrow !== null)) ? 1 : 0;
-      aim(star, g);
-      to.x[index] = target.x;
-      to.y[index] = target.y;
-      willBeSeen[index] = target.size > SEEN_SIZE ? 1 : 0;
-    });
+    for (let index = 0; index < many; index += 1) {
+      const star = near + index;
+      from.x[index] = (x[star] ?? 0) + (pushX[star] ?? 0);
+      from.y[index] = (y[star] ?? 0) + (pushY[star] ?? 0);
+      seenNow[index] = (drawn[star] ?? 0) > SEEN_SIZE ? 1 : 0;
+      willBeSeen[index] = (toSize[star] ?? 0) > SEEN_SIZE ? 1 : 0;
+      tied[index] = star === hisStar || (isUpClose && (said.has(star) || inLine.has(star))) ? 1 : 0;
+    }
     const after = acting?.play ?? null;
     const both = before === null || after === null ? null : { before, after };
     const shared = both?.after.shares.flatMap((share) => {
@@ -1160,68 +1361,63 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       return same === undefined ? [] : [{ before: same, after: share }];
     });
     const home = both === null ? null : { before: { x: both.before.homeX, y: both.before.homeY }, after: { x: both.after.homeX, y: both.after.homeY } };
-    swap(near, trade({ from, to, seen: seenNow, willBeSeen, tied, shared: shared ?? [], home }));
-    setTheWave(near, to.x, to.y, after ?? before, after === null);
+    swap(trade({ from, to, seen: seenNow, willBeSeen, tied, shared: shared ?? [], home }));
+    setTheWave(after ?? before, after === null);
   };
 
-  /** Each star takes over from the one it was given. They go round in rings, and the last of a ring gets what the first one had. */
-  const swap = (near: readonly Star[], given: Int32Array): void => {
-    const isDone = new Uint8Array(near.length);
-    near.forEach((first, start) => {
-      if (isDone[start] === 1 || given[start] === start) return;
-      const { x, y, drawnSize, ink, onTop, paceX, paceY, pushX, pushY, speedX, speedY } = first;
-      let star = first;
-      let at = start;
-      for (;;) {
-        isDone[at] = 1;
-        at = given[at] ?? start;
-        const next = near[at];
-        if (at === start || next === undefined) break;
-        takeOver(star, next);
-        star = next;
-      }
-      takeOver(star, { x, y, drawnSize, ink, onTop, paceX, paceY, pushX, pushY, speedX, speedY });
-    });
+  /** Each star takes over from the one it was given: where it is, how it looks and how it was moving. */
+  const swap = (given: Int32Array): void => {
+    const { near, x, y, wasX, wasY, drawn, pass, pushX, pushY, speedX, speedY } = stars;
+    for (const list of [x, y, wasX, wasY, drawn, pass, pushX, pushY, speedX, speedY]) {
+      const had = list.slice(near);
+      for (let index = 0; index < given.length; index += 1) list[near + index] = had[given[index] ?? index] ?? 0;
+    }
   };
 
   /**
    * The change goes through the drawing like a wave. One that forms starts where he is and gets to the rest. One that ends
    * opens where words are about to be, or starts at its edges and he is the last to go.
    */
-  const setTheWave = (near: readonly Star[], toX: Float32Array, toY: Float32Array, play: Play | null, isEnding: boolean): void => {
-    const opening = isEnding && wasDrawn ? whereWordsGo(near) : null;
-    const { x, y } = opening === null ? middleOf(near, isEnding, toX, toY, play) : { x: 0, y: 0 };
-    const away = Float32Array.from(near, (star, index) => {
-      if (opening !== null) return outside(opening, star.x, star.y);
-      const [dx, dy] = isEnding ? [star.x - x, star.y - y] : [(toX[index] ?? 0) - x, (toY[index] ?? 0) - y];
-      return Math.sqrt(dx * dx + dy * dy);
-    });
+  const setTheWave = (play: Play | null, isEnding: boolean): void => {
+    const { count, near, x, y, toX, toY, delay, waits } = stars;
+    const [inX, inY] = isEnding ? [x, y] : [toX, toY];
+    const opening = isEnding && wasDrawn ? whereWordsGo() : null;
+    const middle = opening === null ? middleOf(inX, inY, play) : { x: 0, y: 0 };
+    const away = new Float32Array(count - near);
+    for (let index = 0; index < away.length; index += 1) {
+      const atX = inX[near + index] ?? 0;
+      const atY = inY[near + index] ?? 0;
+      away[index] = opening === null ? Math.sqrt((atX - middle.x) ** 2 + (atY - middle.y) ** 2) : outside(opening, atX, atY);
+    }
     const inOrder = away.slice().sort();
     const nearest = opening === null ? 0 : (inOrder[0] ?? 0);
     const farthest = Math.max(nearest + 1, inOrder[Math.floor(away.length * WAVE_REACH)] ?? 1);
-    near.forEach((star, index) => {
+    for (let index = 0; index < away.length; index += 1) {
       const share = Math.min(1, ((away[index] ?? 0) - nearest) / (farthest - nearest));
       const wave = opening !== null ? share * OPENING_SHARE : (isEnding ? 1 - share : share) * WAVE_SHARE;
-      star.waits = wave + star.delay * (1 - WAVE_SHARE);
-    });
+      waits[near + index] = wave + (delay[near + index] ?? 0) * (1 - WAVE_SHARE);
+    }
   };
 
   /** Where he is in a drawing, or the middle of it if he is not there. */
-  const middleOf = (near: readonly Star[], isEnding: boolean, toX: Float32Array, toY: Float32Array, play: Play | null): Point => {
-    const his = play?.shares.find(({ id }) => id === 'him.torso') ?? { first: 0, count: near.length };
+  const middleOf = (inX: Float64Array, inY: Float64Array, play: Play | null): Point => {
+    const { count, near } = stars;
+    const his = play?.shares.find(({ id }) => id === 'him.torso') ?? { first: 0, count: count - near };
     let [x, y] = [0, 0];
-    for (let index = his.first; index < his.first + his.count; index += 1) {
-      x += isEnding ? (near[index]?.x ?? 0) : (toX[index] ?? 0);
-      y += isEnding ? (near[index]?.y ?? 0) : (toY[index] ?? 0);
+    for (let star = near + his.first; star < near + his.first + his.count; star += 1) {
+      x += inX[star] ?? 0;
+      y += inY[star] ?? 0;
     }
     return { x: x / Math.max(1, his.count), y: y / Math.max(1, his.count) };
   };
 
   /** The place for words with the most stars in it, if there is one that a drawing is in the way of. */
-  const whereWordsGo = (near: readonly Star[]): Box | null => {
+  const whereWordsGo = (): Box | null => {
+    const { count, near, x, y, drawn } = stars;
     let [found, most]: [Box | null, number] = [null, IN_THE_WAY];
     for (const box of quiet) {
-      const inside = near.reduce((sum, star) => sum + (star.drawnSize > SEEN_SIZE && outside(box, star.x, star.y) < 0 ? 1 : 0), 0);
+      let inside = 0;
+      for (let star = near; star < count; star += 1) if ((drawn[star] ?? 0) > SEEN_SIZE && outside(box, x[star] ?? 0, y[star] ?? 0) < 0) inside += 1;
       if (inside > most) [found, most] = [box, inside];
     }
     return found;
@@ -1238,20 +1434,30 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       tradePlaces(geometry, before);
     }
     isRelighting = relights;
-    for (const star of stars) {
-      star.fromX = star.x;
-      star.fromY = star.y;
-      star.fromSize = star.drawnSize;
-      star.fromInk = star.ink;
-      star.wasOnTop = star.onTop;
-      star.isRelit = relights && star.drawnSize <= SEEN_SIZE;
-      if (relights) star.waits = star.isRelit ? DARK.relight + hash(star.key + 0.37) * (1 - DARK.relight) : star.delay * DARK.leave;
-      const keeps = Math.min(1, MOMENTUM.most / Math.max(1, Math.hypot(star.paceX, star.paceY)));
-      star.goesX = star.paceX * keeps;
-      star.goesY = star.paceY * keeps;
+    const { count, x, y, wasX, wasY, drawn, pass, fromX, fromY, fromSize, fromPass, goesX, goesY, delay, waits, isRelit } = stars;
+    fromX.set(x);
+    fromY.set(y);
+    fromSize.set(drawn);
+    fromPass.set(pass);
+    for (let star = 0; star < count; star += 1) {
+      const isOut = relights && (drawn[star] ?? 0) <= SEEN_SIZE;
+      isRelit[star] = isOut ? 1 : 0;
+      if (relights) waits[star] = isOut ? DARK.relight + hash(star + 0.37) * (1 - DARK.relight) : (delay[star] ?? 0) * DARK.leave;
+      const paceX = lasted === 0 ? 0 : ((x[star] ?? 0) - (wasX[star] ?? 0)) / lasted;
+      const paceY = lasted === 0 ? 0 : ((y[star] ?? 0) - (wasY[star] ?? 0)) / lasted;
+      const keeps = Math.min(1, MOMENTUM.most / Math.max(1, Math.sqrt(paceX * paceX + paceY * paceY)));
+      goesX[star] = paceX * keeps;
+      goesY[star] = paceY * keeps;
     }
     travel = options.still ? 1 : 0;
     dirty = true;
+  };
+
+  /** Whoever is about to set off does it now. */
+  const leave = (): void => {
+    const waiting = leaving;
+    leaving = null;
+    waiting?.go();
   };
 
   const easeCamera = (to: Partial<typeof camera>, duration: number, ease = 'power2.inOut'): void => {
@@ -1262,7 +1468,7 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
 
   /** Lets the told lines in, one after another. Whoever asked for less motion gets them all. */
   const tellWords = (): void => {
-    const all = stars.reduce((latest, { words }) => Math.max(latest, words?.from ?? 0), 0) + TELLING.fade;
+    const all = Math.max(0, ...Array.from(said.values(), ({ from }) => from)) + TELLING.fade;
     gsap.killTweensOf(camera, 'told');
     camera.told = options.still ? all : 0;
     if (!options.still) gsap.to(camera, { told: all, duration: all, ease: 'none' });
@@ -1288,14 +1494,17 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
 
   return {
     resize(next) {
+      leave();
       const isFirst = geometry === null;
       geometry = next;
       const dpr = Math.min(MAX_DPR, devicePixelRatio || 1);
       const across = Math.round(next.width * dpr);
       const down = Math.round(next.height * dpr);
-      // Setting the size wipes the canvas and asks for its memory again, even when it is the same.
-      if (canvas.width !== across) canvas.width = across;
-      if (canvas.height !== down) canvas.height = down;
+      for (const one of dots === byHand || canvases.dots === undefined ? [canvas] : [canvas, canvases.dots]) {
+        // Setting the size wipes the canvas and asks for its memory again, even when it is the same.
+        if (one.width !== across) one.width = across;
+        if (one.height !== down) one.height = down;
+      }
       if (isFirst) populate(Math.round(Math.min(STARS.max, Math.max(STARS.min, (next.width * next.height) / STARS.pixelsEach))));
       if (closeness !== 'far') {
         handOutWords(next);
@@ -1308,27 +1517,31 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
     },
     move(next, stays) {
       if (geometry === null) return;
+      leave();
       geometry = next;
       makeRoomForTheName();
       if (stays) setOff();
     },
     spin: () => spin,
-    dotsPerFigure: () => Math.floor(stars.length * FIGURE_SHARE),
-    dotsForTheName: () => Math.floor(stars.length * FIGURE_SHARE * NAME_SHARE),
+    dotsPerFigure: () => Math.floor(stars.count * FIGURE_SHARE),
+    dotsForTheName: () => Math.floor(stars.count * FIGURE_SHARE * NAME_SHARE),
     stage(picture, play) {
       plays.set(picture, play);
       if (figure !== picture || acting !== null) return;
+      leave();
       acting = { play, began: clock };
       setOff();
     },
     learn(name, print) {
-      prints.set(name, print);
+      prints.set(name, listed(print));
       if (name === 'name') {
         nameInk = extentOf(print.dots);
         makeRoomForTheName();
         settleLights(true);
       }
-      if (figure === name) setOff();
+      if (figure !== name) return;
+      leave();
+      setOff();
     },
     lights(common, own) {
       lights.say(common, own);
@@ -1366,13 +1579,15 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       easeCamera({ dark: 1 }, DARK.falls, 'power2.in');
     },
     show(nextFigure, nextCloseness, lines) {
+      leave();
       if (nextFigure !== figure) {
         const before = acting?.play ?? null;
         const wasFace = isFace();
         const relights = nextFigure === 'name' && camera.dark > 0;
         if (relights) {
           gsap.killTweensOf(camera, 'dark');
-          for (const star of stars) if (!isActing(star)) star.drawnSize = 0;
+          stars.drawn.fill(0, 0, stars.near);
+          stars.drawn.fill(0, stars.near + acts());
           camera.dark = 0;
         } else if (camera.dark > 0) {
           easeCamera({ dark: 0 }, DARK.falls);
@@ -1382,7 +1597,13 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
         acting = play === undefined ? null : { play, began: clock };
         lights.open(figure === 'name');
         settleLights(true);
-        setOff(before, relights, wasFace);
+        const go = (): void => setOff(before, relights, wasFace);
+        if (options.still) go();
+        else {
+          // The page changes with the line too, and there is no room for both in one frame. They set off in the next.
+          leaving = { isPageDrawn: false, go };
+          travel = 0;
+        }
       }
       if (nextCloseness === closeness) return;
       if (closeness === 'far') {
@@ -1449,15 +1670,17 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       lights.pointAt({ x, y });
       dirty = true;
       if (options.still) return;
-      for (const star of stars) {
-        const dx = star.x - x;
-        const dy = star.y - y;
+      const { count, x: atX, y: atY, speedX, speedY } = stars;
+      for (let star = 0; star < count; star += 1) {
+        const dx = (atX[star] ?? 0) - x;
+        const dy = (atY[star] ?? 0) - y;
         const distance = Math.hypot(dx, dy);
         if (distance > PUSH.tapReach || distance < 0.5) continue;
         const speed = (1 - distance / PUSH.tapReach) ** 2 * strength;
-        star.speedX += (dx / distance) * speed;
-        star.speedY += (dy / distance) * speed;
+        speedX[star] = (speedX[star] ?? 0) + (dx / distance) * speed;
+        speedY[star] = (speedY[star] ?? 0) + (dy / distance) * speed;
       }
+      arePushed = true;
     },
     pointAt(point) {
       pointer = options.still ? null : point;
@@ -1466,6 +1689,7 @@ export function createSky(canvas: HTMLCanvasElement, options: { readonly still: 
       dirty = true;
     },
     dispose() {
+      canvases.dots?.removeEventListener('webglcontextlost', loseTheCard);
       if (over !== null) over.canvas.width = 0;
       gsap.ticker.remove(frame);
       gsap.killTweensOf(camera);

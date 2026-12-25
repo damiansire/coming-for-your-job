@@ -22,6 +22,8 @@ export interface Voice {
   /** Sounds a clip, each phrase in its turn. onStart runs when it is really heard, and neither runs if another line took over meanwhile. */
   say(clip: Clip, pace: Pace, on: { readonly start: () => void; readonly end: () => void }): void;
   hush(): void;
+  /** Gets the sound going. It holds the page for a moment, so it is better done before anything has to move. */
+  wake(): void;
   /** Fetches a clip ahead of its tap. */
   warm(clip: Clip): void;
   /** One key of the machine that writes the lines. Silent until the browser lets the page sound. */
@@ -163,6 +165,7 @@ export function createVoice(): Voice {
       });
     },
     hush,
+    wake,
     warm(clip) {
       fetched(clip).catch((error: unknown) => console.error(error));
     },

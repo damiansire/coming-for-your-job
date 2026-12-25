@@ -1,4 +1,4 @@
-// Only the tests in this folder touch Node, and only for these. Installing @types/node instead would retype
+// Only tests touch Node, and only for these. Installing @types/node instead would retype
 // setTimeout for every browser module, whose timers are numbers.
 declare module 'node:fs' {
   export function readFileSync(path: URL): Uint8Array;

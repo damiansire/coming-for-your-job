@@ -36,6 +36,7 @@ import { createWishForm } from './wish-form';
 
 const stage = byId('stage', HTMLElement);
 const canvas = byId('sky', HTMLCanvasElement);
+const dotsCanvas = byId('sky-dots', HTMLCanvasElement);
 const over = byId('sky-over', HTMLCanvasElement);
 /** What is written on his phone before he sends it. */
 const draft = byId('draft', HTMLElement);
@@ -1226,12 +1227,14 @@ function inkOf({ dots, pitch }: Print): Box {
 type FaceName = keyof typeof FACES;
 const isFaceName = (figure: Figure): figure is FaceName => figure in FACES;
 
-/** What each frame can spare for what is coming, in milliseconds. */
-const SPARE_MS = 5;
+/** What each frame can spare for what is coming, in milliseconds. Next to nothing, if it is not about to be seen. */
+const SPARE_MS = { soon: 5, later: 1 } as const;
+/** It is about to be seen when there are this many lines left. */
+const SOON = 2;
 /** Does something long a little on every frame, so nothing on the screen waits for it. */
-async function meanwhile<T>(work: Iterator<void, T>): Promise<T> {
+async function meanwhile<T>(work: Iterator<void, T>, isUrgent: () => boolean): Promise<T> {
   for (;;) {
-    const until = performance.now() + SPARE_MS;
+    const until = performance.now() + (isUrgent() ? SPARE_MS.soon : SPARE_MS.later);
     do {
       const step = work.next();
       if (step.done === true) return step.value;
@@ -1249,18 +1252,26 @@ const picturesOf = ({ phrases }: Beat): readonly Picture[] => phrases?.flatMap((
 async function learnTheTalk(handle: SkyHandle): Promise<void> {
   const head = find(world, '.g-head', SVGGElement);
   const dots = handle.dotsPerFigure();
-  const waiting = new Map<Picture | FaceName, readonly number[]>([[COVER, [SILENCE]]]);
+  // A face is read from the page in one go, longer than a frame. That goes on the first screen, where nothing moves much.
+  const waiting = new Map<Picture | FaceName, readonly number[]>([
+    [COVER, [SILENCE]],
+    ['face', [SILENCE]],
+    ['bitter', [SILENCE]],
+    ['smile', [SILENCE]]
+  ]);
   TALK.forEach((beat, line) => {
     const figure = figureOf(beat);
     for (const one of [...picturesOf(beat), ...(isFaceName(figure) ? [figure] : [])]) waiting.set(one, [...(waiting.get(one) ?? []), line]);
   });
   const linesTo = (lines: readonly number[]): number => (lines.find((line) => line >= at) ?? Infinity) - at;
+  // One the talk has already left behind may be holding up the one it needs now.
+  const isUrgent = (lines: readonly number[]): boolean => at === SILENCE || [lines, ...waiting.values()].some((some) => linesTo(some) <= SOON);
   while (waiting.size > 0) {
-    const [next] = [...waiting].sort(([, one], [, other]) => linesTo(one) - linesTo(other))[0] ?? [];
-    if (next === undefined) return;
+    const [next, lines] = [...waiting].sort(([, one], [, other]) => linesTo(one) - linesTo(other))[0] ?? [];
+    if (next === undefined || lines === undefined) return;
     waiting.delete(next);
     if (!isFaceName(next)) {
-      handle.stage(next, await meanwhile(rehearse(STAGED[next], dots)));
+      handle.stage(next, await meanwhile(rehearse(STAGED[next], dots), () => isUrgent(lines)));
       continue;
     }
     const print = await printFace(head, FACES[next], dots);
@@ -1321,7 +1332,7 @@ onMotionBranch((branch) => {
   still = branch.still;
   attachAllOperators({ still: branch.still, fine: branch.fine });
   him = operatorFor('cover');
-  const handle = createSky(canvas, { still: branch.still, over });
+  const handle = createSky({ sky: canvas, dots: dotsCanvas, over }, { still: branch.still });
   sky = handle;
   lay();
   // Once GSAP is done with this branch. What starts inside of it is undone when a phone is turned, and he would go back to his
@@ -1345,6 +1356,8 @@ stage.addEventListener('click', (event) => {
   sky?.push(x, y, 620);
   play();
 });
+// The tap itself comes a moment later, and what it asks for has to move at once.
+stage.addEventListener('pointerdown', () => voice.wake(), { once: true });
 stage.addEventListener('pointermove', (event) => {
   if (event.pointerType === 'mouse') sky?.pointAt(onStage(event));
 });

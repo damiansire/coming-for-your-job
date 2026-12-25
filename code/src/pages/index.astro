@@ -65,6 +65,8 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
   <body>
     <Halftone />
     <main class="stage" id="stage" data-sky="galaxy" data-shape="wide" data-night data-at-once={address.isForSharing ? '' : undefined}>
+      <!-- The dots, which the graphics card paints, and over them what is written. -->
+      <canvas class="sky" id="sky-dots" width="0" height="0" aria-hidden="true"></canvas>
       <canvas class="sky" id="sky" aria-hidden="true"></canvas>
 
       <!-- How much of the talk has gone by, for whoever wants to know how much is left. Only while they talk. -->

@@ -436,7 +436,7 @@ function hidden(width: number, height: number): CanvasRenderingContext2D {
 }
 
 /** How far each cell is from one of something else, in cells. There is nothing in the ones at the edge: see FORM_EDGE. */
-function depths(top: Uint8Array, across: number, down: number): Float32Array {
+function* depths(top: Uint8Array, across: number, down: number): Generator<void, Float32Array> {
   const deep = new Float32Array(across * down).fill(1e6);
   const sweep = (from: number, until: number, step: 1 | -1): void => {
     const [beside, above, corner, other] = [-step, -step * across, -step * (across + 1), -step * (across - 1)];
@@ -451,12 +451,15 @@ function depths(top: Uint8Array, across: number, down: number): Float32Array {
   };
   // There, and back.
   sweep(across, across * (down - 1), 1);
+  yield;
   sweep(across * (down - 1) - 1, across - 1, -1);
   return deep;
 }
 
+const UNREAD: Reading = { left: 0, up: 0, across: 0, down: 0, scale: 1, top: new Uint8Array(0), deep: new Float32Array(0), pieces: [], area: 0 };
 const readings = new WeakMap<Form, Reading>();
-function read(form: Form): Reading {
+/** Little by little, for the same reason as the whole scene: see rehearse. */
+function* read(form: Form): Generator<void, Reading> {
   const known = readings.get(form);
   if (known !== undefined) return known;
   const { box } = form;
@@ -467,12 +470,12 @@ function read(form: Form): Reading {
   const down = Math.ceil(height * scale);
   const context = hidden(across, down);
   const top = new Uint8Array(across * down);
-  const paths = form.pieces.map(({ d }) => new Path2D(d));
-  const boxes = paths.map((path, piece) => {
+  const boxes: { readonly x: number; readonly y: number; readonly wide: number; readonly tall: number }[] = [];
+  for (const [piece, { d }] of form.pieces.entries()) {
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, across, down);
     context.setTransform(scale, 0, 0, scale, -left * scale, -up * scale);
-    context.fill(path);
+    context.fill(new Path2D(d));
     const { data } = context.getImageData(0, 0, across, down);
     let [x0, y0, x1, y1] = [across, down, 0, 0];
     for (let at = 0; at < top.length; at += 1) {
@@ -485,9 +488,10 @@ function read(form: Form): Reading {
       y0 = Math.min(y0, y);
       y1 = Math.max(y1, y);
     }
-    return { x: left + (x0 + x1) / 2 / scale, y: up + (y0 + y1) / 2 / scale, wide: Math.max(1, (x1 - x0) / 2 / scale), tall: Math.max(1, (y1 - y0) / 2 / scale) };
-  });
-  const areas = new Float32Array(paths.length + 1);
+    boxes.push({ x: left + (x0 + x1) / 2 / scale, y: up + (y0 + y1) / 2 / scale, wide: Math.max(1, (x1 - x0) / 2 / scale), tall: Math.max(1, (y1 - y0) / 2 / scale) });
+    yield;
+  }
+  const areas = new Float32Array(boxes.length + 1);
   for (const piece of top) areas[piece] = (areas[piece] ?? 0) + 1 / (scale * scale);
   const pieces = boxes.map((box, piece) => ({ ...box, area: areas[piece + 1] ?? 0 }));
   const reading: Reading = {
@@ -497,7 +501,7 @@ function read(form: Form): Reading {
     down,
     scale,
     top,
-    deep: depths(top, across, down).map((far) => far / scale),
+    deep: (yield* depths(top, across, down)).map((far) => far / scale),
     pieces,
     area: pieces.reduce((sum, { area }) => sum + area, 0)
   };
@@ -541,7 +545,9 @@ interface RibbonPart extends Filled {
 }
 interface FormPart extends Filled {
   readonly form: Form;
-  readonly reading: Reading;
+  reading: Reading;
+  /** How much bigger than its own units its area gets to be. */
+  most: number;
   matrix: Matrix;
   /** Of each star: where it is, its piece, and which way the drawing faces there. */
   places: Float32Array;
@@ -563,6 +569,22 @@ const seedOf = (id: string): number => Array.from(id).reduce((sum, letter, index
 
 const inkIndex = Object.fromEntries(INKS.map((ink, index) => [ink, index])) as Readonly<Record<Ink, number>>;
 const isDark = (ink: Ink): boolean => ink === 'over' || ink === 'blue';
+
+/** What tells one star from another, the same in every scene. */
+interface Luck {
+  readonly chance: Float32Array;
+  readonly other: Float32Array;
+  /** Like chance, but whatever share of the stars is taken with it, they are all over the part and not in heaps. */
+  readonly even: Float32Array;
+}
+let luck: Luck = { chance: new Float32Array(0), other: new Float32Array(0), even: new Float32Array(0) };
+/** For this many stars or more. */
+function luckOf(stars: number): Luck {
+  if (luck.chance.length >= stars) return luck;
+  const each = (roll: (star: number) => number): Float32Array => new Float32Array(stars).map((_, star) => roll(star));
+  luck = { chance: each((star) => hash(star + 0.37)), other: each((star) => hash(star + 0.83)), even: each((star) => (star * EVEN) % 1) };
+  return luck;
+}
 
 /**
  * Gives a scene its stars, as many as these, and keeps them in their parts whatever happens. It takes longer than a frame
@@ -650,7 +672,7 @@ export function* rehearse(scene: Scene, stars: number): Generator<void, Play> {
       if (isThere(state)) cover(part.mark, laid, make.close === true ? 0 : gap);
     },
     form(id, form, place, state = {}) {
-      const part = known(forms, id, () => ({ ...filled(id, form.fine), form, reading: read(form), matrix: STILL, places: new Float32Array(0), piece: new Uint8Array(0), facing: new Float32Array(0) }));
+      const part = known(forms, id, () => ({ ...filled(id, form.fine), form, reading: UNREAD, most: 0, matrix: STILL, places: new Float32Array(0), piece: new Uint8Array(0), facing: new Float32Array(0) }));
       const matrix = times(camera, matrixOf(place));
       const grown = Math.abs(matrix.a * matrix.d - matrix.b * matrix.c);
       part.matrix = matrix;
@@ -658,7 +680,7 @@ export function* rehearse(scene: Scene, stars: number): Generator<void, Play> {
       part.now = part.reading.area * grown;
       if (isLooking) {
         part.anchor ??= { x: matrix.e, y: matrix.f };
-        part.area = Math.max(part.area, part.now);
+        part.most = Math.max(part.most, grown);
         return;
       }
       if (!isThere(state) || grown < 1e-4) return;
@@ -733,6 +755,10 @@ export function* rehearse(scene: Scene, stars: number): Generator<void, Play> {
     yield;
   }
   isLooking = false;
+  for (const part of forms.values()) {
+    part.reading = yield* read(part.form);
+    part.area = part.reading.area * part.most;
+  }
   const fills = [...ribbons.values(), ...forms.values()];
   const single = [...lines.values(), ...specks.values()];
   const parts = [...fills, ...single];
@@ -755,10 +781,7 @@ export function* rehearse(scene: Scene, stars: number): Generator<void, Play> {
   const ink = new Uint8Array(count);
   const homeX = new Float32Array(count);
   const homeY = new Float32Array(count);
-  const chance = Float32Array.from({ length: count }, (_, star) => hash(star + 0.37));
-  const other = Float32Array.from({ length: count }, (_, star) => hash(star + 0.83));
-  // Like chance, but whatever share of the stars is taken with it, they are all over the part and not in heaps.
-  const even = Float32Array.from({ length: count }, (_, star) => (star * EVEN) % 1);
+  const { chance, other, even } = luckOf(count);
   for (const { first, count: own, anchor } of parts) {
     x.fill(anchor?.x ?? SCENE.width / 2, first, first + own);
     y.fill(anchor?.y ?? SCENE.height / 2, first, first + own);
@@ -1059,5 +1082,8 @@ export function* rehearse(scene: Scene, stars: number): Generator<void, Play> {
 
   const shares = parts.map(({ id, first, count: own }): Share => ({ id, first, count: own }));
   const over = single[0]?.first ?? count;
+  // It begins in the middle of everything else that changes with the line, so its first moment is drawn by then.
+  yield;
+  at(0);
   return { scene, count, shares, over, x, y, size, ink, homeX, homeY, at };
 }
