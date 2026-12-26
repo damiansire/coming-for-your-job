@@ -100,7 +100,6 @@ const vanishing: Scene = {
   lasts: 4.2,
   told: 2.7,
   best: 1.75,
-  heard: [cue(0.85, 'stars', { level: 1.3 })],
   draw(pen, t) {
     const size = 1.3;
     const takes = settle(t, 0, 0.55, 0.8);

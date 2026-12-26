@@ -1,19 +1,15 @@
-// What is heard where there is no picture: her stars changing places, the wind on the way to somewhere, the lights that say
-// something and the last screen. What happens in a picture is written in the picture (theatre/).
+// What is heard where there is no picture: the wind on the way to somewhere, the lights that say something and the last
+// screen. What happens in a picture is written in the picture (theatre/). Her stars change places in silence: it happens on
+// almost every line, and a sound that comes back that often wears out.
 
 import type { Beat } from '../../content/galaxy-talk';
 import type { Point } from './shapes';
 import { cue, cues, type Cue, type Heard } from './theatre/heard';
 
-/** Her stars make something, and go back to being her. */
-export const FORMS: Heard = { sound: 'stars' };
-export const MELTS: Heard = { sound: 'stars', level: 0.6, rate: 0.86 };
 export const GUST: Heard = { sound: 'gust' };
 /** The storm goes on behind the words. */
 export const BREEZE: Heard = { sound: 'gust', level: 0.55, rate: 0.84 };
 export const HOP: Heard = { sound: 'whoosh', take: 2, level: 0.6 };
-/** He comes apart into dots. */
-export const UNDRAWN: Heard = { sound: 'stars', rate: 1.12 };
 export const SIP: Heard = { sound: 'sip' };
 /** "That one rings a bell." And it does. */
 export const HIS_STAR: Heard = { sound: 'idea' };
@@ -59,4 +55,4 @@ export function heardAround({ gesture, place, sky }: Beat): readonly Heard[] {
   ];
 }
 /** What is heard in any of them. */
-export const ALWAYS: readonly Heard[] = [FORMS, { sound: 'wind', take: 0 }];
+export const ALWAYS: readonly Heard[] = [{ sound: 'wind', take: 0 }];
