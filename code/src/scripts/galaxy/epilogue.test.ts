@@ -5,7 +5,7 @@ import type { Point } from './shapes';
 const KEYS = Array.from({ length: 4000 }, (_, key) => key);
 const ROOM: Room = { x: 800, y: 220, rx: 640, ry: 126 };
 
-describe('the name set in stars', () => {
+describe('the question set in stars', () => {
   it('is always set the same way', () => {
     expect(KEYS.map(grainOf)).toEqual(KEYS.map(grainOf));
   });
@@ -106,7 +106,7 @@ describe('the flight of a new star', () => {
     expect(end.y).toBeCloseTo(80);
   });
 
-  it('never crosses the name', () => {
+  it('never crosses the question', () => {
     expect(Math.min(...way.map(({ reach }) => reach))).toBeGreaterThan(1);
   });
 
@@ -122,7 +122,7 @@ describe('the flight of a new star', () => {
     for (const { x } of low) expect(x).toBeGreaterThan(label.right);
   });
 
-  it('goes round the name even when its place is right over the line', () => {
+  it('goes round the question even when its place is right over the line', () => {
     const near: Polar = { angle: from.angle + 0.3, reach: 1.2 };
     expect(flightAt(1, from, near, 1.25).angle - from.angle).toBeCloseTo(Math.PI * 2 + 0.3);
   });

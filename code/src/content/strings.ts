@@ -2,6 +2,8 @@
 // the self-hosted subsets are cut from them. fonts.test.ts fails when a string here has a character
 // the downloaded file lacks, so a new heading cannot fall back silently.
 
+import type { Lang } from './galaxy-talk';
+
 export const LINKS = {
   linkedin: 'https://www.linkedin.com/in/damiansire/',
   feedback: 'https://github.com/damiansire/coming-for-your-job/issues',
@@ -13,11 +15,11 @@ export const LINKS = {
   youtube: 'https://www.youtube.com/@DamianSireDesarrollo'
 } as const;
 
-/** His name as the stars set it, in the display face. */
-export const DISPLAY = {
-  nameFirst: 'DAMIÁN',
-  nameLast: 'SIRE'
-} as const;
+/** The last thing the stars write, in the display face. */
+export const DISPLAY: Readonly<Record<Lang, string>> = {
+  en: 'AND YOU?',
+  es: '¿Y VOS?'
+};
 
 const uniqueChars = (text: string): string => Array.from(new Set(text)).sort().join('');
 

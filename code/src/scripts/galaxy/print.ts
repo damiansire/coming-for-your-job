@@ -1,4 +1,4 @@
-// Turns a drawing into dots: his head, read from the same SVG that stands on the planet, and his name in the display face.
+// Turns a drawing into dots: his head, read from the same SVG that stands on the planet, and a line of the display face.
 // Both are drawn once on a small hidden canvas and read back cell by cell, like a halftone screen. What he tells is not
 // printed but acted out: see theatre.
 
@@ -145,22 +145,19 @@ export async function printFace(head: SVGGElement, expression: Expression, dots:
   return screen(context, dots);
 }
 
-const NAME_SIZE = 220;
-const NAME_LEADING = 0.94;
+const LETTER_SIZE = 220;
 
-/** Lines of the display face in dots. Wait for the font before calling. */
-export function printName(lines: readonly string[], fontFamily: string, dots: number): Print {
-  const font = `400 ${NAME_SIZE}px ${fontFamily}`;
+/** A line of the display face in dots. Wait for the font before calling. */
+export function printLine(line: string, fontFamily: string, dots: number): Print {
+  const font = `400 ${LETTER_SIZE}px ${fontFamily}`;
   const ruler = hiddenCanvas(8, 8);
   ruler.font = font;
-  const width = Math.max(...lines.map((line) => ruler.measureText(line).width));
-  // Room above the first line for the accent.
-  const height = NAME_SIZE * (NAME_LEADING * lines.length + 0.16);
-  const context = hiddenCanvas(width, height);
+  // Room under the line for what goes below it, like the ¿.
+  const context = hiddenCanvas(ruler.measureText(line).width, LETTER_SIZE * 1.16);
   context.font = font;
   context.fillStyle = 'rgb(243, 236, 221)';
   context.textBaseline = 'alphabetic';
   context.textAlign = 'center';
-  lines.forEach((line, index) => context.fillText(line, context.canvas.width / 2, NAME_SIZE * (NAME_LEADING * (index + 1) + 0.06)));
+  context.fillText(line, context.canvas.width / 2, LETTER_SIZE * 0.92);
   return screen(context, dots);
 }

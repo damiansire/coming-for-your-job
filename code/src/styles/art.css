@@ -47,8 +47,8 @@
 }
 .op-slot[data-grabbing] .op-hit { cursor: grabbing; }
 
-/* His hair and trousers are the same ink as the name, so carried over the letters they would vanish. Same
-   answer as the accent in flight: a paper edge, only while he is off the floor. */
+/* His hair and trousers are nearly as dark as the night, so carried over the sky they would vanish: a paper edge, only
+   while he is off the floor. */
 .op-edge {
   fill: none;
   stroke: var(--paper);

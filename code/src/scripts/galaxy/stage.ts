@@ -20,7 +20,7 @@ import type { Polar, Standing } from './epilogue';
 import type { Start } from './lights';
 import { TALK_VIEW, type Point, type View } from './shapes';
 import { createSky, CURTAIN_SECONDS, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle } from './sky';
-import { printFace, printName, type Expression, type Print } from './print';
+import { printFace, printLine, type Expression, type Print } from './print';
 import { ALWAYS, BREEZE, GUST, heardAround, HIS_STAR, HOP, LEAVES, lit, RISES, SETTLES, SIP, windForce } from './score';
 import { dipUnder, extentOf, fitBeside, slideAside, type Frame, type Lane } from './room';
 import { createSameFinger } from './same-finger';
@@ -91,7 +91,7 @@ const SQUAT = 740;
 const WIDEST = 2;
 /** Nearly every phone: once there is something to do with a star, it reaches down to his balloon. */
 const SQUEEZED = 880;
-/** Shorter than this, the top of the galaxy is out of sight on the last screen and fewer lights fit around the name. */
+/** Shorter than this, the top of the galaxy is out of sight on the last screen and fewer lights fit around the question. */
 const TINY = 600;
 /** Past this many letters his balloon would climb into the drawing on a phone, so it is set smaller. */
 const LONG_LINE = 112;
@@ -160,7 +160,7 @@ function figureOf(beat: Beat): Figure {
     case 'face':
     case 'bitter':
     case 'smile':
-    case 'name':
+    case 'question':
       return beat.sky;
     default: {
       const unknown: never = beat.sky;
@@ -211,18 +211,18 @@ const turn = createTurn(
 
 /** What a light leaves over and under what it says. On a small screen that much would leave it no place to say anything. */
 const AIR = { usual: 10, small: 4 } as const;
-/** Flatter than while they talk, as if we had stepped back: a horizon with the name in the middle of it. */
+/** Flatter than while they talk, as if we had stepped back: a horizon with the question in the middle of it. */
 const HORIZON: View = { tilt: 0.24, lean: -0.1 };
-/** Turns around the name, clockwise from its right, and how far out. The first ones are for what others look forward to. */
+/** Turns around the question, clockwise from its right, and how far out. The first ones are for what others look forward to. */
 const lightsAt = (...places: readonly (readonly [number, number])[]): readonly Polar[] => places.map(([turn, reach]) => ({ angle: turn * Math.PI * 2, reach }));
 const LIGHTS_BESIDE = lightsAt([0.472, 1.18], [0.555, 1.36], [0.617, 1.18], [0.683, 1.42], [0.75, 1.24], [0.811, 1.44], [0.875, 1.22]);
-/** A phone on its side only has room to read over the name, so two of them wait at the end of it and leave that to the visitor's. */
+/** A phone on its side only has room to read over the question, so two of them wait at the end of it and leave that to the visitor's. */
 const LIGHTS_FLAT = lightsAt([0.472, 1.18], [0.58, 1.3], [0.7, 1.2], [0.83, 1.2]);
-/** On a tall screen the sides of the galaxy fall outside, so they go over the name and then under it. */
+/** On a tall screen the sides of the galaxy fall outside, so they go over the question and then under it. */
 const LIGHTS_ABOVE = lightsAt([0.597, 1.3], [0.665, 1.12], [0.728, 1.36], [0.79, 1.14], [0.855, 1.32], [0.917, 1.16], [0.18, 1.2]);
-/** On a short one there is no room to read anything over the name but the first ones, so they go down its side to under it. */
+/** On a short one there is no room to read anything over the question but the first ones, so they go down its side to under it. */
 const LIGHTS_ABOUT = lightsAt([0.728, 1.3], [0.665, 1.12], [0.58, 1.22], [0.34, 1.22], [0.26, 1.24], [0.18, 1.2]);
-/** And on the smallest, two of the others and the best place for what is left there: under the name, where a whole line fits. */
+/** And on the smallest, two of the others and the best place for what is left there: under the question, where a whole line fits. */
 const LIGHTS_FEW = lightsAt([0.665, 1.12], [0.34, 1.22], [0.18, 1.2], [0.58, 1.22]);
 
 /** Where his feet are, from the top of the box he is drawn in. */
@@ -233,8 +233,8 @@ const HALF_OF_HIM = 0.34;
 const PALM_ROOM = { aside: 0.25, under: 0.24 } as const;
 /** What is written leaves before the galaxy moves. */
 const LINES_LEAVE_SECONDS = 0.3;
-/** On the last screen the stars set the name first. Until then they may be where the rest is about to be written. */
-const NAME_FIRST_SECONDS = 2.2;
+/** On the last screen the stars set the question first. Until then they may be where the rest is about to be written. */
+const QUESTION_FIRST_SECONDS = 2.2;
 
 /** From the tip of the arrow to his light, so its ring has room to open. */
 const ARROW_GAP = 46;
@@ -327,8 +327,8 @@ function layout(): Geometry {
     const isShort = height < SHORT;
     const across = isShort ? width : Math.min(width, height * WIDEST);
     const along = (share: number): number => (width - across) / 2 + across * share;
-    const nameWidth = isShort ? width * 0.5 : Math.min(width * 0.64, height * 1.36);
-    const ring: Ring = { radius: Math.min(nameWidth * 0.71, height * 0.94), view: HORIZON, room: { x: 1.12, y: 2.1 }, lights: isShort ? LIGHTS_FLAT : LIGHTS_BESIDE, air: isShort ? AIR.small : AIR.usual };
+    const questionWidth = isShort ? width * 0.5 : Math.min(width * 0.64, height * 1.36);
+    const ring: Ring = { radius: Math.min(questionWidth * 0.71, height * 0.94), view: HORIZON, room: { x: 1.12, y: 2.1 }, lights: isShort ? LIGHTS_FLAT : LIGHTS_BESIDE, air: isShort ? AIR.small : AIR.usual };
     const radius = Math.min(width * 0.4, height * 0.82);
     const heart = { x: along(0.39), y: height * 0.46 };
     // On a phone on its side his balloon and what she says leave less room under it, so it goes up a little.
@@ -339,8 +339,8 @@ function layout(): Geometry {
       heart,
       radius,
       face: { at: { x: along(0.465), y: height * 0.44 }, height: height * 0.72 },
-      // A phone on its side has no room above his balloon, so the name stays to the left of it.
-      name: { at: isShort ? { x: width * 0.36, y: height * 0.2 } : { x: width * 0.5, y: height * 0.25 }, width: nameWidth, ring },
+      // A phone on its side has no room above his balloon, so the question stays to the left of it.
+      question: { at: isShort ? { x: width * 0.36, y: height * 0.2 } : { x: width * 0.5, y: height * 0.25 }, width: questionWidth, height: height * 0.18, ring },
       scene: at === SILENCE ? frameOfThePhone(width, height, along) : { at: { x: along(0.34), y: height * (height < SHORT ? 0.48 : 0.45) }, height: Math.min(height * (height < SHORT ? 0.6 : 0.72), (width * 0.58 * SCENE.height) / SCENE.width) },
       his,
       arrow: { tip: { x: his.x - ARROW_GAP, y: his.y }, towards: { x: 1, y: 0 }, length: radius * 0.42 }
@@ -354,9 +354,10 @@ function layout(): Geometry {
     heart: { x: width * 0.5, y: height * 0.36 },
     radius: Math.min(width * 0.64, height * 0.36),
     face: { at: { x: width * 0.5, y: height * (isSquat ? 0.265 : 0.31) }, height: Math.min(height * (isSquat ? 0.3 : 0.34), width * 0.86) },
-    name: {
+    question: {
       at: { x: width * 0.5, y: height * (isSquat ? 0.19 : 0.225) },
       width: width * (isSquat ? 0.68 : 0.72),
+      height: height * 0.14,
       ring: { radius: width * (isSquat ? 0.54 : 0.6), view: TALK_VIEW, room: { x: 1.16, y: isSquat ? 1.7 : 1.9 }, lights: height < TINY ? LIGHTS_FEW : isSquat ? LIGHTS_ABOUT : LIGHTS_ABOVE, air: height < TINY ? AIR.small : AIR.usual }
     },
     scene: at === SILENCE ? frameOfThePhone(width, height, (share) => width * share) : { at: { x: width * 0.5, y: height * (isSquat ? 0.285 : 0.33) }, height: Math.min(height * 0.4, (width * 0.92 * SCENE.height) / SCENE.width) },
@@ -370,7 +371,6 @@ function lay(): void {
   carrier.relay();
   const { width, height } = layout();
   const shape = shapeOf(width, height);
-  const turned = stage.dataset['shape'] !== shape;
   stage.dataset['shape'] = shape;
   stage.toggleAttribute('data-squat', shape === 'tall' && height < SQUAT);
   stage.toggleAttribute('data-squeezed', shape === 'tall' && height < SQUEEZED);
@@ -388,7 +388,6 @@ function lay(): void {
   stage.style.setProperty('--face-left', `${face.at.x - face.height * 0.46}px`);
   placed = geometry;
   sky?.resize(geometry);
-  if (turned && sky !== null) learnTheName(sky).catch((error: unknown) => console.error(error));
   voyage.relay();
   makeRoom();
 }
@@ -445,7 +444,7 @@ function keysPlace({ width, height, scene }: Geometry): Point {
   return { x: Math.round(left) + half.width, y: height - half.height };
 }
 
-let isNameComing = false;
+let isQuestionComing = false;
 
 /** The galaxy's words go around her heart, however many they are, or right under his balloon if it would cover any of them. */
 function centreTheLine(): void {
@@ -494,7 +493,7 @@ function makeRoom(): void {
   // While they carry him there is nothing to read, and the stars are all around him. In her hand they are too.
   const readable = voyage.isUnderWay() ? [] : Array.from(stage.querySelectorAll(stage.hasAttribute('data-talking') ? '[data-quiet]:not([data-aside])' : '[data-quiet]:not(:disabled)'));
   const printed = readable
-    .filter((node) => (!isNameComing || !after.contains(node)) && (node !== figure || PLACES[whereNow()].stance.held === 0))
+    .filter((node) => (!isQuestionComing || !after.contains(node)) && (node !== figure || PLACES[whereNow()].stance.held === 0))
     .map((node) => ({ box: node.getBoundingClientRect(), goesWithHim: hisPlace.contains(node) }))
     .filter(({ box }) => box.width > 0)
     .map(({ box, goesWithHim }) => onStageBox(box, goesWithHim ? ahead : undefined));
@@ -721,7 +720,7 @@ function act(beat: Beat): void {
   const geometry = measure();
   const box = stage.getBoundingClientRect();
   const look = beat.sky === 'mine' && shown === 'galaxy' ? geometry.his : shown === 'galaxy' ? geometry.heart : stage.dataset['picture'] === undefined ? geometry.face.at : geometry.scene.at;
-  if (beat.sky === 'name') him.lookAtViewer();
+  if (beat.sky === 'question') him.lookAtViewer();
   else him.lookAtClient(box.left + look.x, box.top + look.y);
 
   if (still) {
@@ -827,7 +826,7 @@ function sipTheMate(): void {
 
 /** Once he has said that it is your turn there is nothing left for him to do but look at the sky. */
 function lookUp(): void {
-  const { x, y } = measure().name.at;
+  const { x, y } = measure().question.at;
   const box = stage.getBoundingClientRect();
   him?.lookAtClient(box.left + x, box.top + y, LOOK_UP_SECONDS);
 }
@@ -1028,7 +1027,7 @@ function warmNext(): void {
 function settle(): void {
   voyage.stop();
   sounds.blow(0);
-  isNameComing = false;
+  isQuestionComing = false;
   gsap.killTweensOf([galaxyLine, hisLine]);
   gsap.set([galaxyLine, hisLine], { clearProps: 'opacity,transform' });
   voice.hush();
@@ -1114,12 +1113,12 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
     if (how === 'live') finger.startsAt(performance.now() + (still ? LAST_SCREEN_REST_MS : 0));
     wishForm.greet(how === 'live');
     showTheLights();
-    isNameComing = how === 'live' && !still;
-    if (isNameComing) {
+    isQuestionComing = how === 'live' && !still;
+    if (isQuestionComing) {
       hearLater(RISES);
       cues.push(
-        gsap.delayedCall(NAME_FIRST_SECONDS, () => {
-          isNameComing = false;
+        gsap.delayedCall(QUESTION_FIRST_SECONDS, () => {
+          isQuestionComing = false;
           makeRoom();
         })
       );
@@ -1362,10 +1361,9 @@ function followTheVoice(): void {
   openMouth(talker === 'him' && !still ? level : 0);
 }
 
-async function learnTheName(handle: SkyHandle): Promise<void> {
-  await document.fonts.load('400 220px "Dela Gothic One"', DISPLAY.nameFirst);
-  const lines = stage.dataset['shape'] === 'wide' ? [`${DISPLAY.nameFirst} ${DISPLAY.nameLast}`] : [DISPLAY.nameFirst, DISPLAY.nameLast];
-  handle.learn('name', printName(lines, '"Dela Gothic One"', handle.dotsForTheName()));
+async function learnTheQuestion(handle: SkyHandle): Promise<void> {
+  await document.fonts.load('400 220px "Dela Gothic One"', DISPLAY[lang]);
+  handle.learn('question', printLine(DISPLAY[lang], '"Dela Gothic One"', handle.dotsForTheQuestion()));
 }
 
 /** Where a printed face has ink, with half a dot around it. */
@@ -1504,7 +1502,7 @@ onMotionBranch((branch) => {
   // Once GSAP is done with this branch. What starts inside of it is undone when a phone is turned, and he would go back to his
   // planet every time.
   queueMicrotask(restate);
-  Promise.all([learnTheName(handle), learnTheTalk(handle)]).catch((error: unknown) => console.error(error));
+  Promise.all([learnTheQuestion(handle), learnTheTalk(handle)]).catch((error: unknown) => console.error(error));
   return () => {
     settle();
     stopDawning();
@@ -1564,6 +1562,7 @@ stage.addEventListener(
 );
 langKey.addEventListener('click', () => {
   lang = lang === 'en' ? 'es' : 'en';
+  if (sky !== null) learnTheQuestion(sky).catch((error: unknown) => console.error(error));
   if (!voyage.isUnderWay()) {
     restate();
     return;
