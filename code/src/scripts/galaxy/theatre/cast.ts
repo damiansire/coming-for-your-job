@@ -42,6 +42,8 @@ export const HER: Look = { hair: 'long', hairCloth: ORANGE, shirt: CANARY, legs:
 export const BOY: Look = { hair: 'tuft', hairCloth: DARK, shirt: ORANGE, legs: DARK, shoes: PAPER, sleeve: 0.4, head: 1.24 };
 export const GIRL: Look = { hair: 'pigtails', hairCloth: ORANGE, shirt: PALE, legs: SKIN, shoes: CANARY, sleeve: 0.4, head: 1.24, skirt: 0.8 };
 export const MASTER: Look = { hair: 'old', hairCloth: PAPER, shirt: ORANGE, legs: DARK, shoes: DARK, sleeve: 0.8 };
+/** His mom. */
+export const MOM: Look = { hair: 'bun', hairCloth: PALE, shirt: RED, legs: DARK, shoes: CANARY, sleeve: 0.6 };
 /** Who used to sit next to him, whoever animates, and whoever used to ask him how much longer. */
 export const COWORKER: Look = { hair: 'short', hairCloth: ORANGE, shirt: RED, legs: DARK, shoes: PAPER, sleeve: 0.5 };
 export const ANIMATOR: Look = { hair: 'bun', hairCloth: ORANGE, shirt: CANARY, legs: DARK, shoes: PAPER, sleeve: 0.5 };
