@@ -1,7 +1,7 @@
 // The turn of the talk: he asks for things the way somebody used to ask him, and his chair grows while he does.
 
 import type { Point } from '../shapes';
-import { ANIMATOR, blink, body, CANARY, COWORKER, DARK, HIM, MANAGER, ORANGE, PALE, PAPER, RED, SKIN, type Look, type Stance } from './cast';
+import { ANIMATOR, blink, body, breath, CANARY, COWORKER, DARK, HIM, MANAGER, ORANGE, PALE, PAPER, RED, SKIN, STANDING, type Look, type Stance } from './cast';
 import { behind, chair, DESK_Y, floor, FLOOR, office, seatedAt, sitting } from './desk';
 import { standing } from './gait';
 import { cue, cues, every } from './heard';
@@ -350,6 +350,166 @@ const laughing: Scene = {
   }
 };
 
+// ---------- She used to draw it. Now it gets to her already drawn, and she mends it ----------
+
+/** When the first one is on her desk, how long she has with each, how long it takes to come down, when she starts to rub, and until when they come. */
+const MENDS = { first: 1.35, each: 2.3, falls: 0.5, rubs: 0.45, last: 10.5 } as const;
+const MENDED: Point = { x: 274, y: 224 };
+const CRUMBS = { all: 110, before: 34, each: 17 } as const;
+
+const mending: Scene = {
+  lasts: MENDS.last,
+  told: 4.6,
+  best: 1.75,
+  heard: [...cues(every(MENDS.each, MENDS.first, MENDS.last), 'page', { level: 0.7 }), ...cues(every(MENDS.each, MENDS.first + MENDS.rubs, MENDS.last), 'rub', { level: 0.8 })],
+  draw(pen, t) {
+    const [seat, beside] = [402, 562];
+    // The one she laughed with goes, and so does what they laughed at. Her desk stays.
+    const alone = ease(t, 0.15, 0.95);
+    const closer = ease(t, 0.8, 1.9);
+    pen.view({ at: { x: mix(330, 318, closer), y: mix(220, 226, closer) }, zoom: mix(1, 1.08, closer) });
+    pen.light({ at: { x: 300, y: -30 }, reach: 560, near: 0.55, rest: 0.34 });
+    floor(pen, 'floor', FLOOR + 6, 380, 300);
+    chair(pen, 'other', beside);
+    const pal = body(
+      pen,
+      'pal',
+      sitting(beside, t, {
+        turn: -0.5,
+        lean: -4,
+        head: { turn: -0.52, nod: 2 },
+        face: { eyes: blink(t, 4), look: { x: -0.8, y: 0.3 }, raise: 0.4, smile: 0.7 },
+        near: { x: beside - 34, y: 306, turn: -20 },
+        far: { x: beside - 50, y: 300, bend: { x: 0.2, y: 1 }, turn: -20 }
+      }),
+      FRIEND,
+      { blown: alone, wind: { x: 70, y: -230 }, loose: 0.7 * alone }
+    );
+    seatedAt(pal, () => undefined);
+    office(pen, seat);
+    // Which sheet it is, and how long it has been there.
+    const sheet = Math.floor((t - MENDS.first + MENDS.falls) / MENDS.each);
+    const since = t - MENDS.first - sheet * MENDS.each;
+    const isThere = sheet >= 0;
+    const up = 1 - ease(since, -MENDS.falls, 0);
+    const high = 1 - ease(since, 0.85, 1.3);
+    const rubs = isThere ? swell(since, MENDS.rubs, MENDS.rubs + 0.4, 1.35) : 0;
+    const at = { x: MENDED.x - up * 120, y: MENDED.y - up * 150, turn: sheet % 2 === 0 ? -4 : 2 };
+    const before = { ...MENDED, turn: sheet % 2 === 0 ? 2 : -4 };
+    // Her hand goes to the ball with the rubber, and stays out of the way of whatever is coming down.
+    const works = isThere ? ease(since, 0.2, MENDS.rubs) * (1 - ease(since, 1.4, 1.7)) : 0;
+    const target = ballOn(MENDED, high);
+    const tip: Point = { x: mix(310, target.x + sway(t, 3.6) * 13 * rubs, works), y: mix(270, target.y - 2, works) };
+    const goes = mix(-6, -12, works);
+    const holds = from(tip, goes, HELD);
+    const turnsBack = through(t, [0, 0.4], [0.5, 1], [0.95, 1], [1.45, 0]);
+    const her = body(
+      pen,
+      'her',
+      sitting(seat, t, {
+        turn: -0.56,
+        lean: mix(12, 3, turnsBack),
+        hunch: mix(0.24, 0.14, turnsBack),
+        head: { turn: mix(-0.56, -0.1, turnsBack), nod: mix(7, 0, turnsBack) - (isThere && sheet > 0 ? 9 * swell(since, -0.6, -0.1, 0.4) : 0), tilt: mix(-3, 5, turnsBack) },
+        face: {
+          eyes: Math.min(blink(t, 5), mix(0.76, 1, turnsBack)),
+          look: { x: mix(-0.8, 0.8, turnsBack), y: mix(0.7, 0.1, turnsBack) },
+          brow: -0.6,
+          raise: 0.4 * turnsBack,
+          smile: through(t, [0, 0.8], [0.5, 0.6], [1.2, -0.35], [3.2, -0.55])
+        },
+        near: { ...holds, bend: { x: 0.3, y: 1 } },
+        far: { x: 322, y: DESK_Y - 13, turn: 10 }
+      }),
+      ANIMATOR
+    );
+    const jumps = Math.abs(sway(t, JUMPS / 2, 0.25));
+    seatedAt(her, () => {
+      ball(pen, 'ball', { x: 214, y: DESK_Y - 30 - jumps * 108 }, 1 - ease(t, 0.3, 0.8), 0, { x: 0.8, y: -0.2 });
+      drawnSheet(pen, 'before', before, 0, sheet > 0 ? 1 : 0);
+      drawnSheet(pen, 'now', at, high, isThere ? clamp((since + MENDS.falls - 0.05) / 0.2) : 0, rubs);
+      // Whoever draws them lets go of each one, and goes for the next.
+      const lifts = !isThere ? 1 : since < 0 ? up : ease(since, 0.12, 0.8);
+      herHand(pen, 'hand', { at: { x: MENDED.x - 94 - lifts * 120, y: MENDED.y - 112 - lifts * 150 }, turn: 42, size: 1.24, curl: [0.2, 0.26, 0.32, 0.38], thumb: mix(0.3, 0.7, lifts), spread: 0.7, arm: [{ x: -90, y: -110 }] }, t, { shown: ease(lifts, 1, 0.8) });
+      // Everything she has rubbed out so far.
+      pen.specks('crumbs', CRUMBS.all, (index) => {
+        if (index > CRUMBS.before + (isThere ? (sheet + ease(since, MENDS.rubs, 1.4)) * CRUMBS.each : 0)) return null;
+        const out = hashed(index + 0.3) + hashed(index + 0.7) - 1;
+        return { x: MENDED.x + 46 + out * 46, y: DESK_Y - 7 - hashed(index) * 15 * (1 - Math.abs(out)), size: 1.5 + hashed(index + 0.5), ink: index % 4 === 0 ? 'orange' : 'red' };
+      });
+      rubber(pen, 'pencil', tip, goes);
+    });
+  }
+};
+
+// ---------- He says what she is to the sky, and it is she who hears it ----------
+
+/** She stops, looks up at him, and goes back to it before he turns around. */
+const HEARS = { from: 0.75, until: 1.35, back: 3.3 } as const;
+
+const insisting: Scene = {
+  lasts: 4.6,
+  told: 2.2,
+  best: 2,
+  draw(pen, t) {
+    pen.light({ at: { x: 470, y: -40 }, reach: 640, near: 0.6, rest: 0.32 });
+    // She is farther back, at the same desk.
+    pen.view({ at: { x: 500, y: 176 }, zoom: 0.66 });
+    const seat = 404;
+    floor(pen, 'behind', FLOOR + 6, 330, 250);
+    office(pen, seat);
+    const hears = ease(t, HEARS.from, HEARS.until) * (1 - ease(t, HEARS.back, HEARS.back + 0.5));
+    const stops = ease(t, 0.55, 0.8) * (1 - ease(t, HEARS.back + 0.4, HEARS.back + 0.6));
+    const target = ballOn(MENDED, 0.6);
+    const tip: Point = { x: mix(target.x + sway(t, 3.6) * 13, 306, stops), y: mix(target.y - 2, 268, stops) };
+    const goes = mix(-12, -6, stops);
+    const her = body(
+      pen,
+      'her',
+      sitting(seat, t, {
+        turn: -0.56,
+        lean: mix(12, 1, hears),
+        hunch: mix(0.24, 0.12, hears),
+        head: { turn: mix(-0.56, 0.42, hears), nod: mix(7, -3, hears), tilt: mix(-3, 4, hears) },
+        face: { eyes: Math.min(blink(t, 5), mix(0.76, 1, hears)), look: { x: mix(-0.8, 0.8, hears), y: mix(0.7, -0.2, hears) }, brow: -0.6, raise: 0.6 * hears, smile: mix(-0.5, -0.1, hears) },
+        near: { ...from(tip, goes, HELD), bend: { x: 0.3, y: 1 } },
+        far: { x: 304, y: DESK_Y - 13, turn: 10 }
+      }),
+      ANIMATOR
+    );
+    seatedAt(her, () => {
+      drawnSheet(pen, 'now', { ...MENDED, turn: -4 }, 0.6, 1, 0.3 * (1 - stops));
+      rubber(pen, 'pencil', tip, goes);
+    });
+    // Him, in front, as he stood when he said what he is.
+    pen.view({});
+    floor(pen, 'floor', FLOOR + 12, 470, 190);
+    const size = 1.34;
+    const proud = settle(t, 0.1, 0.6, 1.6);
+    const turns = ease(t, HEARS.back + 0.55, HEARS.back + 1.15);
+    const chest = breath(t, 0.28);
+    const hips: Point = { x: 470, y: FLOOR + 6 - STANDING * size };
+    const onHip = (side: number): Point => ({ x: hips.x + side * mix(30, 45, proud) * size, y: hips.y - mix(2, 14, proud) * size });
+    body(
+      pen,
+      'him',
+      {
+        at: hips,
+        size,
+        turn: 0.12,
+        lean: -3 * proud,
+        head: { turn: mix(0.34, -0.34, turns), nod: mix(4, mix(-13, 2, turns), proud), tilt: chest * 0.6 },
+        face: { eyes: blink(t, 2) * mix(1, 0.88, proud), look: { x: mix(0.5, -0.8, turns), y: mix(-0.8, 0.2, turns) }, smile: mix(0, 0.6, proud), raise: 0.5 * proud, mouth: 0.4 * Math.max(0, sway(t, 3.1)) * (1 - ease(t, 0.75, 0.95)) },
+        near: { ...onHip(-1), bend: { x: -1, y: 0.1 }, turn: 60 * proud },
+        far: { ...onHip(1), bend: { x: 1, y: 0.1 }, turn: -60 * proud },
+        nearFoot: { x: 445, y: FLOOR - 9 },
+        farFoot: { x: 494, y: FLOOR - 9 }
+      },
+      HIM
+    ).all();
+  }
+};
+
 // ---------- She may have one. Not two ----------
 
 const PURSE: Form = {
@@ -501,4 +661,4 @@ const waiting: Scene = {
   }
 };
 
-export const CHAIR = { hurrying, patting, yawning, keeping, laughing, rationing, waiting };
+export const CHAIR = { hurrying, patting, yawning, keeping, laughing, mending, insisting, rationing, waiting };

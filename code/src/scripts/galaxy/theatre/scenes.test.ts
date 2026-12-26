@@ -111,7 +111,11 @@ describe.each(Object.entries(STAGED) as [Picture, Scene][])('%s', (_, scene) => 
 });
 
 /** The hand is where a ribbon called like its arm ends. What it holds is anywhere along that other one. */
-it.each([['patting', 'sits.arm-near', 'pencil.wood']] as const)('never lets go of what it works with in %s', (picture, arm, held) => {
+it.each([
+  ['patting', 'sits.arm-near', 'pencil.wood'],
+  ['mending', 'her.arm-near', 'pencil.wood'],
+  ['insisting', 'her.arm-near', 'pencil.wood']
+] as const)('never lets go of what it works with in %s', (picture, arm, held) => {
   const apart = Array.from({ length: Math.ceil(STAGED[picture].lasts / FRAME) }, (_, frame) => {
     const marks = notesOf(STAGED[picture], frame * FRAME);
     const [, , , , handX = NaN, handY = NaN] = marks.find(({ id }) => id === arm)?.at ?? [];
