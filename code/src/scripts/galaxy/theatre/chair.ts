@@ -28,7 +28,8 @@ function rubber(pen: Pen, id: string, tip: Point, goes: number): void {
   const on = (along: number): Point => from(tip, goes, along);
   bar(pen, `${id}.rubber`, tip, on(5), 5, RED, {}, { fine: 1.8 });
   bar(pen, `${id}.wood`, on(18), on(80), 4.6, CANARY, {}, { fine: 1.3 });
-  pen.ribbon(`${id}.cone`, [on(80), on(92)], (along) => mix(4.6, 1.2, along), PAPER, {}, { cut: true, pieces: 3, fine: 1.6 });
+  pen.ribbon(`${id}.cone`, [on(80), on(93)], (along) => mix(4.6, 2, along), PAPER, {}, { cut: true, pieces: 3, fine: 1.6 });
+  bar(pen, `${id}.lead`, on(93), on(98), 2.2, DARK, {}, { fine: 1.8 });
   bar(pen, `${id}.tin`, on(5), on(18), 5.8, DARK, {}, { fine: 1.8 });
 }
 
@@ -105,7 +106,7 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
     // She stops while his hand is in the way.
     const stops = ease(t, 0.9, 1.2) * (1 - ease(t, 2.3, 2.7));
     const rubs: Point = { x: mix(sheet.x + sway(t, 3.2) * 12 * works, 318, stops), y: mix(ballOn(sheet, 1).y - 2, 270, stops) };
-    const goes = mix(-24, -12, stops);
+    const goes = mix(-12, -6, stops);
     const who = body(
       pen,
       'sits',
@@ -135,7 +136,7 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
     });
     // The hand that will not stay still, over everything.
     over.farArm();
-    if (!isHis) pen.ribbon('finger', [{ x: over.far.hand.x - 8, y: over.far.hand.y + 1 }, { x: over.far.hand.x - 30, y: over.far.hand.y + 6 }], 4.4, SKIN, { shown: points }, { pieces: 3, fine: 1.4 });
+    if (!isHis) pen.ribbon('finger', [{ x: over.far.hand.x - 8, y: over.far.hand.y + 1 }, { x: over.far.hand.x - 37, y: over.far.hand.y + 8 }], 4.4, SKIN, { shown: points }, { pieces: 3, fine: 1.4 });
     for (const [index, starts] of ASKS.entries()) {
       const life = isHis ? t - starts : -1;
       question(pen, `asks-${index}`, { x: 452 - index * 70, y: 62 - (index % 2) * 9 - clamp(life) * 5 }, 38, clamp(life / 0.28) * (life > 0 ? 1 : 0));
