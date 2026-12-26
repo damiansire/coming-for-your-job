@@ -570,7 +570,7 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
     /* The drawings and not the buttons, which are always where they are touched: a browser goes after what it cannot see. */
     .key svg, .keyboard { animation: comes-up .35s .25s ease-out backwards; }
   }
-  @keyframes comes-up { from { translate: 0 calc(var(--key) * 1.4); } }
+  @keyframes comes-up { from { translate: 0 calc(var(--key) * 1.4 + var(--under)); } }
 
   /* What it says goes over it. Most of the time nothing: an arrow key has no words. */
   .key span {
@@ -637,10 +637,12 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
 
   .after {
     --row: clamp(40px, 5.2svh, 60px);
+    --wide: clamp(400px, 35vw, 860px);
     position: absolute;
     top: 52.5svh;
-    left: 50%;
-    width: clamp(400px, 35vw, 860px);
+    /* In the middle, unless its end would be over him: then as far from him as the edge lets it. */
+    left: max(calc(var(--edge) + var(--wide) / 2), min(50%, calc(100vw - var(--world-right) - var(--him) * .727 - var(--wide) / 2 - 16px)));
+    width: var(--wide);
     display: grid;
     gap: clamp(10px, 2svh, 28px);
     translate: -50% 0;
@@ -734,7 +736,7 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
     .stage[data-squeezed][data-answered] .wish-next { transition-delay: .2s; }
     .wish[data-sent] .wish-star svg { animation: grow-back 1.5s ease-out; }
     /* The stars are coming back on. First the name, and what there is to do comes once it can be read. */
-    .after > *, .stage[data-sky="name"] .closing { animation: come-up .6s ease-out 2.6s backwards; }
+    .after > *, .stage[data-sky="name"] :is(.closing, .links) { animation: come-up .6s ease-out 2.6s backwards; }
     .after > .after-keys { animation-delay: 2.95s; }
     .stage[data-sky="name"] .closing { animation-delay: 3.3s; }
   }

@@ -652,6 +652,11 @@ export function attachOperator(root: HTMLElement, options: OperatorOptions): Ope
 
   const onDragMove = (event: PointerEvent): void => {
     if (grab === null || event.pointerId !== grab.id) return;
+    // The galaxy has him now (index.astro, data-ride), so whoever was holding him lets go.
+    if (root.closest('[data-ride]') !== null) {
+      onDragEnd(event);
+      return;
+    }
     const local = clientToLocal(event.clientX, event.clientY);
     if (local === null) return;
     const dx = local.x - grab.x0;

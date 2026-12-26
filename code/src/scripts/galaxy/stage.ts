@@ -115,6 +115,10 @@ const DRAFT_DELAY_MS = 900;
 const DRAFT_LETTER_MS = 90;
 /** A line starts writing itself after this long even if its voice is still on the way. */
 const VOICE_PATIENCE_SECONDS = 0.7;
+/** A voice that has not ended this long after it should was stopped by the phone, and its end may never come. */
+const VOICE_OVERRUN_SECONDS = 1.5;
+/** With no motion the last screen is all there at once, and whoever is going fast has to see it before they can touch it. */
+const LAST_SCREEN_REST_MS = 900;
 /** The silence after a line, before somebody answers it. With no voice to have followed, there is more to finish reading. */
 const GAP_MS = { voiced: 1000, silent: 1500 } as const;
 /** What he was telling melts back into her before she says a word. It comes out of the silence, so the talk is as long. */
@@ -140,6 +144,8 @@ const RISING_GAP = 5;
 const ANSWER_SECONDS = 1.4;
 /** While she says that she is drawing him, he is only his dots: from this share of the line on, how fast they come apart, and how long they stay. */
 const UNDRAWN = { from: 0.5, seconds: 0.45, stays: 1.15, whole: 0.76, least: 0.33 } as const;
+/** The browser needs about this long to start sounding after the first touch, in seconds. */
+const SOUND_STARTS_AFTER = 0.15;
 /** His star rings once he has said that it does. */
 const RINGS_AFTER = 0.05;
 /** Her voice is a wave, and in her hand he feels it: when it gets to him, and how much, next to a gust. */
@@ -413,14 +419,15 @@ function followTheDrawing({ scene: { at: middle, height } }: Geometry): void {
 }
 
 /** A new line may come with a balloon of another width. If what the stars draw has to make room for it, they go there. */
-function reframe(figure: Figure): void {
+function reframe(figure: Figure, again = false): void {
   const drawn = isFaceName(figure) ? 'face' : isPicture(figure) ? 'scene' : null;
   if (drawn === null) return;
   const geometry = measure();
   if (placed !== null && isSameFrame(geometry[drawn], placed[drawn])) return;
   placed = geometry;
   followTheDrawing(geometry);
-  sky?.move(geometry, figure === shown);
+  // Not if it is about to start again: setting off once is enough.
+  sky?.move(geometry, figure === shown && !again);
 }
 
 /**
@@ -520,17 +527,17 @@ const isPicture = (figure: Figure): figure is Picture => figure in STAGED;
 /** How long it takes for the stars to come and for everything they act out in a picture to have happened. */
 const actMs = (picture: Picture): number => (CURTAIN_SECONDS + STAGED[picture].told) * 1000;
 
-function turnInto(figure: Figure, closeness: Closeness): void {
-  reframe(figure);
+function turnInto(figure: Figure, closeness: Closeness, again = false): void {
+  reframe(figure, again);
   // One that was already up goes on from where it is, and so does what it sounds like.
-  if (figure !== shown) {
+  if (figure !== shown || again) {
     shownAt = performance.now();
     sounds.fade();
     hear(figure === 'galaxy' ? MELTS : FORMS);
   }
   shown = figure;
   makeRoom();
-  sky?.show(figure, closeness, WRITTEN[lang]);
+  sky?.show(figure, closeness, WRITTEN[lang], again);
 }
 
 function wordsOf(sentence: string): readonly (HTMLElement | string)[] {
@@ -864,11 +871,18 @@ function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
   if (beat.waiting !== null) makeThemWait(beat.waiting);
 }
 
+/** The key that goes on stays down until the line ends, and whoever does not see it is told. */
+function holdForward(isDown: boolean): void {
+  steps.toggleAttribute('data-hurried', isDown);
+  if (isDown) forwardKey.setAttribute('aria-disabled', 'true');
+  else forwardKey.removeAttribute('aria-disabled');
+}
+
 /** She takes her time, and the key that goes on says what he would. It does not hurry her. */
 function makeThemWait(wait: Waiting): void {
   waiting = wait;
   steps.dataset['waiting'] = '';
-  delete steps.dataset['hurried'];
+  holdForward(false);
   sayOnTheKey(wait.ask[lang]);
 }
 
@@ -895,6 +909,9 @@ let answered: gsap.core.Tween | null = null;
 function answerThem(wait: Waiting): void {
   const text = wait.answer[lang];
   const clip = clipOf(lang, 'galaxy', text);
+  // Asked for at the very end, his next line would cut her short.
+  const left = silence === null ? 0 : silence.startTime() - gsap.globalTimeline.time();
+  if (clip !== null && left * 1000 < clip.ms) return;
   heard.textContent = text;
   steps.dataset['answered'] = '';
   sayOnTheKey(text);
@@ -918,7 +935,8 @@ function speak(line: HTMLElement, beat: Beat): void {
   const clip = clipOf(lang, beat.who, text);
   const pace = paceOf(beat);
   const letters = lettersOf(line);
-  if (!still) reveal(letters, false);
+  // Still, all of it: what was being typed when the motion was turned off has letters to come.
+  reveal(letters, still);
 
   let begun = false;
   let written = false;
@@ -926,7 +944,10 @@ function speak(line: HTMLElement, beat: Beat): void {
   const startedAt = performance.now();
   let patience: gsap.core.Tween | null = null;
   const settleIfDone = (): void => {
-    if (written && said) goOn(beat, performance.now() - startedAt, clip !== null);
+    if (!written || !said) return;
+    // Its voice may never come, and he was held for it.
+    stopTalking?.();
+    goOn(beat, performance.now() - startedAt, clip !== null);
   };
   const begin = (): void => {
     if (begun) return;
@@ -962,6 +983,14 @@ function speak(line: HTMLElement, beat: Beat): void {
     begin();
   });
   talker = beat.who;
+  let isOver = false;
+  const over = (): void => {
+    if (isOver) return;
+    isOver = true;
+    stopTalking?.();
+    said = true;
+    settleIfDone();
+  };
   voice.say(clip, pace, {
     start: () => {
       // It may come late, when the line was already given up for silent.
@@ -970,12 +999,17 @@ function speak(line: HTMLElement, beat: Beat): void {
       stopWaiting();
       turn.resume();
       begin();
+      // After the rest of the cues, which are what the line waits for.
+      cues.push(
+        gsap.delayedCall(pace.ms / 1000 + VOICE_OVERRUN_SECONDS, () => {
+          if (isOver) return;
+          // What is left of it would be heard when the sound comes back, over something else.
+          voice.hush();
+          over();
+        })
+      );
     },
-    end: () => {
-      stopTalking?.();
-      said = true;
-      settleIfDone();
-    }
+    end: over
   });
 }
 
@@ -1009,7 +1043,7 @@ function settle(): void {
   show(unheardLine, null);
   onward?.kill();
   turn.begin();
-  delete steps.dataset['hurried'];
+  holdForward(false);
   delete stage.dataset['picture'];
   delete stage.dataset['answered'];
 }
@@ -1030,6 +1064,9 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   const beat = TALK[index];
   const melts = beat !== undefined && meltsBefore(beat);
   settle();
+  const from = at;
+  // The next line may go on with the picture that is up. For any other, and for this one again, it starts over.
+  const goesOn = index === from + 1;
   at = index;
   if (beat !== undefined) countMilestone(beatMilestone(place, index));
   if (index === ENDING) countMilestone(endMilestone(place));
@@ -1067,7 +1104,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   holdOutTheMate(index);
   if (beat === undefined) {
     stage.dataset['picture'] = COVER;
-    turnInto(COVER, 'far');
+    turnInto(COVER, 'far', from !== SILENCE);
     heard.textContent = toSend();
     const letters = lettersOf(draft);
     // The address made to be shared (content/addresses.ts) has it written from the start.
@@ -1078,7 +1115,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
     return;
   }
   if (index === ENDING) {
-    if (how === 'live') finger.startsAt(performance.now());
+    if (how === 'live') finger.startsAt(performance.now() + (still ? LAST_SCREEN_REST_MS : 0));
     wishForm.greet(how === 'live');
     showTheLights();
     isNameComing = how === 'live' && !still;
@@ -1094,9 +1131,9 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   }
   const picture = (how === 'quiet' ? beat.phrases?.at(-1) : beat.phrases?.[0])?.picture ?? null;
   if (picture !== null) stage.dataset['picture'] = picture;
-  isOverTheSame = picture !== null && picture === shown;
+  isOverTheSame = goesOn && picture !== null && picture === shown;
   // A picture is always seen from afar: close up, every star it borrows would bring its words along.
-  turnInto(picture ?? figureOf(beat), picture === null ? closenessOf(beat) : 'far');
+  turnInto(picture ?? figureOf(beat), picture === null ? closenessOf(beat) : 'far', picture !== null && !goesOn);
   sky?.frighten(beat.fear);
   if (how === 'quiet') {
     reveal([...lettersOf(galaxyLine), ...lettersOf(hisLine)], true);
@@ -1223,6 +1260,8 @@ const play = (): void => {
   if (at !== SILENCE) return;
   countMilestone(playMilestone(place));
   say(firstLine());
+  // The sound takes a moment to get going, and the first stars would come in silence.
+  if (voice.mix() === null) hearLater([{ at: SOUND_STARTS_AFTER, ...FORMS }]);
 };
 /** The talk takes over six minutes. While working on it, ?line=26 starts there. The build leaves this out. */
 function firstLine(): number {
@@ -1236,10 +1275,13 @@ const restate = (): void => {
   say(at, at === SILENCE || at === ENDING ? 'quiet' : 'live');
 };
 const goBack = (): void => {
-  if (voyage.isUnderWay()) voyage.turnBack(() => say(at));
-  else if (at > 0) say(at - 1);
+  if (voyage.isUnderWay()) {
+    holdForward(false);
+    voyage.turnBack(() => say(at));
+  } else if (at > 0) say(at - 1);
 };
 const goHome = (): void => {
+  holdForward(false);
   if (voyage.isUnderWay()) voyage.turnBack(() => say(SILENCE));
   else say(SILENCE);
 };
@@ -1259,7 +1301,7 @@ const goForward = (): void => {
     answerThem(waiting);
     return;
   }
-  steps.dataset['hurried'] = '';
+  holdForward(true);
   if (voyage.isUnderWay()) voyage.hurry();
   else turn.hurry();
 };
@@ -1299,7 +1341,7 @@ function takeHimUp(): void {
   const form = byId('wish', HTMLElement).getBoundingClientRect();
   const said = hisLine.getBoundingClientRect();
   // Where his balloon gives way (data-squeezed) there is nothing over him to touch.
-  const isUnderTheForm = !stage.hasAttribute('data-squeezed') && said.left < form.right && form.left < said.right;
+  const isUnderTheForm = !stage.hasAttribute('data-squeezed') && said.top > form.top && said.left < form.right && form.left < said.right;
   const height = Math.max(0, Math.min(MOVED.height * unit, isUnderTheForm ? said.top - form.bottom - RISING_GAP : Infinity));
   him?.kick({ rot: -46, head: 120, armFar: -170, armNear: 130, cap: 130 });
   him?.float(height / unit, MOVED.seconds);
@@ -1345,15 +1387,17 @@ const isFaceName = (figure: Figure): figure is FaceName => figure in FACES;
 const SPARE_MS = { soon: 5, later: 1 } as const;
 /** It is about to be seen when there are this many lines left. */
 const SOON = 2;
-/** Does something long a little on every frame, so nothing on the screen waits for it. */
-async function meanwhile<T>(work: Iterator<void, T>, isUrgent: () => boolean): Promise<T> {
+/** Does something long a little on every frame, so nothing on the screen waits for it. Null when nobody wants it any more. */
+async function meanwhile<T>(work: Iterator<void, T>, isUrgent: () => boolean, isWanted: () => boolean): Promise<T | null> {
   for (;;) {
+    if (!isWanted()) return null;
     const until = performance.now() + (isUrgent() ? SPARE_MS.soon : SPARE_MS.later);
     do {
       const step = work.next();
       if (step.done === true) return step.value;
     } while (performance.now() < until);
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    // The clock that goes on in a hidden tab (core/unseen.ts). The browser's own frames stop there.
+    await new Promise<void>((resolve) => gsap.ticker.add(() => resolve(), true));
   }
 }
 
@@ -1380,15 +1424,20 @@ async function learnTheTalk(handle: SkyHandle): Promise<void> {
   const linesTo = (lines: readonly number[]): number => (lines.find((line) => line >= at) ?? Infinity) - at;
   // One the talk has already left behind may be holding up the one it needs now.
   const isUrgent = (lines: readonly number[]): boolean => at === SILENCE || [lines, ...waiting.values()].some((some) => linesTo(some) <= SOON);
-  while (waiting.size > 0) {
+  // A phone that is turned gets another sky, and with it another one of these.
+  const isWanted = (): boolean => sky === handle;
+  while (waiting.size > 0 && isWanted()) {
     const [next, lines] = [...waiting].sort(([, one], [, other]) => linesTo(one) - linesTo(other))[0] ?? [];
     if (next === undefined || lines === undefined) return;
     waiting.delete(next);
     if (!isFaceName(next)) {
-      handle.stage(next, await meanwhile(rehearse(STAGED[next], dots), () => isUrgent(lines)));
+      const play = await meanwhile(rehearse(STAGED[next], dots), () => isUrgent(lines), isWanted);
+      if (play === null) return;
+      handle.stage(next, play);
       continue;
     }
     const print = await printFace(head, FACES[next], dots);
+    if (!isWanted()) return;
     handle.learn(next, print);
     if (next !== 'face') continue;
     faceInk = inkOf(print);
@@ -1468,6 +1517,8 @@ onMotionBranch((branch) => {
     letGo?.();
     letGo = null;
     handle.dispose();
+    // The sky that comes next starts from the galaxy.
+    shown = 'galaxy';
     sky = null;
     him = null;
     disposeAllOperators();
@@ -1480,8 +1531,12 @@ stage.addEventListener('click', (event) => {
   sky?.push(x, y, 620);
   play();
 });
-// The tap itself comes a moment later, and what it asks for has to move at once.
-stage.addEventListener('pointerdown', () => voice.wake(), { once: true });
+// The tap itself comes a moment later, and what it asks for has to move at once. Every touch does it, not only the first: a
+// phone may have stopped the sound in the middle of a line.
+for (const touch of ['pointerdown', 'click', 'keydown'] as const) addEventListener(touch, () => voice.wake(), { capture: true });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && at !== SILENCE) voice.wake();
+});
 stage.addEventListener('pointermove', (event) => {
   if (event.pointerType === 'mouse') sky?.pointAt(onStage(event));
 });
@@ -1506,7 +1561,8 @@ stage.addEventListener(
   (event) => {
     const now = performance.now();
     if (event.target instanceof Node && forwardKey.contains(event.target)) finger.startsAt(now);
-    if (at !== ENDING || !finger.isStill(now)) return;
+    // The language has been in its corner all along, so nobody touches it by accident.
+    if (at !== ENDING || (event.target instanceof Node && langKey.contains(event.target)) || !finger.isStill(now)) return;
     event.preventDefault();
     event.stopPropagation();
   },
@@ -1514,9 +1570,13 @@ stage.addEventListener(
 );
 langKey.addEventListener('click', () => {
   lang = lang === 'en' ? 'es' : 'en';
-  // On the way there is nothing written but the keys.
-  if (voyage.isUnderWay()) paintCopy();
-  else restate();
+  if (!voyage.isUnderWay()) {
+    restate();
+    return;
+  }
+  // On the way there is nothing written but the keys, and what was said is in the other language.
+  paintCopy();
+  heard.textContent = '';
 });
 // Before the sky draws, which was here first: her hand and he have to be in the same place on every frame.
 gsap.ticker.add((time, deltaMs) => carrier.step(time, deltaMs), false, true);
@@ -1535,6 +1595,8 @@ addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   // Whoever is writing moves along their line, not along the talk.
   if (event.target instanceof HTMLInputElement) return;
+  // Enter held down on a button would press it many times a second.
+  if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
   // A cursor is blinking there: whatever is typed goes to it, touched or not.
   if (at === ENDING && Array.from(event.key).length === 1 && event.key !== ' ') wishForm.focus();
   const key = KEY_FOR.get(event.key);
@@ -1558,6 +1620,13 @@ addEventListener('blur', letTheKeysUp);
 steps.addEventListener('touchstart', () => undefined, { passive: true });
 countVisit();
 new ResizeObserver(lay).observe(stage);
+/** On a screen with another density the page may keep its size, and the canvases need other pixels. */
+let density = devicePixelRatio;
+gsap.ticker.add(() => {
+  if (devicePixelRatio === density) return;
+  density = devicePixelRatio;
+  lay();
+});
 // What there is to do on the last screen is measured before it has finished coming up, when it is still a little lower.
 after.addEventListener('animationend', makeRoom);
 document.fonts.addEventListener('loadingdone', makeRoom);

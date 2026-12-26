@@ -129,9 +129,10 @@ export function cardOn(canvas: HTMLCanvasElement): Dots | null {
     begin(width, height) {
       count = 0;
       behind = 0;
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      // What the browser gave, which may be less than what was asked for.
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform2f(sky, width, height);
-      gl.uniform1f(scale, canvas.width / width);
+      gl.uniform1f(scale, gl.drawingBufferWidth / width);
     },
     ink(colour) {
       paint = packed(colour);
