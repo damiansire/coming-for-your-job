@@ -1,7 +1,7 @@
 // What he wants, once he has said what he is afraid of. It is why he needs to work, so it is the warmest part of the talk.
 
 import type { Point } from '../shapes';
-import { blink, body, BOY, breath, DARK, GIRL, HER, HIM, ORANGE, PALE, PAPER, type Look } from './cast';
+import { blink, body, BOY, breath, DARK, GIRL, HER, HIM, MOM, ORANGE, PALE, PAPER, type Look } from './cast';
 import { floor, FLOOR } from './desk';
 import { standing, walking } from './gait';
 import { cue, cues } from './heard';
@@ -57,6 +57,23 @@ const eating: Scene = {
       },
       HIM
     );
+    // His mom, between his son and him.
+    const mom = body(
+      pen,
+      'mom',
+      {
+        at: { x: 204, y: 280 },
+        size: 0.94,
+        turn: 0.2,
+        head: { turn: through(t, [0, 0.42], [1.4, 0.42], [2, -0.24], [3.2, -0.24], [3.9, 0.4]), nod: through(t, [0, -2], [1.5, -2], [2.1, 5], [3.3, 4]), tilt: 6 + sway(t, 0.22) * 2 },
+        face: { eyes: Math.min(blink(t, 2), 0.96), look: { x: through(t, [0, 0.6], [1.4, 0.6], [2, -0.6], [3.2, -0.6], [3.9, 0.6]), y: 0.1 }, smile: 1, raise: 0.4 }
+      },
+      MOM
+    );
+    mom.farArm();
+    mom.torso();
+    mom.head();
+    mom.nearArm();
     him.torso();
     him.head();
     him.nearArm();

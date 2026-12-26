@@ -768,7 +768,7 @@ const unseen: Scene = {
 
 const ROW: readonly { readonly id: string; readonly look: Look; readonly size: number }[] = [
   { id: 'one', look: MANAGER, size: 0.98 },
-  { id: 'two', look: { hair: 'bun', hairCloth: PALE, shirt: RED, legs: SKIN, shoes: ORANGE, sleeve: 0.86, skirt: 1 }, size: 0.9 },
+  { id: 'two', look: { hair: 'bun', hairCloth: DARK, shirt: RED, legs: SKIN, shoes: ORANGE, sleeve: 0.86, skirt: 1 }, size: 0.9 },
   { id: 'three', look: { hair: 'old', hairCloth: DARK, shirt: ORANGE, legs: DARK, shoes: PAPER, sleeve: 0.86 }, size: 1 },
   { id: 'four', look: { ...HER, hairCloth: DARK, shirt: PAPER }, size: 0.92 },
   { id: 'five', look: { hair: 'short', hairCloth: ORANGE, shirt: { lit: 'paper', base: 'canary', shade: 'orange', least: 0.3 }, legs: DARK, shoes: PAPER, sleeve: 0.44 }, size: 0.96 }

@@ -9,9 +9,10 @@ import { DUSK } from './dusk';
 import { HIGH } from './high';
 import { HOME } from './home';
 import { LATE } from './late';
+import { MOTHER } from './mom';
 import type { Scene } from './pen';
 import { STORM } from './storm';
 import { WANTS } from './wants';
 
 /** One for every picture they can ask for. */
-export const STAGED: Readonly<Record<Picture, Scene>> = { ...HOME, ...ALOFT, ...DEEP, ...STORM, ...WANTS, ...HIGH, ...DUSK, ...CHAIR, ...BACK, ...LATE };
+export const STAGED: Readonly<Record<Picture, Scene>> = { ...HOME, ...ALOFT, ...DEEP, ...MOTHER, ...STORM, ...WANTS, ...HIGH, ...DUSK, ...CHAIR, ...BACK, ...LATE };
