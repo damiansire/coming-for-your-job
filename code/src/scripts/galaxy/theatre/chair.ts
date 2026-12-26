@@ -21,12 +21,14 @@ function pencil(pen: Pen, id: string, tip: Point, away: Point, long = 34): void 
 
 // ---------- What she has left to do: it gets to her already drawn, and she mends it ----------
 
+/** How far from the rubber she holds it. */
+const HELD = 62;
 /** A pencil that is only used by its other end: the point is new, and the rubber is worn down to the tin. */
 function rubber(pen: Pen, id: string, tip: Point, goes: number): void {
   const on = (along: number): Point => from(tip, goes, along);
   bar(pen, `${id}.rubber`, tip, on(5), 5, RED, {}, { fine: 1.8 });
-  bar(pen, `${id}.wood`, on(18), on(70), 4.6, CANARY, {}, { fine: 1.3 });
-  pen.ribbon(`${id}.cone`, [on(70), on(82)], (along) => mix(4.6, 1.2, along), PAPER, {}, { cut: true, pieces: 3, fine: 1.6 });
+  bar(pen, `${id}.wood`, on(18), on(80), 4.6, CANARY, {}, { fine: 1.3 });
+  pen.ribbon(`${id}.cone`, [on(80), on(92)], (along) => mix(4.6, 1.2, along), PAPER, {}, { cut: true, pieces: 3, fine: 1.6 });
   bar(pen, `${id}.tin`, on(5), on(18), 5.8, DARK, {}, { fine: 1.8 });
 }
 
@@ -59,7 +61,7 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
   lasts: 4.6,
   told: 2.6,
   best: isHis ? 1.5 : 1.7,
-  heard: isHis ? [...patsUntil(1, 4.6), ...cues(ASKS, 'pop')] : [...patsUntil(0, 1.1), cue(2, 'rub', { level: 0.7 })],
+  heard: isHis ? [...patsUntil(1, 4.6), ...cues(ASKS, 'pop')] : patsUntil(0, 1.1),
   draw(pen, t) {
     const seat = 420;
     const taps = Math.max(0, sway(t, PATS)) * (isHis ? ease(t, 0.3, 0.5) : 1 - ease(t, 0.95, 1.2));
@@ -73,7 +75,7 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
     // Whoever is in a hurry, behind the chair.
     const size = 1.2;
     const sheet = { x: 290, y: 224, turn: -6 };
-    const legs = standing(isHis ? 546 : 524, FLOOR, size, 17, -1);
+    const legs = standing(isHis ? 546 : 526, FLOOR, size, 17, -1);
     const says = Math.max(0, sway(t, 3.4)) * mix(0.8, 0.25, looks);
     const over = body(
       pen,
@@ -82,8 +84,8 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
         ...legs,
         size,
         turn: -0.52,
-        lean: mix(15, 9, looks) + taps * 2 + points * 15,
-        head: { turn: mix(-0.56, -0.4, looks), nod: mix(6, 20, looks) - taps * 3, tilt: mix(-5, 4, looks) },
+        lean: mix(15, 9, looks) + taps * 2 + points * 9,
+        head: { turn: mix(-0.56, -0.4, looks) + points * 0.46, nod: mix(6, 20, looks) - taps * 3, tilt: mix(-5, 4, looks) },
         face: { eyes: blink(t, 4), look: { x: -0.8, y: mix(0.4, 0.9, looks) }, brow: isHis ? 0.5 : mix(-0.7, 0.4, looks), raise: isHis ? 0.7 : 0.3, smile: isHis ? 0.1 : mix(0.5, -0.2, looks), mouth: says },
         near: isHis ? { x: legs.at.x - 40, y: legs.at.y - 118, bend: { x: 0.8, y: 1 }, turn: -30 } : { x: mix(legs.at.x + 26, legs.at.x - 52, looks), y: mix(legs.at.y + 4, legs.at.y - 74, looks), bend: { x: 0.8, y: 1 }, turn: -20 * looks },
         far: { x: mix(seat + 12, sheet.x + 62, points), y: mix(226 - taps * 14, 204, points), bend: { x: 0.2, y: 1 }, turn: mix(30, 0, points) }
@@ -118,7 +120,7 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
           raise: isHis ? 0 : swell(t, 0.2, 0.6, 1.6),
           smile: isHis ? -0.7 : through(t, [0, 0], [0.6, 0.6], [1.3, 0.5], [2, -0.7])
         },
-        near: isHis ? { x: 322 + sway(t, 3.1) * 3, y: DESK_Y - 8, turn: 8 } : { ...from(rubs, goes, 50), bend: { x: 0.3, y: 1 } },
+        near: isHis ? { x: 322 + sway(t, 3.1) * 3, y: DESK_Y - 8, turn: 8 } : { ...from(rubs, goes, HELD), bend: { x: 0.3, y: 1 } },
         far: { x: 306 + sway(t, 2.7, 0.3) * 3, y: DESK_Y - 9, turn: 8 }
       }),
       sits
