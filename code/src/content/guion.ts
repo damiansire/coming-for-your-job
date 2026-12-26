@@ -66,7 +66,7 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   yawning: { en: 'Frame after frame goes by, and he yawns', es: 'Pasa un cuadro tras otro, y él bosteza' },
   keeping: { en: 'All the sheets fall, and he only looks at the finished one', es: 'Se caen todas las hojas, y él sólo mira la terminada' },
   laughing: { en: 'Him and a coworker laughing at a line of code, and then the animator and a friend laughing the same way at a ball', es: 'Él y un compañero se ríen de una línea de código, y después la que anima y una amiga se ríen igual de una pelota' },
-  patting: { en: 'He pats the animator on the shoulder and looks at his watch', es: 'Él le da una palmada en el hombro a la que anima y mira su reloj' },
+  patting: { en: 'He pats the animator on the back of her chair, points at the sheet and looks at his watch', es: 'Él le da unas palmadas en la silla a la que anima, le señala la hoja y mira su reloj' },
   rationing: { en: 'He gives the hand of stars one star, and takes back the second one', es: 'Él le da una estrella a la mano de estrellas, y se guarda la segunda' },
   waiting: { en: 'The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing', es: 'La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer' },
   throned: { en: 'A huge armchair from behind. It turns around, it is him, and the whole sky changes colour', es: 'Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color' },

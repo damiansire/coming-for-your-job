@@ -56,7 +56,7 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 45 | Él | Roja al 35%. Pasa un cuadro tras otro, y él bosteza · Se caen todas las hojas, y él sólo mira la terminada | Es que a mí animar no me emociona. Solo me importa el resultado. |
 | 46 | La galaxia | Roja al 35%. La espiral, con sus luces poniéndose rojas | ¿Y a quién le emocionaba tu código? |
 | 47 | Él | Roja al 35%. Él y un compañero se ríen de una línea de código, y después la que anima y una amiga se ríen igual de una pelota | A mí. Y a los otros programadores... |
-| 48 | Él | Roja al 35%. Él le da una palmada en el hombro a la que anima y mira su reloj · Él le da una estrella a la mano de estrellas, y se guarda la segunda | Te entiendo. Igual la necesito para hoy. Y no gastes de más, que los recursos son escasos. |
+| 48 | Él | Roja al 35%. Él le da unas palmadas en la silla a la que anima, le señala la hoja y mira su reloj · Él le da una estrella a la mano de estrellas, y se guarda la segunda | Te entiendo. Igual la necesito para hoy. Y no gastes de más, que los recursos son escasos. |
 | 49 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer. Después, 5 segundos de silencio. Mientras tanto la tecla «Siguiente» dice «¿Y ahora?», y le contesta «Ya va.» a quien la toque | ¿Cuánto falta? Me quiero ir y tengo que apagar la compu. |
 | 50 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer | ¿Y ahora? |
 | 51 | La galaxia | Roja al 40%. La espiral, con sus luces poniéndose rojas | ¿Y quién te hablaba así a vos? |

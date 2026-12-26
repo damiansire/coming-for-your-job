@@ -153,9 +153,10 @@ const BALL = 25;
 const BALL_FORM: Form = { box: { left: -BALL - 1, top: -BALL - 1, width: BALL * 2 + 2, height: BALL * 2 + 2 }, pieces: [{ d: disc(0, 0, BALL), cloth: { lit: 'paper', base: 'orange', shade: 'red', gain: 1.15, least: 0.4 } }] };
 
 /** The ball with its two eyes, this flat from hitting something and looking this way. */
-export function ball(pen: Pen, id: string, at: Point, size: number, flat = 0, look: Point = { x: 0, y: 0 }, open = 1): void {
-  pen.form(id, BALL_FORM, { ...at, size: Math.max(0.01, size), squash: 1 + flat * 0.7 });
-  for (const side of [-1, 1]) pen.dot(`${id}.eye-${side}`, at.x + (look.x * 9 + side * 6) * size, at.y + (look.y * 6 - 4) * size, 3.3 * size * mix(0.4, 1, open), 'over');
+export function ball(pen: Pen, id: string, at: Point, size: number, flat = 0, look: Point = { x: 0, y: 0 }, open = 1, state: State = {}): void {
+  const eye = (state.shown ?? 1) > 0.6 ? 3.3 * size * mix(0.4, 1, open) : 0;
+  pen.form(id, BALL_FORM, { ...at, size: Math.max(0.01, size), squash: 1 + flat * 0.7 }, state);
+  for (const side of [-1, 1]) pen.dot(`${id}.eye-${side}`, at.x + (look.x * 9 + side * 6) * size, at.y + (look.y * 6 - 4) * size, eye, 'over');
 }
 
 /** The question everybody in a hurry asks, as the mark at its end. */
