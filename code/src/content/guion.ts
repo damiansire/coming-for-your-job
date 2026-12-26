@@ -60,6 +60,7 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   thinking: { en: 'He types, and a light for every key ends up being a constellation', es: 'Él tipea, y una luz por cada tecla termina siendo una constelación' },
   sharing: { en: 'He holds the lighthouse, and the hand of stars holds the threads that come out of it', es: 'Él sostiene el faro, y la mano de estrellas sostiene los hilos que salen de él' },
   signing: { en: 'His hand signs the paper', es: 'Su mano firma la hoja' },
+  unread: { en: 'What he signed unrolls down to the floor and rolls away, and he laughs and looks somewhere else. One of its lines is blinking red', es: 'Lo que firmó se desenrolla hasta el piso y se va rodando, y él se ríe y mira para otro lado. Un renglón titila en rojo' },
   taking: { en: 'A hand of stars takes her drawing from the animator, and it comes out of his own sleeve', es: 'Una mano de estrellas le saca el dibujo a la que anima, y sale de la manga de él' },
   pressing: { en: 'He presses a button, and a star comes out all made', es: 'Él aprieta un botón, y sale una estrella ya hecha' },
   yawning: { en: 'Frame after frame goes by, and he yawns', es: 'Pasa un cuadro tras otro, y él bosteza' },

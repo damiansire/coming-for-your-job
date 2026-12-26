@@ -78,6 +78,7 @@ export type Picture =
   | 'thinking'
   | 'sharing'
   | 'signing'
+  | 'unread'
   | 'climbing'
   | 'unseen'
   | 'mouthing'
@@ -251,6 +252,8 @@ export const TALK: readonly Beat[] = [
     asked(beat('galaxy', 'fear', 'When it breaks, whose is it?', 'Cuando sale mal, ¿de quién es?', null, 0.2)),
     told('fear', [phrase('signing', 'Mine.', 'Mío.')], null, 0.15),
     sinks(beat('galaxy', 'fear', "Then it's yours when it works, too.", 'Entonces cuando sale bien, también.', null, 0.15)),
+    asked(beat('galaxy', 'fear', 'And did you read it?', '¿Y lo leíste?', null, 0.15)),
+    told('fear', [phrase('unread', "Like I'm going to read it!", '¡Qué lo voy a leer!')], null, 0.15),
     told('fear', [phrase('voicing', 'And if I want a voice, I type one.', 'Y si quiero una voz, la escribo.')], null, 0.15),
     sinks(beat('galaxy', 'fear', 'Like yours. And mine.', 'Como la tuya. Y la mía.', 'startle', 0.2))
   ]),

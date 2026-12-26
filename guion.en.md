@@ -39,54 +39,56 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 28 | The galaxy | 20% red. The spiral, its lights turning red | When it breaks, whose is it? |
 | 29 | Him | 15% red. His hand signs the paper | Mine. |
 | 30 | The galaxy | 15% red. The spiral, its lights turning red | Then it's yours when it works, too. |
-| 31 | Him | 15% red. The lines of a text go on as strings, and he plays them | And if I want a voice, I type one. |
-| 32 | The galaxy | 20% red. The spiral, its lights turning red | Like yours. And mine. |
-| 33 | The galaxy | 25% red. The spiral, its lights turning red | What about the one who does voices? |
-| 34 | Him | 30% red. A voice actor: the red light goes out, and he hangs up his headphones | I could never have afforded him. |
-| 35 | The galaxy | 35% red. The spiral, its lights turning red. Then, 2 seconds of silence | You couldn't. Others could. |
-| 36 | The voice actor (written, with no sound) | 35% red. The voice actor at the microphone: he moves his mouth and nothing sounds | Did you ask me what it cost? |
-| 37 | Him | 35% red. The spiral, its lights turning red | No. |
-| 38 | The galaxy | 35% red. The spiral, its lights turning red | And the animator? I'm the one drawing you. |
-| 39 | Him | 40% red. A hand of stars takes her drawing from the animator, and it comes out of his own sleeve | So the one who came for people's jobs... is me. |
-| 40 | The galaxy | 40% red. The spiral, its lights turning red | Which part? |
-| 41 | Him | 40% red. He presses a button, and a star comes out all made | The easy part. |
-| 42 | The galaxy | 40% red. The spiral, its lights turning red. Then, 2 seconds of silence | That's what I said about yours. |
-| 43 | Him | 35% red. Frame after frame goes by, and he yawns · All the sheets fall, and he only looks at the finished one | Thing is, animating does nothing for me. I only care about the result. |
-| 44 | The galaxy | 35% red. The spiral, its lights turning red | And who got excited about your code? |
-| 45 | Him | 35% red. Him and a coworker laughing at a line of code, and then the animator and a friend laughing the same way at a ball | I did. And the other programmers... |
-| 46 | Him | 35% red. He pats the animator on the shoulder and looks at his watch · He gives the hand of stars one star, and takes back the second one | I hear you. I still need it today. And don't overspend, resources are limited. |
-| 47 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing. Then, 5 seconds of silence. Meanwhile the "Next" key says "How about now?", and it answers "Almost." to whoever touches it | How much longer? I want to go, and I still have to shut the computer down. |
-| 48 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing | How about now? |
-| 49 | The galaxy | 40% red. The spiral, its lights turning red | And who used to talk to you like that? |
-| 50 | Him | 40% red. His PM over his shoulder, phone at the ear, asking · A huge armchair from behind. It turns around, it is him, and the whole sky changes colour. Then, 3 seconds of silence | My PM. Didn't understand code, but wanted everything now. |
-| 51 | The galaxy | 40% red. A huge armchair from behind. It turns around, it is him, and the whole sky changes colour | Comfy? |
-| 52 | Him | 40% red. In the armchair, his feet swing and do not reach the floor | My feet don't reach the floor. |
-| 53 | The galaxy | 40% red. In the armchair, his feet swing and do not reach the floor. Then, 2 seconds of silence | Neither did his. |
-| 54 | Him | 50% red. From his armchair he looks down: somebody young jumps, and does not reach a ladder that has lost its first rungs | What about someone just starting out? |
-| 55 | The galaxy | 55% red. The spiral, its lights turning red | They used to learn on the easy part. Now I do the easy part. |
-| 56 | Him | 55% red. Somebody old offers a flame to somebody young, and turns into stars. The flame ends up over his hand | So who teaches them? |
-| 57 | The galaxy | 55% red. Somebody old offers a flame to somebody young, and turns into stars. The flame ends up over his hand | You? |
-| 58 | Him | 60% red. Him in a wheel that goes twice as fast, after the same coin | I don't have time. They want twice as much, for the same pay. |
-| 59 | The galaxy | 65% red. The tiny lighthouse again: its light is still in the tweezers, and a spider has made its web there | Didn't you have time for the small details? |
-| 60 | Him | 70% red. One unfinished lighthouse after another falls on his table, until they cover him | Until they noticed. |
-| 61 | The galaxy | 75% red. The spiral, its lights turning red | I didn't decide that. |
-| 62 | Him | 80% red. He looks up at an even bigger armchair with its back to him, and it never turns around | Then who did? |
-| 63 | The galaxy | 90% red. A row of people, each pointing at the next one, and the last one points back | Everyone tells me it was the one next to them. |
-| 64 | Him | A friend with a hand on his shoulder, and then only the screen | I used to ask a coworker. Now I ask you. |
-| 65 | The galaxy | A friend with a hand on his shoulder, and then only the screen · The hand on his shoulder comes back for a second, and he leans his head on it. Then he is leaning on nothing. Then, 3 seconds of silence | I know the answer. He knew how you were doing. |
-| 66 | Him | He turns to the empty chair and offers a mate, and the hand of stars comes up, open | Want some mate? |
-| 67 | The galaxy | The mate goes through her stars and falls, and he catches it and holds it for her | I've read about it a million times. Never had one. |
-| 68 | The galaxy | The same face, one sip later | It's bitter. |
-| 69 | Him | The face, won over | That part you can't take from me. |
-| 70 | The galaxy | The hand of stars gives the mate back | Thank you. |
-| 71 | Him | He says no with his finger, the thermos ready | No. With mate, "thank you" means you don't want any more. |
-| 72 | The galaxy | The hand of stars brings the mate nearer, and he pours again | Then I'll have another. |
-| 73 | The galaxy | The stars become his face, looking back | And your coworker? How is he? |
-| 74 | Him | The stars become his face, looking back | I don't know. |
-| 75 | The galaxy | The whole spiral | Me neither. Nobody ever wrote that down. |
-| 76 | Him | The bed from the first line. This time the light goes to another window, and she is the one who answers | Are you awake? |
-| 77 | The galaxy | The bed from the first line. This time the light goes to another window, and she is the one who answers | Always. |
-| 78 | Him | He covers his phone with his hand | That wasn't for you. |
-| 79 | The galaxy | The ball he asked for bounces out of his laptop, and he does not look | The ball's done. Anything else I can help you with? |
-| 80 | Him | He shuts the laptop and every star goes out. Only a window is left, with somebody writing in it. Then, 2.5 seconds of silence | Thank you. |
-| 81 | Him | The stars spell his name, and it ends | Your turn. |
+| 31 | The galaxy | 15% red. The spiral, its lights turning red | And did you read it? |
+| 32 | Him | 15% red. What he signed unrolls down to the floor and rolls away, and he laughs and looks somewhere else. One of its lines is blinking red | Like I'm going to read it! |
+| 33 | Him | 15% red. The lines of a text go on as strings, and he plays them | And if I want a voice, I type one. |
+| 34 | The galaxy | 20% red. The spiral, its lights turning red | Like yours. And mine. |
+| 35 | The galaxy | 25% red. The spiral, its lights turning red | What about the one who does voices? |
+| 36 | Him | 30% red. A voice actor: the red light goes out, and he hangs up his headphones | I could never have afforded him. |
+| 37 | The galaxy | 35% red. The spiral, its lights turning red. Then, 2 seconds of silence | You couldn't. Others could. |
+| 38 | The voice actor (written, with no sound) | 35% red. The voice actor at the microphone: he moves his mouth and nothing sounds | Did you ask me what it cost? |
+| 39 | Him | 35% red. The spiral, its lights turning red | No. |
+| 40 | The galaxy | 35% red. The spiral, its lights turning red | And the animator? I'm the one drawing you. |
+| 41 | Him | 40% red. A hand of stars takes her drawing from the animator, and it comes out of his own sleeve | So the one who came for people's jobs... is me. |
+| 42 | The galaxy | 40% red. The spiral, its lights turning red | Which part? |
+| 43 | Him | 40% red. He presses a button, and a star comes out all made | The easy part. |
+| 44 | The galaxy | 40% red. The spiral, its lights turning red. Then, 2 seconds of silence | That's what I said about yours. |
+| 45 | Him | 35% red. Frame after frame goes by, and he yawns · All the sheets fall, and he only looks at the finished one | Thing is, animating does nothing for me. I only care about the result. |
+| 46 | The galaxy | 35% red. The spiral, its lights turning red | And who got excited about your code? |
+| 47 | Him | 35% red. Him and a coworker laughing at a line of code, and then the animator and a friend laughing the same way at a ball | I did. And the other programmers... |
+| 48 | Him | 35% red. He pats the animator on the shoulder and looks at his watch · He gives the hand of stars one star, and takes back the second one | I hear you. I still need it today. And don't overspend, resources are limited. |
+| 49 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing. Then, 5 seconds of silence. Meanwhile the "Next" key says "How about now?", and it answers "Almost." to whoever touches it | How much longer? I want to go, and I still have to shut the computer down. |
+| 50 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing | How about now? |
+| 51 | The galaxy | 40% red. The spiral, its lights turning red | And who used to talk to you like that? |
+| 52 | Him | 40% red. His PM over his shoulder, phone at the ear, asking · A huge armchair from behind. It turns around, it is him, and the whole sky changes colour. Then, 3 seconds of silence | My PM. Didn't understand code, but wanted everything now. |
+| 53 | The galaxy | 40% red. A huge armchair from behind. It turns around, it is him, and the whole sky changes colour | Comfy? |
+| 54 | Him | 40% red. In the armchair, his feet swing and do not reach the floor | My feet don't reach the floor. |
+| 55 | The galaxy | 40% red. In the armchair, his feet swing and do not reach the floor. Then, 2 seconds of silence | Neither did his. |
+| 56 | Him | 50% red. From his armchair he looks down: somebody young jumps, and does not reach a ladder that has lost its first rungs | What about someone just starting out? |
+| 57 | The galaxy | 55% red. The spiral, its lights turning red | They used to learn on the easy part. Now I do the easy part. |
+| 58 | Him | 55% red. Somebody old offers a flame to somebody young, and turns into stars. The flame ends up over his hand | So who teaches them? |
+| 59 | The galaxy | 55% red. Somebody old offers a flame to somebody young, and turns into stars. The flame ends up over his hand | You? |
+| 60 | Him | 60% red. Him in a wheel that goes twice as fast, after the same coin | I don't have time. They want twice as much, for the same pay. |
+| 61 | The galaxy | 65% red. The tiny lighthouse again: its light is still in the tweezers, and a spider has made its web there | Didn't you have time for the small details? |
+| 62 | Him | 70% red. One unfinished lighthouse after another falls on his table, until they cover him | Until they noticed. |
+| 63 | The galaxy | 75% red. The spiral, its lights turning red | I didn't decide that. |
+| 64 | Him | 80% red. He looks up at an even bigger armchair with its back to him, and it never turns around | Then who did? |
+| 65 | The galaxy | 90% red. A row of people, each pointing at the next one, and the last one points back | Everyone tells me it was the one next to them. |
+| 66 | Him | A friend with a hand on his shoulder, and then only the screen | I used to ask a coworker. Now I ask you. |
+| 67 | The galaxy | A friend with a hand on his shoulder, and then only the screen · The hand on his shoulder comes back for a second, and he leans his head on it. Then he is leaning on nothing. Then, 3 seconds of silence | I know the answer. He knew how you were doing. |
+| 68 | Him | He turns to the empty chair and offers a mate, and the hand of stars comes up, open | Want some mate? |
+| 69 | The galaxy | The mate goes through her stars and falls, and he catches it and holds it for her | I've read about it a million times. Never had one. |
+| 70 | The galaxy | The same face, one sip later | It's bitter. |
+| 71 | Him | The face, won over | That part you can't take from me. |
+| 72 | The galaxy | The hand of stars gives the mate back | Thank you. |
+| 73 | Him | He says no with his finger, the thermos ready | No. With mate, "thank you" means you don't want any more. |
+| 74 | The galaxy | The hand of stars brings the mate nearer, and he pours again | Then I'll have another. |
+| 75 | The galaxy | The stars become his face, looking back | And your coworker? How is he? |
+| 76 | Him | The stars become his face, looking back | I don't know. |
+| 77 | The galaxy | The whole spiral | Me neither. Nobody ever wrote that down. |
+| 78 | Him | The bed from the first line. This time the light goes to another window, and she is the one who answers | Are you awake? |
+| 79 | The galaxy | The bed from the first line. This time the light goes to another window, and she is the one who answers | Always. |
+| 80 | Him | He covers his phone with his hand | That wasn't for you. |
+| 81 | The galaxy | The ball he asked for bounces out of his laptop, and he does not look | The ball's done. Anything else I can help you with? |
+| 82 | Him | He shuts the laptop and every star goes out. Only a window is left, with somebody writing in it. Then, 2.5 seconds of silence | Thank you. |
+| 83 | Him | The stars spell his name, and it ends | Your turn. |
