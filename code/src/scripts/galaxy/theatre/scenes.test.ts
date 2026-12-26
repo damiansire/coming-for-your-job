@@ -1,39 +1,59 @@
 import { describe, expect, it } from 'vitest';
 import { COVER, TALK, type Picture } from '../../../content/galaxy-talk';
+import type { Point } from '../shapes';
 import { STAGED } from './index';
-import type { Pen, Scene } from './pen';
+import { SCENE, type Pen, type Scene, type View } from './pen';
 
 /** Something a scene says is there: its places, one after another, and whether it can be seen. */
 interface Mark {
   readonly id: string;
   readonly at: readonly number[];
   readonly isUp: boolean;
+  /** Whether its middle is on the canvas, from where the scene is looked at. */
+  readonly isIn: boolean;
 }
 
 /** What a scene asks for at some moment, with a pen that only takes notes. */
 function notesOf(scene: Scene, seconds: number): readonly Mark[] {
   const marks: Mark[] = [];
+  let look: View = {};
+  const isIn = (along: readonly Point[]): boolean => {
+    const { at = { x: SCENE.width / 2, y: SCENE.height / 2 }, zoom = 1 } = look;
+    const middle = (of: (point: Point) => number): number => along.reduce((sum, point) => sum + of(point), 0) / along.length;
+    return Math.abs((middle(({ x }) => x) - at.x) * zoom) <= SCENE.width / 2 && Math.abs((middle(({ y }) => y) - at.y) * zoom) <= SCENE.height / 2;
+  };
+  /** What is no part of the drawing is only a mark when it is nowhere. */
+  const check = (id: string, ...at: readonly number[]): void => {
+    if (!at.every(Number.isFinite)) marks.push({ id, at, isUp: false, isIn: false });
+  };
   const pen: Pen = {
     ribbon(id, along, half, _cloth, { shown = 1 } = {}) {
       const wide = [0, 0.5, 1].map((share) => (typeof half === 'number' ? half : half(share)));
-      marks.push({ id, at: [...along.flatMap(({ x, y }) => [x, y]), ...wide], isUp: shown > 0 && wide.some((one) => one > 0.5) });
+      marks.push({ id, at: [...along.flatMap(({ x, y }) => [x, y]), ...wide], isUp: shown > 0 && wide.some((one) => one > 0.5), isIn: isIn(along) });
     },
     form(id, _form, { x, y, size = 1, turn = 0 }, { shown = 1 } = {}) {
-      marks.push({ id, at: [x, y, size, turn], isUp: shown > 0 && size > 0.05 });
+      marks.push({ id, at: [x, y, size, turn], isUp: shown > 0 && size > 0.05, isIn: isIn([{ x, y }]) });
     },
     line(id, along, { size, from = 0, until = 1, shown = 1 }) {
-      marks.push({ id, at: [...along.flatMap(({ x, y }) => [x, y]), size, from, until], isUp: size > 0 && shown > 0 && until > from });
+      marks.push({ id, at: [...along.flatMap(({ x, y }) => [x, y]), size, from, until], isUp: size > 0 && shown > 0 && until > from, isIn: isIn(along) });
     },
     dot(id, x, y, size) {
-      marks.push({ id, at: [x, y, size], isUp: size > 0.3 });
+      marks.push({ id, at: [x, y, size], isUp: size > 0.3, isIn: isIn([{ x, y }]) });
     },
     specks(id, count, each) {
       const places = Array.from({ length: count }, (_, index) => each(index)).flatMap((speck) => (speck === null ? [] : [speck.x, speck.y, speck.size]));
-      marks.push({ id, at: places, isUp: false });
+      marks.push({ id, at: places, isUp: false, isIn: false });
     },
-    light() {},
-    veil() {},
-    view() {}
+    light({ at, reach = 0, near = 0, rest = 0 }) {
+      check('light', at.x, at.y, reach, near, rest);
+    },
+    veil(veil) {
+      if (veil !== null) check('veil', veil.at.x, veil.at.y, veil.wide, veil.tall, veil.soft ?? 0);
+    },
+    view(view) {
+      look = view;
+      check('view', view.at?.x ?? 0, view.at?.y ?? 0, view.zoom ?? 1, view.turn ?? 0);
+    }
   };
   scene.draw(pen, seconds);
   return marks;
@@ -41,7 +61,7 @@ function notesOf(scene: Scene, seconds: number): readonly Mark[] {
 
 const FRAME = 1 / 60;
 /** How long somebody may be looking at it: there are lines that take longer to say than anything lasts. */
-const LONG_LOOK = 14;
+const LONG_LOOK = 16;
 /** Farther than this from one frame to the next, in scene units, nobody sees it move: it is here and then it is there. */
 const LEAP = 48;
 
@@ -69,6 +89,12 @@ describe.each(Object.entries(STAGED) as [Picture, Scene][])('%s', (_, scene) => 
     expect(frames.flatMap((marks) => marks.filter(({ at }) => !at.every(Number.isFinite)))).toEqual([]);
   });
 
+  it.each(['best', 'told'] as const)('is on the canvas at its %s', (moment) => {
+    const up = notesOf(scene, scene[moment]).filter((mark) => mark.isUp);
+    expect(up.length).toBeGreaterThan(0);
+    expect(up.filter((mark) => mark.isIn).length / up.length).toBeGreaterThan(0.5);
+  });
+
   it('never leaps: what moves can be followed', () => {
     const leaps: string[] = [];
     frames.forEach((marks, frame) => {
@@ -82,4 +108,12 @@ describe.each(Object.entries(STAGED) as [Picture, Scene][])('%s', (_, scene) => 
     });
     expect(leaps).toEqual([]);
   });
+});
+
+it.each([
+  ['taking', 'him.torso'],
+  ['offering', 'her.palm']
+] as const)('shows whoever comes in late in the still of %s: %s', (picture, id) => {
+  const scene = STAGED[picture];
+  expect(notesOf(scene, scene.best).find((mark) => mark.id === id)?.isUp).toBe(true);
 });

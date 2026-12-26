@@ -572,7 +572,7 @@ const TUNED_TO = [0, 2, 3, 5, 7, 8] as const;
 
 const voicing: Scene = {
   lasts: 4.6,
-  told: 2.3,
+  told: 3.1,
   best: 1.25,
   heard: STRUMS.flatMap((strum) => TUNED_TO.map((take, index) => cue(pluckedBy(strum, index), 'note', { take, level: 0.8 }))),
   draw(pen, t) {
@@ -670,7 +670,7 @@ const halfway: Scene = {
   draw(pen, t) {
     const comes = ease(t, 0, 0.55);
     const caught = ease(t, 0.95, 1.4);
-    const veil: Veil = { at: { x: 372, y: 200 }, wide: 430, tall: 268, soft: 0.3 };
+    const veil: Veil = { at: { x: 330, y: 200 }, wide: 472, tall: 268, soft: 0.3 };
     pen.view({ at: { x: 372, y: 220 } });
     pen.veil(veil);
     pen.light({ at: { x: STOPPED.x + PINCHED.x, y: STOPPED.y + PINCHED.y }, reach: 190, near: 0.5, rest: 0.34, dim: 'pale' });
@@ -743,7 +743,7 @@ const noticed: Scene = {
     const first = landsAt(0);
     const buried = ease(t, first, 2.4);
     const startle = swell(t, first - 0.02, first + 0.1, first + 0.5);
-    const veil: Veil = { at: { x: 372, y: 170 }, wide: 460, tall: 310, soft: 0.24 };
+    const veil: Veil = { at: { x: 330, y: 170 }, wide: 502, tall: 310, soft: 0.24 };
     pen.view({ at: { x: 372, y: 220 + jolt * 5 } });
     pen.veil(veil);
     pen.light({ at: { x: 0.3, y: -0.9 }, near: 0.56, rest: 0.3 });

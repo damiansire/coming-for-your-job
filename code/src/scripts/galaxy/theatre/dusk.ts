@@ -177,6 +177,8 @@ const taking: Scene = {
     her.head();
     const hisSize = 1.3;
     const his = standing(170, FLOOR, hisSize, 18);
+    // On a very wide screen he would be there from the start, and it would be no question whose arm it is.
+    const shows = ease(t, 1.5, 2);
     const him = body(
       pen,
       'him',
@@ -198,7 +200,8 @@ const taking: Scene = {
         // Only the shoulder: the rest of this arm is the long one.
         far: { x: his.at.x + 90, y: his.at.y - 76, bend: { x: 0, y: 1 } }
       },
-      HIM
+      HIM,
+      { shown: shows }
     );
     // One arm, from what everybody took for her hand to his shoulder. It turns into his on the way.
     const wrist: Point = { x: mix(520, page.x - 70, comes), y: page.y + 18 };
@@ -206,8 +209,9 @@ const taking: Scene = {
     const long = wrist.x - from0.x;
     const waves = (share: number): Point => ({ x: from0.x + long * share, y: mix(from0.y + 6, wrist.y, share) + Math.sin(share * Math.PI) * (16 + sway(t, 0.5, share) * 5) });
     const turnsInto = mix(0.72, 1.3, ease(t, 1.9, 3));
+    const sleeve = (along: number): Cloth => ({ ...PALE, there: mix(clamp((along - 0.35) / 0.25), 1, shows) });
     him.farLeg();
-    pen.ribbon('arm', [0, 0.17, 0.34, 0.5, 0.67, 0.84, 1].map(waves), (along) => mix(17, 14, along), (along) => (along < turnsInto - 0.16 ? PALE : along < turnsInto ? { ...PALE, flecks: { ink: 'canary', share: clamp((along - turnsInto + 0.16) / 0.16), size: 0.42 } } : { ...STARLIGHT, there: 0.9 }), {}, { pieces: 26 });
+    pen.ribbon('arm', [0, 0.17, 0.34, 0.5, 0.67, 0.84, 1].map(waves), (along) => mix(17, 14, along), (along) => (along < turnsInto - 0.16 ? sleeve(along) : along < turnsInto ? { ...sleeve(along), flecks: { ink: 'canary', share: clamp((along - turnsInto + 0.16) / 0.16), size: 0.42 } } : { ...STARLIGHT, there: 0.9 }), {}, { pieces: 26 });
     him.nearLeg();
     him.torso();
     him.head();
@@ -406,7 +410,7 @@ const COMES: Going = { size: 0.84, gone: (t) => through(t - STARTS, [0, 0], [0.7
 
 const climbing: Scene = {
   lasts: 5.6,
-  told: 2.9,
+  told: 4.1,
   best: 2.3,
   heard: [
     ...cues(footfalls('walk', COMES, STARTS + 1), 'step', { level: 0.7, rate: 1.15 }),
@@ -521,7 +525,7 @@ const teaching: Scene = {
   lasts: 6,
   told: 2.6,
   best: 2.6,
-  heard: [cue(0, 'fire'), cue(1.35, 'match'), cue(2.3, 'fire', { level: 0.6 })],
+  heard: [cue(0, 'fire'), cue(1.35, 'match'), cue(2.3, 'fire', { level: 0.6 }), cue(4.2, 'fire', { level: 0.6 })],
   draw(pen, t) {
     const gives = settle(t, 0.05, 0.6, 0.6);
     const leaves = clamp((t - 0.8) / 1.2);
@@ -655,10 +659,10 @@ const RUNS: Going = {
 };
 
 const running: Scene = {
-  lasts: 5,
+  lasts: 7,
   told: 2.5,
   best: 2.6,
-  heard: [...cues(footfalls('run', RUNS, 5), 'shoe'), cue(DOUBLES, 'whoosh', { take: 3 })],
+  heard: [...cues(footfalls('run', RUNS, 7), 'shoe'), cue(DOUBLES, 'whoosh', { take: 3 })],
   draw(pen, t) {
     const { size } = RUNS;
     const gone = RUNS.gone(t);

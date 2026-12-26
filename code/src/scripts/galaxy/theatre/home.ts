@@ -174,8 +174,8 @@ const sleeping: Scene = {
       nod: 8 - 10 * ease(sent, 0.15, 0.6),
       face: { eyes: blink(t, 3), look: { x: 0.2, y: mix(-0.1, -0.7, ease(sent, 0.05, 0.4)) }, raise: 0.8 * ease(sent, 0, 0.3), brow: -0.4, smile: -0.05 }
     });
-    // It goes up, and out of the window there would be.
-    message(pen, 'message', sent, (share) => ({ x: phone.x + 4 + Math.sin(share * 3.4) * 58 + share * 96, y: phone.y - 12 - share * 250 }));
+    // It goes up, and out of the window there would be. On a phone there is sky over that, so it goes out there.
+    message(pen, 'message', sent, (share) => ({ x: phone.x + 4 + Math.sin(share * 3.4) * 58 + share * 96, y: phone.y - 12 - share * 250 }), 1 - ease(t, 1.65, 1.95));
   }
 };
 

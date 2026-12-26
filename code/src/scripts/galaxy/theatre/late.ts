@@ -188,7 +188,7 @@ function ballAt(t: number): { readonly at: Point; readonly flat: number } {
 
 const bouncing: Scene = {
   lasts: 5,
-  told: 2.9,
+  told: 4,
   best: 2.9,
   heard: [cue(0.2, 'idea', { level: 0.8 }), ...HOPS.map((hop, index) => cue(hop.at, 'ball', { level: 1.3 - index * 0.16 })), cue(3.92, 'ball', { level: 0.6 })],
   draw(pen, t) {
