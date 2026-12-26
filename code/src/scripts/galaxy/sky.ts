@@ -102,7 +102,8 @@ export interface SkyHandle {
   /** Hands over something he tells, once every star knows its part in it. */
   stage(picture: Picture, play: Play): void;
   /** The lines are what the lights say when the camera is close enough to read them. */
-  show(figure: Figure, closeness: Closeness, lines: readonly string[]): void;
+  /** Again is for a picture that is already up: it is acted out from the start. */
+  show(figure: Figure, closeness: Closeness, lines: readonly string[], again?: boolean): void;
   /** What the lights around the name say: what he would keep doing and what this visitor left. Say it before show(). */
   lights(common: readonly string[], own: readonly string[]): void;
   /** What a visitor has just written leaves as a star, goes round him, then round the name, and joins the lights. The whole sky notices. */
@@ -1322,7 +1323,8 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
     dirty = false;
     if (alive) {
       const before = actedFor();
-      clock += dt;
+      // Not held back like the rest on a slow computer: what is acted out has to keep up with what is being said.
+      clock += deltaMs / 1000;
       if (acting !== null) options.acted?.(acting.play.scene, before, actedFor());
       // Close up, the same turn would carry the words off the screen.
       spin += dt * SPIN_PER_SECOND * (1 - camera.zoom * 0.96) * (figure === 'name' ? LAST_SPIN : 1 + whirling);
@@ -1444,7 +1446,8 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
   const setOff = (before: Play | null = null, relights = false, wasFace = false): void => {
     wasDrawn = before !== null || wasFace;
     if (geometry !== null && !options.still && geometry.width > 0) {
-      acting?.play.at(0);
+      // From where it has got to: it may only be moving over, in the middle of what it was acting out.
+      acting?.play.at(actedFor());
       tradePlaces(geometry, before);
     }
     isRelighting = relights;
@@ -1481,13 +1484,19 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
   };
 
   /** Lets the told lines in, one after another. Whoever asked for less motion gets them all. */
-  const tellWords = (): void => {
+  const tellWords = (told: number): void => {
     const all = Math.max(0, ...Array.from(said.values(), ({ from }) => from)) + TELLING.fade;
     gsap.killTweensOf(camera, 'told');
-    camera.told = options.still ? all : 0;
+    camera.told = options.still ? all : Math.min(told, all);
     if (options.still) return;
-    gsap.to(camera, { told: all, duration: all, ease: 'none' });
-    options.told?.(Array.from(said.values(), ({ from }) => from).sort((one, other) => one - other));
+    gsap.to(camera, { told: all, duration: all - camera.told, ease: 'none' });
+    hearThem(camera.told);
+  };
+
+  /** Says when each of the lines still to come will be in, from this moment of the telling. */
+  const hearThem = (told: number): void => {
+    const left = Array.from(said.values(), ({ from }) => from - told).filter((seconds) => seconds >= 0);
+    options.told?.(left.sort((one, other) => one - other));
   };
 
   const wave = (from: Point | null): void => {
@@ -1530,6 +1539,10 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
       settleLights(true);
       travel = 1;
       dirty = true;
+      // Its new size has wiped it, and the browser paints before the next frame.
+      if (isFirst || document.hidden) return;
+      placeStars(next, 0);
+      draw(next);
     },
     move(next, stays) {
       if (geometry === null) return;
@@ -1594,10 +1607,11 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
     goDark() {
       easeCamera({ dark: 1 }, DARK.falls, 'power2.in');
     },
-    show(nextFigure, nextCloseness, lines) {
+    show(nextFigure, nextCloseness, lines, again = false) {
       leave();
-      if (nextFigure !== figure) {
-        const before = acting?.play ?? null;
+      if (nextFigure !== figure || again) {
+        // Acting the same thing out again, there is nothing to turn into anything.
+        const before = nextFigure === figure ? null : (acting?.play ?? null);
         const wasFace = isFace();
         const relights = nextFigure === 'name' && camera.dark > 0;
         if (relights) {
@@ -1621,7 +1635,19 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
           travel = 0;
         }
       }
-      if (nextCloseness === closeness) return;
+      if (nextCloseness === closeness) {
+        if (closeness === 'far' || lines === writing) return;
+        // Another language: the lights that are in change their words, and the ones still to come are heard.
+        writing = lines;
+        if (geometry !== null) {
+          handOutWords(geometry);
+          handOutArrow(geometry);
+        }
+        dirty = true;
+        // Lines of another length, so there may be room for one more than before.
+        tellWords(camera.told);
+        return;
+      }
       if (closeness === 'far') {
         writing = lines;
         if (geometry !== null) {
@@ -1629,7 +1655,7 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
           handOutArrow(geometry);
         }
         // Once, on the way in. Going from all the lights to his, what is already written stays.
-        tellWords();
+        tellWords(0);
       }
       closeness = nextCloseness;
       const close = nextCloseness === 'far' ? 0 : 1;

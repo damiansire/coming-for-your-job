@@ -19,7 +19,7 @@ export function createSameFinger(): SameFinger {
     },
     isStill(now) {
       if (now - lastAt >= SAME_FINGER_MS) return false;
-      lastAt = now;
+      lastAt = Math.max(lastAt, now);
       return true;
     }
   };

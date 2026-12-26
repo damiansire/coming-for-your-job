@@ -71,6 +71,12 @@ export function createVoyage(him: () => OperatorHandle | null): Voyage {
     },
     turnBack(then) {
       if (run === null) return;
+      // It has not left yet, so there is no way back, and GSAP would never say that it is over.
+      if (run.time() === 0) {
+        run.pause();
+        then();
+        return;
+      }
       run.eventCallback('onReverseComplete', then).timeScale(Math.max(1, clock.at / HURRY_SECONDS)).reverse();
     },
     stop
