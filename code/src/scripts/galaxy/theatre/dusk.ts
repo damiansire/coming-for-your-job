@@ -949,4 +949,60 @@ const dangling: Scene = {
   }
 };
 
-export const DUSK = { studio, mouthing, taking, pressing, throned, dangling, climbing, teaching, running, unseen, blaming };
+// ---------- What he answered right away the first time ----------
+
+const speechless: Scene = {
+  lasts: 5,
+  told: 4.2,
+  best: 2,
+  draw(pen, t) {
+    pen.view({ at: { x: 330, y: 306 }, zoom: 0.96 });
+    pen.light({ at: { x: 330, y: -40 }, reach: 620, near: 0.6, rest: 0.34 });
+    floor(pen, 'floor', GROUND + 92, 330, 260);
+    armchair(pen, HIS_CHAIR, 1, { isFront: true, ground: GROUND + 92 });
+    // He sits up and stands his chest out like that time. His mouth opens twice, and there is nothing in it.
+    const goes = ease(t, 3, 3.8);
+    const proud = settle(t, 0.75, 1.3, 1.6) * (1 - goes);
+    const looksDown = ease(t, 3.95, 4.5);
+    const on = onIt(HIS_CHAIR, 1);
+    const hips = on(0, mix(56, 50, proud));
+    const hand = (side: 1 | -1): Point => {
+      const arm = on(side * 74, 12);
+      return { x: mix(arm.x, hips.x + side * 45 * IN_IT, proud), y: mix(arm.y, hips.y - 14 * IN_IT, proud) };
+    };
+    const kick = (late: number): number => sway(t, 0.62, late) * 9 * (1 - proud) * ease(t, 0, 0.5);
+    const foot = (side: 1 | -1): Point & { readonly turn: number; readonly bend: Point } => {
+      const kicks = kick(side > 0 ? 0.42 : 0);
+      return { ...on(side * 19 + kicks, 128 - Math.abs(kicks) * 0.35), turn: -kicks * 1.2, bend: { x: side * 0.3, y: -1 } };
+    };
+    drawSeated(
+      body(
+        pen,
+        'him',
+        {
+          at: hips,
+          size: IN_IT,
+          turn: 0.05,
+          lean: -3 * proud,
+          hunch: mix(mix(0.44, 0.62, goes), 0, proud),
+          head: { turn: through(t, [0, 0], [0.7, 0.12], [2.9, 0.08], [3.9, 0], [4.5, -0.3]), nod: mix(mix(3, 16, goes), -8, proud) + 4 * looksDown, tilt: -5 * looksDown },
+          face: {
+            eyes: Math.min(blink(t, 9), 1),
+            look: { x: -0.7 * looksDown, y: through(t, [0, 0], [0.5, -0.7], [1.4, -0.3], [2.3, -0.3], [2.6, 0.2], [3.8, 0.6], [4.4, 0.9]) },
+            brow: through(t, [0, -0.6], [0.8, 0], [1.9, 0], [2.5, -0.8], [3.4, -1]),
+            raise: through(t, [0, 0.6], [1.2, 0.5], [2.2, 0.8], [3.6, 0.5]),
+            smile: through(t, [0, -0.4], [0.7, 0], [1.3, 0.8], [1.9, 0.5], [2.6, -0.2], [3.6, -0.7]),
+            mouth: through(t, [0, 0], [1.4, 0], [1.65, 0.75], [2, 0.65], [2.2, 0], [2.4, 0], [2.6, 0.5], [2.85, 0.4], [3.1, 0])
+          },
+          near: { ...hand(-1), bend: { x: -1, y: mix(0.5, 0.1, proud) }, turn: mix(10, 60, proud) },
+          far: { ...hand(1), bend: { x: 1, y: mix(0.5, 0.1, proud) }, turn: mix(-10, -60, proud) },
+          nearFoot: foot(-1),
+          farFoot: foot(1)
+        },
+        HIM
+      )
+    );
+  }
+};
+
+export const DUSK = { studio, mouthing, taking, pressing, throned, dangling, speechless, climbing, teaching, running, unseen, blaming };
