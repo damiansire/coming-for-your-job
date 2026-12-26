@@ -24,10 +24,10 @@ function pencil(pen: Pen, id: string, tip: Point, away: Point, long = 34): void 
 /** A pencil that is only used by its other end: the point is new, and the rubber is worn down to the tin. */
 function rubber(pen: Pen, id: string, tip: Point, goes: number): void {
   const on = (along: number): Point => from(tip, goes, along);
-  bar(pen, `${id}.wood`, on(14), on(82), 4.6, CANARY, {}, { fine: 1.3 });
-  pen.ribbon(`${id}.cone`, [on(82), on(96)], (along) => mix(4.6, 1.2, along), PAPER, {}, { cut: true, pieces: 3, fine: 1.6 });
-  bar(pen, `${id}.tin`, on(3), on(14), 5.6, PALE, {}, { fine: 1.6 });
-  pen.ribbon(`${id}.rubber`, [on(0), on(3)], 4.4, RED, {}, { pieces: 3, fine: 1.8 });
+  bar(pen, `${id}.rubber`, tip, on(5), 5, RED, {}, { fine: 1.8 });
+  bar(pen, `${id}.wood`, on(18), on(70), 4.6, CANARY, {}, { fine: 1.3 });
+  pen.ribbon(`${id}.cone`, [on(70), on(82)], (along) => mix(4.6, 1.2, along), PAPER, {}, { cut: true, pieces: 3, fine: 1.6 });
+  bar(pen, `${id}.tin`, on(5), on(18), 5.8, DARK, {}, { fine: 1.8 });
 }
 
 /** On the sheet: how far under its middle the floor is, how big the ball, and how far off that floor it gets to her. */
@@ -72,7 +72,8 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
     clock(pen, 'clock', { x: 168, y: 84 }, 1.04, 1 + (isHis ? 1.6 : 0.5) * t);
     // Whoever is in a hurry, behind the chair.
     const size = 1.2;
-    const legs = standing(546, FLOOR, size, 17, -1);
+    const sheet = { x: 290, y: 224, turn: -6 };
+    const legs = standing(isHis ? 546 : 524, FLOOR, size, 17, -1);
     const says = Math.max(0, sway(t, 3.4)) * mix(0.8, 0.25, looks);
     const over = body(
       pen,
@@ -81,11 +82,11 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
         ...legs,
         size,
         turn: -0.52,
-        lean: mix(15, 9, looks) + taps * 2 + points * 9,
+        lean: mix(15, 9, looks) + taps * 2 + points * 15,
         head: { turn: mix(-0.56, -0.4, looks), nod: mix(6, 20, looks) - taps * 3, tilt: mix(-5, 4, looks) },
         face: { eyes: blink(t, 4), look: { x: -0.8, y: mix(0.4, 0.9, looks) }, brow: isHis ? 0.5 : mix(-0.7, 0.4, looks), raise: isHis ? 0.7 : 0.3, smile: isHis ? 0.1 : mix(0.5, -0.2, looks), mouth: says },
         near: isHis ? { x: legs.at.x - 40, y: legs.at.y - 118, bend: { x: 0.8, y: 1 }, turn: -30 } : { x: mix(legs.at.x + 26, legs.at.x - 52, looks), y: mix(legs.at.y + 4, legs.at.y - 74, looks), bend: { x: 0.8, y: 1 }, turn: -20 * looks },
-        far: { x: mix(seat + 12, seat - 62, points), y: mix(226 - taps * 14, 206, points), bend: { x: 0.2, y: 1 }, turn: mix(30, 0, points) }
+        far: { x: mix(seat + 12, sheet.x + 62, points), y: mix(226 - taps * 14, 204, points), bend: { x: 0.2, y: 1 }, turn: mix(30, 0, points) }
       },
       stands
     );
@@ -99,14 +100,16 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
     if (!isHis) pen.ribbon('watch', [between(over.near.hand, over.near.elbow, 0.2), between(over.near.hand, over.near.elbow, 0.36)], 9, CANARY, {}, { cut: true, pieces: 3 });
     office(pen, seat);
     const works = 1 - sinks * 0.6;
-    const sheet = { x: 262, y: 224, turn: -6 };
-    const rubs: Point = { x: sheet.x + sway(t, 3.2) * 12 * works, y: ballOn(sheet, 1).y - 2 };
+    // She stops while his hand is in the way.
+    const stops = ease(t, 0.9, 1.2) * (1 - ease(t, 2.3, 2.7));
+    const rubs: Point = { x: mix(sheet.x + sway(t, 3.2) * 12 * works, 318, stops), y: mix(ballOn(sheet, 1).y - 2, 270, stops) };
+    const goes = mix(-24, -12, stops);
     const who = body(
       pen,
       'sits',
       sitting(seat, t, {
-        lean: mix(9, 20, sinks),
-        hunch: mix(0.2, 0.62, sinks) + taps * 0.05,
+        lean: isHis ? mix(9, 20, sinks) : 13,
+        hunch: mix(0.2, isHis ? 0.62 : 0.5, sinks) + taps * 0.05,
         head: { turn: isHis ? -0.52 : through(t, [0, -0.5], [0.5, -0.2], [1.2, -0.2], [1.8, -0.55]), nod: mix(isHis ? 6 : 2, 20, sinks) + taps * 3, tilt: isHis ? 0 : through(t, [0, 0], [0.5, 8], [1.2, 8], [1.8, -4]) },
         face: {
           eyes: isHis ? mix(blink(t, 3), 0.5, swell(t, 0.7, 1.1, 2.6)) : Math.min(blink(t, 3), mix(1, 0.6, sinks)),
@@ -115,7 +118,7 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
           raise: isHis ? 0 : swell(t, 0.2, 0.6, 1.6),
           smile: isHis ? -0.7 : through(t, [0, 0], [0.6, 0.6], [1.3, 0.5], [2, -0.7])
         },
-        near: isHis ? { x: 322 + sway(t, 3.1) * 3, y: DESK_Y - 8, turn: 8 } : { ...from(rubs, -58, 36), bend: { x: 0.3, y: 1 } },
+        near: isHis ? { x: 322 + sway(t, 3.1) * 3, y: DESK_Y - 8, turn: 8 } : { ...from(rubs, goes, 50), bend: { x: 0.3, y: 1 } },
         far: { x: 306 + sway(t, 2.7, 0.3) * 3, y: DESK_Y - 9, turn: 8 }
       }),
       sits
@@ -125,11 +128,12 @@ const overTheShoulder = (sits: Look, stands: Look, isHis: boolean): Scene => ({
         sideLaptop(pen, 'laptop', { x: 236, y: DESK_Y - 10 }, 1, 1.12);
         return;
       }
-      drawnSheet(pen, 'now', sheet, 1, 1, 0.35 * works);
-      rubber(pen, 'pencil', rubs, -58);
+      drawnSheet(pen, 'now', sheet, 1, 1, 0.35 * works * (1 - stops));
+      rubber(pen, 'pencil', rubs, goes);
     });
     // The hand that will not stay still, over everything.
     over.farArm();
+    if (!isHis) pen.ribbon('finger', [{ x: over.far.hand.x - 8, y: over.far.hand.y + 1 }, { x: over.far.hand.x - 30, y: over.far.hand.y + 6 }], 4.4, SKIN, { shown: points }, { pieces: 3, fine: 1.4 });
     for (const [index, starts] of ASKS.entries()) {
       const life = isHis ? t - starts : -1;
       question(pen, `asks-${index}`, { x: 452 - index * 70, y: 62 - (index % 2) * 9 - clamp(life) * 5 }, 38, clamp(life / 0.28) * (life > 0 ? 1 : 0));
