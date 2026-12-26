@@ -11,8 +11,6 @@ export interface Recorded {
 }
 
 export const SOUNDS = {
-  /** A rain stick: her stars changing places. */
-  stars: { takes: 5, level: 0.42 },
   /** A finger on the glass of a phone, and what it sends. The first of the four is the shortest. */
   tap: { takes: 3, level: 1.4 },
   whoosh: { takes: 4, level: 0.5 },

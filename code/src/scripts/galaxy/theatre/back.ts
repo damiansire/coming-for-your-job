@@ -97,7 +97,6 @@ const leaning: Scene = {
   lasts: 6.4,
   told: 2.1,
   best: 1.4,
-  heard: [cue(1.7, 'stars')],
   draw(pen, t) {
     // The hand comes back for as long as it takes to lean on it. Then there is nothing there, and he stays like that.
     const gone = Math.max(1 - ease(t, 0.12, 0.62), ease(t, 1.7, 2.7));
@@ -138,7 +137,7 @@ const offering: Scene = {
   lasts: 4.8,
   told: 1.9,
   best: 1.9,
-  heard: [cue(0.15, 'creak', { take: 1, level: 0.7 }), cue(0.8, 'stars', { level: 0.7 })],
+  heard: [cue(0.15, 'creak', { take: 1, level: 0.7 })],
   draw(pen, t) {
     const turns = ease(t, 0.1, 0.7);
     const gives = settle(t, 0.25, 0.95, 0.5);

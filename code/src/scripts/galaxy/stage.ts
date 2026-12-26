@@ -21,7 +21,7 @@ import type { Start } from './lights';
 import { TALK_VIEW, type Point, type View } from './shapes';
 import { createSky, CURTAIN_SECONDS, type Box, type Closeness, type Figure, type Geometry, type Ring, type SkyHandle } from './sky';
 import { printFace, printName, type Expression, type Print } from './print';
-import { ALWAYS, BREEZE, FORMS, GUST, heardAround, HIS_STAR, HOP, LEAVES, lit, MELTS, RISES, SETTLES, SIP, UNDRAWN as UNDRAWN_SOUND, windForce } from './score';
+import { ALWAYS, BREEZE, GUST, heardAround, HIS_STAR, HOP, LEAVES, lit, RISES, SETTLES, SIP, windForce } from './score';
 import { dipUnder, extentOf, fitBeside, slideAside, type Frame, type Lane } from './room';
 import { createSameFinger } from './same-finger';
 import { createSounds } from './sounds';
@@ -144,8 +144,6 @@ const RISING_GAP = 5;
 const ANSWER_SECONDS = 1.4;
 /** While she says that she is drawing him, he is only his dots: from this share of the line on, how fast they come apart, and how long they stay. */
 const UNDRAWN = { from: 0.5, seconds: 0.45, stays: 1.15, whole: 0.76, least: 0.33 } as const;
-/** The browser needs about this long to start sounding after the first touch, in seconds. */
-const SOUND_STARTS_AFTER = 0.15;
 /** His star rings once he has said that it does. */
 const RINGS_AFTER = 0.05;
 /** Her voice is a wave, and in her hand he feels it: when it gets to him, and how much, next to a gust. */
@@ -533,7 +531,6 @@ function turnInto(figure: Figure, closeness: Closeness, again = false): void {
   if (figure !== shown || again) {
     shownAt = performance.now();
     sounds.fade();
-    hear(figure === 'galaxy' ? MELTS : FORMS);
   }
   shown = figure;
   makeRoom();
@@ -784,7 +781,6 @@ function undraw(lineSeconds: number): void {
         repeatDelay: UNDRAWN.stays,
         onStart: () => {
           figure.toggleAttribute('data-undrawn', true);
-          hear(UNDRAWN_SOUND);
         },
         onComplete: drawAgain
       }
@@ -1260,8 +1256,6 @@ const play = (): void => {
   if (at !== SILENCE) return;
   countMilestone(playMilestone(place));
   say(firstLine());
-  // The sound takes a moment to get going, and the first stars would come in silence.
-  if (voice.mix() === null) hearLater([{ at: SOUND_STARTS_AFTER, ...FORMS }]);
 };
 /** The talk takes over six minutes. While working on it, ?line=26 starts there. The build leaves this out. */
 function firstLine(): number {
