@@ -136,12 +136,12 @@ const yawning: Scene = {
     const first = Math.floor(gone);
     for (let slot = 0; slot < 6; slot += 1) {
       // Each sheet keeps its name on its whole way, and takes it again once it is out of sight on the other side.
-      const frame = first + ((((slot - first) % 6) + 6) % 6);
+      const frame = first + 1 + ((((slot - first - 1) % 6) + 6) % 6);
       const x = -66 + (frame - gone) * 146;
       const place: Point = { x, y: 92 + Math.sin(x / 90) * 5 };
       const there = clamp((x + 60) / 60) * clamp((760 - x) / 60);
       pen.form(`frame-${slot}`, FRAME, { ...place, size: 0.98, turn: sway(t, 0.3, slot * 0.2) * 1.6 }, { shown: there });
-      ball(pen, `ball-${slot}`, { x, y: place.y + 34 - highOn(frame) * 66 }, there < 0.5 ? 0 : 0.6, 0, { x: 0.4, y: 0 });
+      ball(pen, `ball-${slot}`, { x, y: place.y + 34 - highOn(frame) * 66 }, 0.6 * there, 0, { x: 0.4, y: 0 });
     }
     const him = body(
       pen,
@@ -193,7 +193,7 @@ const keeping: Scene = {
       const turn = ((spin * (1 - life)) / 180) * Math.PI;
       const middle: Point = { x: x + Math.sin(life * 6 + index) * 22 * (1 - life), y: mix(-70, FLOOR + 1 + (index % 3) * 6, life * life * 0.4 + life * 0.6) };
       const long = 58 * small;
-      pen.ribbon(`spare-${index}`, [from(middle, (turn * 180) / Math.PI + 180, long), from(middle, (turn * 180) / Math.PI, long)], mix(44 * small, 3.4, lies), PAPER, { shown: life > 0 ? 1 : 0 }, { cut: true, pieces: 3 });
+      pen.ribbon(`spare-${index}`, [from(middle, (turn * 180) / Math.PI + 180, long), from(middle, (turn * 180) / Math.PI, long)], mix(44 * small, 3.4, lies), PAPER, { shown: ease(life, 0, 0.12) }, { cut: true, pieces: 3 });
     });
     const him = body(
       pen,

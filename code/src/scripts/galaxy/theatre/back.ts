@@ -173,7 +173,7 @@ const offering: Scene = {
     steam(pen, 'steam', { x: cup.x - 4, y: cup.y - 25 }, t + 0.8, 0.86, ease(t, 0.7, 1));
     // From where nobody sits, and with its palm up for the first time.
     const wrist: Point = { x: mix(800, 648, comes), y: mix(420, 294, comes) + sway(t, 0.3) * 3 };
-    herHand(pen, 'her', { at: wrist, turn: 186 + 3 * sway(t, 0.3), size: 1.12, curl: [0.2, 0.24, 0.28, 0.34], thumb: 0.5, spread: 0.34, cupped: true, arm: [{ x: wrist.x + 150, y: wrist.y + 120 }] }, t);
+    herHand(pen, 'her', { at: wrist, turn: 186 + 3 * sway(t, 0.3), size: 1.12, curl: [0.2, 0.24, 0.28, 0.34], thumb: 0.5, spread: 0.34, cupped: true, arm: [{ x: wrist.x + 150, y: wrist.y + 120 }] }, t, { shown: ease(t, 0.7, 1.05) });
   }
 };
 
