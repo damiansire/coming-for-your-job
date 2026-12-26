@@ -141,6 +141,10 @@
         "file": "es-fcdc19e4.mp3",
         "ms": 1862
       },
+      "Sigue siendo animadora.": {
+        "file": "es-3c51874f.mp3",
+        "ms": 1138
+      },
       "Te entiendo. Igual la necesito para hoy. Y no gastes de más, que los recursos son escasos.": {
         "file": "es-d3154cec.mp3",
         "ms": 6026,
@@ -318,6 +322,10 @@
       "¿Y a quién le emocionaba tu código?": {
         "file": "es-a6fbdd2c.mp3",
         "ms": 3090
+      },
+      "Ella ya no dibuja. Corrige lo que dibujo yo. Por la mitad de la plata.": {
+        "file": "es-7d5ad352.mp3",
+        "ms": 6170
       },
       "Ya va.": {
         "file": "es-218926de.mp3",
@@ -535,6 +543,10 @@
         "file": "en-a912770e.mp3",
         "ms": 2930
       },
+      "She's still an animator.": {
+        "file": "en-371eecb0.mp3",
+        "ms": 1230
+      },
       "I hear you. I still need it today. And don't overspend, resources are limited.": {
         "file": "en-a8d806d7.mp3",
         "ms": 4890,
@@ -708,6 +720,10 @@
       "And who got excited about your code?": {
         "file": "en-49d7d607.mp3",
         "ms": 3238
+      },
+      "She doesn't draw anymore. She fixes what I draw. For half the pay.": {
+        "file": "en-a369c161.mp3",
+        "ms": 6151
       },
       "Almost.": {
         "file": "en-1e194b12.mp3",

@@ -90,6 +90,8 @@ export type Picture =
   | 'yawning'
   | 'keeping'
   | 'laughing'
+  | 'mending'
+  | 'insisting'
   | 'patting'
   | 'rationing'
   | 'waiting'
@@ -282,6 +284,10 @@ export const TALK: readonly Beat[] = [
     sinks(told('fear', [phrase('yawning', "Thing is, animating does nothing for me.", 'Es que a mí animar no me emociona.'), phrase('keeping', 'I only care about the result.', 'Solo me importa el resultado.')], null, 0.35)),
     asked(beat('galaxy', 'fear', 'And who got excited about your code?', '¿Y a quién le emocionaba tu código?', null, 0.35)),
     told('fear', [phrase('laughing', 'I did. And the other programmers...', 'A mí. Y a los otros programadores...')], null, 0.35),
+    // She used to laugh at what she drew, too.
+    sinks(by('galaxy', told('fear', [phrase('mending', "She doesn't draw anymore. She fixes what I draw. For half the pay.", 'Ella ya no dibuja. Corrige lo que dibujo yo. Por la mitad de la plata.')], null, 0.35))),
+    // He says it to the sky, and she is right behind him. It takes him that long to turn around.
+    then(2000, told('fear', [phrase('insisting', "She's still an animator.", 'Sigue siendo animadora.')], null, 0.35)),
     told(
       'fear',
       [

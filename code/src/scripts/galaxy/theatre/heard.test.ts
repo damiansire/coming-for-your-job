@@ -15,7 +15,7 @@ const scenes = Object.entries(STAGED) as [Picture, Scene][];
 const takesOf = ({ sound, take }: Heard): readonly string[] => (take === undefined ? Array.from({ length: recordedAs(sound).takes }, (_, one) => soundFile(sound, one)) : [soundFile(sound, take)]);
 
 /** Nothing sounds before the first touch, and in the others what matters is what is not there. */
-const SILENT: readonly Picture[] = ['unsent', 'mouthing', 'speechless', 'halfway', 'unseen', 'correcting', 'vanishing', 'leaning'];
+const SILENT: readonly Picture[] = ['unsent', 'mouthing', 'speechless', 'halfway', 'unseen', 'correcting', 'vanishing', 'leaning', 'insisting'];
 
 it('has every recording it asks for, and none that nobody asks for', () => {
   const files = readdirSync(FOLDER).filter((name) => name.endsWith('.mp3'));

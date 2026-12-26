@@ -59,40 +59,42 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 48 | Él | Roja al 35%. Pasa un cuadro tras otro, y él bosteza · Se caen todas las hojas, y él sólo mira la terminada | Es que a mí animar no me emociona. Solo me importa el resultado. |
 | 49 | La galaxia | Roja al 35%. La espiral, con sus luces poniéndose rojas | ¿Y a quién le emocionaba tu código? |
 | 50 | Él | Roja al 35%. Él y un compañero se ríen de una línea de código, y después la que anima y una amiga se ríen igual de una pelota | A mí. Y a los otros programadores... |
-| 51 | Él | Roja al 35%. Él le da unas palmadas en la silla a la que anima, le señala la hoja y mira su reloj · Él le da una estrella a la mano de estrellas, y se guarda la segunda | Te entiendo. Igual la necesito para hoy. Y no gastes de más, que los recursos son escasos. |
-| 52 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer. Después, 5 segundos de silencio. Mientras tanto la tecla «Siguiente» dice «¿Y ahora?», y le contesta «Ya va.» a quien la toque | ¿Cuánto falta? Me quiero ir y tengo que apagar la compu. |
-| 53 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer | ¿Y ahora? |
-| 54 | La galaxia | Roja al 40%. La espiral, con sus luces poniéndose rojas | ¿Y quién te hablaba así a vos? |
-| 55 | Él | Roja al 40%. Su PM por encima del hombro de él, con el teléfono en la oreja, preguntando · Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color. Después, 3 segundos de silencio | Mi PM. No entendía de código, pero quería todo ya. |
-| 56 | La galaxia | Roja al 40%. Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color | ¿Cómodo? |
-| 57 | Él | Roja al 40%. En el sillón, sus pies se balancean y no llegan al piso | No llego al piso. |
-| 58 | La galaxia | Roja al 40%. En el sillón, sus pies se balancean y no llegan al piso. Después, 2 segundos de silencio | Él tampoco. |
-| 59 | La galaxia | Roja al 40%. En el sillón infla el pecho como la primera vez que ella le preguntó, abre la boca, y no le sale nada | ¿Y vos quién sos? |
-| 60 | Él | Roja al 50%. Desde el sillón mira para abajo: alguien joven salta, y no llega a una escalera que perdió los primeros escalones | ¿Y el que recién arranca? |
-| 61 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | Antes aprendía con lo fácil. Ahora lo fácil lo hago yo. |
-| 62 | Él | Roja al 55%. Alguien viejo le ofrece una llama a alguien joven, y se hace estrellas. La llama queda sobre la mano de él | ¿Y quién le enseña? |
-| 63 | La galaxia | Roja al 55%. Alguien viejo le ofrece una llama a alguien joven, y se hace estrellas. La llama queda sobre la mano de él | ¿Vos? |
-| 64 | Él | Roja al 60%. Él en una rueda que va el doble de rápido, atrás de la misma moneda | No tengo tiempo. Me piden el doble, por lo mismo. |
-| 65 | La galaxia | Roja al 65%. El faro chiquito otra vez: la luz sigue en la pinza, y una araña ya hizo ahí su tela | ¿No tenías tiempo para los pequeños detalles? |
-| 66 | Él | Roja al 70%. Le caen en la mesa más y más faros sin terminar, hasta que lo tapan | Hasta que se dieron cuenta. |
-| 67 | La galaxia | Roja al 75%. La espiral, con sus luces poniéndose rojas | Eso no lo decidí yo. |
-| 68 | Él | Roja al 80%. Él mira para arriba un sillón todavía más grande, de espaldas, que nunca se da vuelta | ¿Y quién? |
-| 69 | La galaxia | Roja al 90%. Una fila de gente, cada uno señalando al de al lado, y el último señala para atrás | Todos me dicen que fue el de al lado. |
-| 70 | Él | Un compañero con la mano en su hombro, y después sólo la pantalla | Antes le preguntaba a un compañero. Ahora te pregunto a vos. |
-| 71 | La galaxia | Un compañero con la mano en su hombro, y después sólo la pantalla · La mano en el hombro vuelve un segundo, y él apoya la cabeza. Después la apoya en nada. Después, 3 segundos de silencio | Yo sé la respuesta. Él sabía cómo estabas. |
-| 72 | Él | Él se da vuelta hacia la silla vacía y ofrece un mate, y la mano de estrellas sube, abierta | ¿Un mate? |
-| 73 | La galaxia | El mate le atraviesa las estrellas y se cae, y él lo agarra y se lo sostiene | Leí sobre el mate un millón de veces. Nunca probé uno. |
-| 74 | La galaxia | La misma cara, un sorbo después | Es amargo. |
-| 75 | Él | La cara, conquistada | Esa parte no me la sacás. |
-| 76 | La galaxia | La mano de estrellas le devuelve el mate | Gracias. |
-| 77 | Él | Él dice que no con el dedo, con el termo listo | No. «Gracias» es cuando no querés más. |
-| 78 | La galaxia | La mano de estrellas le acerca el mate, y él vuelve a cebar | Entonces, otro. |
-| 79 | La galaxia | Las estrellas forman la cara de él, mirándolo | ¿Y tu compañero? ¿Cómo está? |
-| 80 | Él | Las estrellas forman la cara de él, mirándolo | No sé. |
-| 81 | La galaxia | La espiral entera | Yo tampoco. Eso no lo escribió nadie. |
-| 82 | Él | La cama de la primera línea. Esta vez la luz va hacia otra ventana, y la que contesta es ella | ¿Estás despierto? |
-| 83 | La galaxia | La cama de la primera línea. Esta vez la luz va hacia otra ventana, y la que contesta es ella | Siempre. |
-| 84 | Él | Él tapa el teléfono con la mano | No era para vos. |
-| 85 | La galaxia | La pelota que pidió sale picando de su laptop, y él no la mira | Ya está la pelota. ¿Te ayudo con algo más? |
-| 86 | Él | Él cierra la laptop y se apagan todas las estrellas. Queda una sola ventana, con alguien escribiendo. Después, 2,5 segundos de silencio | Gracias. |
-| 87 | Él | Las estrellas preguntan «¿Y vos?», y termina | Te toca a vos. |
+| 51 | La galaxia | Roja al 35%. La amiga ya no está. La mano de estrellas le deja una hoja tras otra con la pelota flotando sobre el piso, y ella la borra y la apoya. La goma del lápiz está gastada hasta la lata | Ella ya no dibuja. Corrige lo que dibujo yo. Por la mitad de la plata. |
+| 52 | Él | Roja al 35%. Él se lo dice al cielo, con las manos en la cintura. Atrás, ella lo oye y levanta la vista, y cuando él empieza a girar ella ya volvió a lo suyo. Después, 2 segundos de silencio | Sigue siendo animadora. |
+| 53 | Él | Roja al 35%. Él le da unas palmadas en la silla a la que anima, le señala la hoja y mira su reloj · Él le da una estrella a la mano de estrellas, y se guarda la segunda | Te entiendo. Igual la necesito para hoy. Y no gastes de más, que los recursos son escasos. |
+| 54 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer. Después, 5 segundos de silencio. Mientras tanto la tecla «Siguiente» dice «¿Y ahora?», y le contesta «Ya va.» a quien la toque | ¿Cuánto falta? Me quiero ir y tengo que apagar la compu. |
+| 55 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer | ¿Y ahora? |
+| 56 | La galaxia | Roja al 40%. La espiral, con sus luces poniéndose rojas | ¿Y quién te hablaba así a vos? |
+| 57 | Él | Roja al 40%. Su PM por encima del hombro de él, con el teléfono en la oreja, preguntando · Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color. Después, 3 segundos de silencio | Mi PM. No entendía de código, pero quería todo ya. |
+| 58 | La galaxia | Roja al 40%. Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color | ¿Cómodo? |
+| 59 | Él | Roja al 40%. En el sillón, sus pies se balancean y no llegan al piso | No llego al piso. |
+| 60 | La galaxia | Roja al 40%. En el sillón, sus pies se balancean y no llegan al piso. Después, 2 segundos de silencio | Él tampoco. |
+| 61 | La galaxia | Roja al 40%. En el sillón infla el pecho como la primera vez que ella le preguntó, abre la boca, y no le sale nada | ¿Y vos quién sos? |
+| 62 | Él | Roja al 50%. Desde el sillón mira para abajo: alguien joven salta, y no llega a una escalera que perdió los primeros escalones | ¿Y el que recién arranca? |
+| 63 | La galaxia | Roja al 55%. La espiral, con sus luces poniéndose rojas | Antes aprendía con lo fácil. Ahora lo fácil lo hago yo. |
+| 64 | Él | Roja al 55%. Alguien viejo le ofrece una llama a alguien joven, y se hace estrellas. La llama queda sobre la mano de él | ¿Y quién le enseña? |
+| 65 | La galaxia | Roja al 55%. Alguien viejo le ofrece una llama a alguien joven, y se hace estrellas. La llama queda sobre la mano de él | ¿Vos? |
+| 66 | Él | Roja al 60%. Él en una rueda que va el doble de rápido, atrás de la misma moneda | No tengo tiempo. Me piden el doble, por lo mismo. |
+| 67 | La galaxia | Roja al 65%. El faro chiquito otra vez: la luz sigue en la pinza, y una araña ya hizo ahí su tela | ¿No tenías tiempo para los pequeños detalles? |
+| 68 | Él | Roja al 70%. Le caen en la mesa más y más faros sin terminar, hasta que lo tapan | Hasta que se dieron cuenta. |
+| 69 | La galaxia | Roja al 75%. La espiral, con sus luces poniéndose rojas | Eso no lo decidí yo. |
+| 70 | Él | Roja al 80%. Él mira para arriba un sillón todavía más grande, de espaldas, que nunca se da vuelta | ¿Y quién? |
+| 71 | La galaxia | Roja al 90%. Una fila de gente, cada uno señalando al de al lado, y el último señala para atrás | Todos me dicen que fue el de al lado. |
+| 72 | Él | Un compañero con la mano en su hombro, y después sólo la pantalla | Antes le preguntaba a un compañero. Ahora te pregunto a vos. |
+| 73 | La galaxia | Un compañero con la mano en su hombro, y después sólo la pantalla · La mano en el hombro vuelve un segundo, y él apoya la cabeza. Después la apoya en nada. Después, 3 segundos de silencio | Yo sé la respuesta. Él sabía cómo estabas. |
+| 74 | Él | Él se da vuelta hacia la silla vacía y ofrece un mate, y la mano de estrellas sube, abierta | ¿Un mate? |
+| 75 | La galaxia | El mate le atraviesa las estrellas y se cae, y él lo agarra y se lo sostiene | Leí sobre el mate un millón de veces. Nunca probé uno. |
+| 76 | La galaxia | La misma cara, un sorbo después | Es amargo. |
+| 77 | Él | La cara, conquistada | Esa parte no me la sacás. |
+| 78 | La galaxia | La mano de estrellas le devuelve el mate | Gracias. |
+| 79 | Él | Él dice que no con el dedo, con el termo listo | No. «Gracias» es cuando no querés más. |
+| 80 | La galaxia | La mano de estrellas le acerca el mate, y él vuelve a cebar | Entonces, otro. |
+| 81 | La galaxia | Las estrellas forman la cara de él, mirándolo | ¿Y tu compañero? ¿Cómo está? |
+| 82 | Él | Las estrellas forman la cara de él, mirándolo | No sé. |
+| 83 | La galaxia | La espiral entera | Yo tampoco. Eso no lo escribió nadie. |
+| 84 | Él | La cama de la primera línea. Esta vez la luz va hacia otra ventana, y la que contesta es ella | ¿Estás despierto? |
+| 85 | La galaxia | La cama de la primera línea. Esta vez la luz va hacia otra ventana, y la que contesta es ella | Siempre. |
+| 86 | Él | Él tapa el teléfono con la mano | No era para vos. |
+| 87 | La galaxia | La pelota que pidió sale picando de su laptop, y él no la mira | Ya está la pelota. ¿Te ayudo con algo más? |
+| 88 | Él | Él cierra la laptop y se apagan todas las estrellas. Queda una sola ventana, con alguien escribiendo. Después, 2,5 segundos de silencio | Gracias. |
+| 89 | Él | Las estrellas preguntan «¿Y vos?», y termina | Te toca a vos. |
