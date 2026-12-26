@@ -110,6 +110,18 @@ describe.each(Object.entries(STAGED) as [Picture, Scene][])('%s', (_, scene) => 
   });
 });
 
+/** The hand is where a ribbon called like its arm ends. What it holds is anywhere along that other one. */
+it.each([['patting', 'sits.arm-near', 'pencil.wood']] as const)('never lets go of what it works with in %s', (picture, arm, held) => {
+  const apart = Array.from({ length: Math.ceil(STAGED[picture].lasts / FRAME) }, (_, frame) => {
+    const marks = notesOf(STAGED[picture], frame * FRAME);
+    const [, , , , handX = NaN, handY = NaN] = marks.find(({ id }) => id === arm)?.at ?? [];
+    const [x = NaN, y = NaN, endX = NaN, endY = NaN] = marks.find(({ id }) => id === held)?.at ?? [];
+    const along = Math.min(1, Math.max(0, ((handX - x) * (endX - x) + (handY - y) * (endY - y)) / ((endX - x) ** 2 + (endY - y) ** 2)));
+    return Math.hypot(x + (endX - x) * along - handX, y + (endY - y) * along - handY);
+  });
+  expect(Math.max(...apart)).toBeLessThan(6);
+});
+
 it.each([
   ['taking', 'him.torso'],
   ['offering', 'her.palm']
