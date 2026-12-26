@@ -11,8 +11,8 @@ import { shorten } from './wishes';
 /** What the sky lends them. */
 export interface Around {
   readonly width: number;
-  /** Where the name is, and the room it keeps for itself, which a new star goes round. */
-  readonly name: Box;
+  /** Where the question is, and the room it keeps for itself, which a new star goes round. */
+  readonly question: Box;
   readonly room: Room;
   /** The dot units of the whole sky. */
   readonly scale: number;
@@ -91,13 +91,13 @@ interface Light {
 const STAR = { path: 'M0 -46 C5 -15 15 -5 46 0 C15 5 5 15 0 46 C-5 15 -15 5 -46 0 C-15 -5 -5 -15 0 -46Z', reach: 46 } as const;
 /** From its middle to a point, in dot units. As it leaves the line it is as big as the one that was there. */
 const SIZE = { common: 7, own: 10.5, leaving: 17 } as const;
-/** The first one comes once the name is set, and the rest one after another. */
+/** The first one comes once the question is set, and the rest one after another. */
 const ARRIVAL = { first: 1.5, every: 0.5, grows: 0.5 } as const;
 /** Once round him, and the rest of the way. It is already going up while it finishes the turn, so it never stops in between. */
 const CLIMB_SECONDS = 2.3;
 const GOES_UP = { at: 1.9, blends: 0.8 } as const;
 const FLIGHT_SECONDS = GOES_UP.at + 3.2;
-/** How far out it goes round the name, when the screen is wide enough for it. */
+/** How far out it goes round the question, when the screen is wide enough for it. */
 const CRUISE = { reach: 1.22, edge: 18 } as const;
 const TRAIL = { dots: 18, apart: 0.034, size: 3.6 } as const;
 const PING = { seconds: 1.1, reach: 34 } as const;
@@ -167,7 +167,7 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
     return light.route !== null && isFlying(light) ? alongTheWay(light.route, home, light.age, sky) : home;
   };
 
-  /** Where it is this long after it was written: round him first, then up and round the name. */
+  /** Where it is this long after it was written: round him first, then up and round the question. */
   const alongTheWay = ({ from, him, leaves }: Route, home: Point, seconds: number, { room, width }: Around): Pass => {
     const round = aroundHim(seconds / CLIMB_SECONDS, from, him);
     if (seconds < GOES_UP.at) return round;
@@ -460,7 +460,7 @@ export function createLights(context: CanvasRenderingContext2D, options: Options
         const share = within((atHome(light) - TIE.after) / TIE.seconds);
         const from = before === undefined ? null : placeOf(before, sky);
         const to = placeOf(light, sky);
-        if (before === undefined || from === null || to === null || share === 0 || isFlying(before) || crosses(from, to, sky.name)) return;
+        if (before === undefined || from === null || to === null || share === 0 || isFlying(before) || crosses(from, to, sky.question)) return;
         context.globalAlpha = shown * TIE.ink;
         tie(from, to, share, scale);
       });

@@ -91,4 +91,4 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 80 | Él | Él tapa el teléfono con la mano | No era para vos. |
 | 81 | La galaxia | La pelota que pidió sale picando de su laptop, y él no la mira | Ya está la pelota. ¿Te ayudo con algo más? |
 | 82 | Él | Él cierra la laptop y se apagan todas las estrellas. Queda una sola ventana, con alguien escribiendo. Después, 2,5 segundos de silencio | Gracias. |
-| 83 | Él | Las estrellas forman su nombre, y termina | Te toca a vos. |
+| 83 | Él | Las estrellas preguntan «¿Y vos?», y termina | Te toca a vos. |

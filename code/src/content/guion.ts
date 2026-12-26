@@ -21,7 +21,7 @@ const SKIES: Readonly<Record<Sky, Words>> = {
   fear: { en: 'The spiral, its lights turning red', es: 'La espiral, con sus luces poniéndose rojas' },
   bitter: { en: 'The same face, one sip later', es: 'La misma cara, un sorbo después' },
   smile: { en: 'The face, won over', es: 'La cara, conquistada' },
-  name: { en: 'The stars spell his name, and it ends', es: 'Las estrellas forman su nombre, y termina' }
+  question: { en: 'The stars ask "And you?", and it ends', es: 'Las estrellas preguntan «¿Y vos?», y termina' }
 };
 
 /** What the stars act out while somebody talks. The scenes themselves are in scripts/galaxy/theatre. */

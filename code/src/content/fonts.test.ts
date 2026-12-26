@@ -33,7 +33,6 @@ describe('every set string is in its subset (if this fails, the subsets need to 
     expect(gaps(DISPLAY, 'dela-gothic-one', displayGlyphs)).toEqual({});
   });
 
-  // Not an accented vowel: the Á brings the combining acute, and Google's cut keeps every capital that composes with it.
   it('would notice a character the subset lacks', () => {
     expect(gaps({ newHeading: 'Dñ' }, 'dela-gothic-one', displayGlyphs)).toEqual({ newHeading: 'Ñ' });
   });

@@ -4,10 +4,10 @@ import { LANGS, SPOKEN, TALK, WRITTEN } from './galaxy-talk';
 import voices from './galaxy-voices.json';
 
 describe('the talk with the galaxy', () => {
-  it('opens with him asking and closes on his name', () => {
+  it('opens with him asking and closes asking whoever is looking', () => {
     expect(TALK[0]?.who).toBe('him');
-    expect(TALK.at(-1)?.sky).toBe('name');
-    expect(TALK.filter((beat) => beat.sky === 'name')).toHaveLength(1);
+    expect(TALK.at(-1)?.sky).toBe('question');
+    expect(TALK.filter((beat) => beat.sky === 'question')).toHaveLength(1);
   });
 
   it('says every line in both languages, short enough to read in one look', () => {

@@ -15,9 +15,9 @@ export type Speaker = 'him' | 'galaxy' | 'actor';
  *   fear    the spiral again, with its lights turning red
  *   bitter  the same face, one sip later
  *   smile   the same face, won over
- *   name    the stars set his name, and the talk is over
+ *   question  the stars ask "And you?", and the talk is over
  */
-export type Sky = 'galaxy' | 'words' | 'mine' | 'face' | 'fear' | 'bitter' | 'smile' | 'name';
+export type Sky = 'galaxy' | 'words' | 'mine' | 'face' | 'fear' | 'bitter' | 'smile' | 'question';
 
 /**
  * Where they are while a line is said. She takes him from each place to the next, and each has its own sky.
@@ -331,7 +331,7 @@ export const TALK: readonly Beat[] = [
     sinks(told('galaxy', [phrase('shielding', "That wasn't for you.", 'No era para vos.')])),
     by('galaxy', told('galaxy', [phrase('bouncing', "The ball's done. Anything else I can help you with?", 'Ya está la pelota. ¿Te ayudo con algo más?')])),
     then(2500, told('galaxy', [phrase('closing', 'Thank you.', 'Gracias.')], 'dark')),
-    beat('him', 'name', 'Your turn.', 'Te toca a vos.')
+    beat('him', 'question', 'Your turn.', 'Te toca a vos.')
   ])
 ];
 
@@ -353,7 +353,7 @@ export const WRITTEN: Readonly<Record<Lang, readonly string[]>> = {
   ]
 };
 
-/** What he would keep doing even if she did it faster: the first lights around his name, over the line that asks for more. */
+/** What he would keep doing even if she did it faster: the first lights around the question, over the line that asks for more. */
 export const KEEPS: Readonly<Record<Lang, readonly string[]>> = {
   en: ['pouring mate', 'coding by hand, sometimes', 'teaching someone'],
   es: ['cebar mate', 'programar a mano, a veces', 'enseñarle a alguien']
@@ -400,6 +400,7 @@ export interface PageCopy {
   /** Goes on to the next line without waiting for this one to end. */
   readonly forward: string;
   readonly otherLang: string;
+  /** Whose story it is, on the last screen. The one telling it has no name. */
   readonly closing: string;
   readonly poke: string;
 }
@@ -428,8 +429,8 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     back: 'Back',
     forward: 'Next',
     otherLang: 'Español',
-    closing: 'I make the web fast, reactive, and built with agents in the loop.',
-    poke: 'Poke Damián'
+    closing: 'A story by Damián Sire',
+    poke: 'Poke him'
   },
   es: {
     role: 'Developer. Resuelvo problemas y creo cosas.',
@@ -454,7 +455,7 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
     back: 'Atrás',
     forward: 'Siguiente',
     otherLang: 'English',
-    closing: 'Hago que la web sea rápida, reactiva y construida con agentes.',
-    poke: 'Tocar a Damián'
+    closing: 'Una historia de Damián Sire',
+    poke: 'Tocarlo'
   }
 };

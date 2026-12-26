@@ -30,7 +30,7 @@ const firstPaintFonts = fontManifest.faces.filter((face) => face.preload);
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const TITLE = address.title.en;
 const HERE = new URL(address.path, 'https://damiansire.github.io/').href;
-const DESCRIPTION = 'Damián Sire, developer, has an honest conversation with a galaxy about AI, work and fear. Every light in it is something somebody wrote.';
+const DESCRIPTION = 'A developer has an honest conversation with a galaxy about AI, work and fear. Every light in it is something somebody wrote.';
 const SHARE_IMAGE = new URL('og.png', HERE).href;
 /** The star that starts the talk. On the last screen it is also the one that takes away what a visitor writes. */
 const STAR = 'M0 -46 C5 -15 15 -5 46 0 C15 5 5 15 0 46 C-5 15 -15 5 -46 0 C-15 -5 -5 -15 0 -46Z';
@@ -43,7 +43,7 @@ const KEYS = [
 ] as const;
 /** What they stand in: the blue of his jumper, with its shade on the same side. */
 const KEYBOARD = 'M2.5 75 V10 C2.5 5 5 2.5 10 2.5 H131.4 C136.4 2.5 138.9 5 138.9 10 V75Z';
-const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a mate, next to a phone made of stars with a message he has not sent yet: Are you awake?';
+const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding a mate, next to a phone made of stars with a message he has not sent yet: Are you awake?';
 ---
 
 <!doctype html>
@@ -338,7 +338,7 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
   }
   .draft::after { content: ""; display: inline-block; width: .5em; height: 1.15em; margin-left: .12em; background: var(--canary); vertical-align: -.2em; }
   @media (prefers-reduced-motion: no-preference) { .draft::after { animation: blink 1.15s steps(1) infinite; } }
-  /* While they talk there is only the talk. Who he is and where to find him wait for the last screen. */
+  /* While they talk there is only the talk. Whose story it is and where to find them wait for the last screen. */
   [data-aside] { transition: opacity .35s ease-out, visibility .35s; }
   .stage[data-talking] [data-aside] { opacity: 0; visibility: hidden; }
 
@@ -735,10 +735,10 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
     .stage[data-squeezed][data-answered] .his-line { transition: opacity .25s ease-out, visibility .25s; }
     .stage[data-squeezed][data-answered] .wish-next { transition-delay: .2s; }
     .wish[data-sent] .wish-star svg { animation: grow-back 1.5s ease-out; }
-    /* The stars are coming back on. First the name, and what there is to do comes once it can be read. */
-    .after > *, .stage[data-sky="name"] :is(.closing, .links) { animation: come-up .6s ease-out 2.6s backwards; }
+    /* The stars are coming back on. First the question, and what there is to do comes once it can be read. */
+    .after > *, .stage[data-sky="question"] :is(.closing, .links) { animation: come-up .6s ease-out 2.6s backwards; }
     .after > .after-keys { animation-delay: 2.95s; }
-    .stage[data-sky="name"] .closing { animation-delay: 3.3s; }
+    .stage[data-sky="question"] .closing { animation-delay: 3.3s; }
   }
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes grow-back { 0%, 45% { scale: 0; } 75% { scale: 1.15; } 100% { scale: 1; } }
@@ -782,10 +782,10 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
      padding, and the first one is pulled back so its text still lines up with the page's edge. */
   .links { --gap: 13px; display: flex; flex-wrap: wrap; margin: 18px 0 0 calc(var(--gap) * -1); font-size: clamp(15px, 1vw, 20px); font-weight: 600; }
   .links a { padding: 9px var(--gap); }
-  /* What he does for a living, small and in a corner: the last word is not his. */
+  /* Whose story it is, small and in a corner: the last word belongs to whoever is reading. */
   .closing { display: none; max-width: 21em; color: var(--on-blue-2); font: 500 clamp(14px, 1vw, 22px)/1.4 var(--f-text); text-wrap: balance; }
-  .stage[data-sky="name"] .closing { display: block; }
-  .stage[data-sky="name"] .links { margin-top: 6px; }
+  .stage[data-sky="question"] .closing { display: block; }
+  .stage[data-sky="question"] .links { margin-top: 6px; }
 
   .transcript { position: absolute; left: 22vw; top: 14svh; width: 40vw; max-height: 62svh; overflow: auto; }
   .transcript .him { font-family: var(--f-mono); }
@@ -818,16 +818,20 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
     .stage[data-shape="wide"] .pointer { translate: none; }
     .stage[data-shape="wide"] .controls { max-width: 60vw; }
     .stage[data-shape="wide"] .closing { max-width: none; font-size: 12.5px; }
-    .stage[data-sky="name"][data-shape="wide"] .links { margin-top: 0; }
+    .stage[data-sky="question"][data-shape="wide"] .links { margin-top: 0; }
     .stage[data-shape="wide"] .his-line[data-long] { width: 240px; max-width: 240px; font-size: 11.5px; }
   }
-  /* With the bars of the browser on, what there is to do takes all of it. */
+  /* With the bars of the browser on there is one line left. The shared talk has a single link, so whose story it is goes beside it. */
   @media (max-height: 359px) {
-    .stage[data-sky="name"][data-shape="wide"] .closing { display: none; }
+    .stage[data-sky="question"][data-shape="wide"] .closing { display: none; }
     .stage[data-shape="wide"]:not([data-caption]) .galaxy-line { font-size: 20px; }
     .stage[data-shape="wide"] .his-line[data-long] { width: 264px; max-width: 264px; font-size: 11px; line-height: 1.24; }
     .stage[data-shape="wide"] .after { width: 63vw; }
     .stage[data-shape="wide"] .wish-note { font-size: 12px; }
+  }
+  @media (max-height: 359px) and (min-width: 640px) {
+    .stage[data-at-once][data-sky="question"][data-shape="wide"] .controls { display: flex; align-items: center; gap: 18px; max-width: none; white-space: nowrap; }
+    .stage[data-at-once][data-sky="question"][data-shape="wide"] .closing { display: block; }
   }
 
   /* ---------- Tall screens: he stands under the galaxy ---------- */
@@ -863,10 +867,10 @@ const SHARE_IMAGE_ALT = 'Damián on a small orange planet at night, holding a ma
   .stage[data-shape="tall"] .links a { flex: 1; display: grid; place-items: center; padding: 0; }
   .stage[data-shape="tall"] .links a:active { background: var(--paper); color: var(--over); }
   /* Beside him, where a phone has nothing else. */
-  .stage[data-shape="tall"] .closing { position: absolute; left: var(--edge); bottom: calc(var(--bar) + 18px); width: 42vw; font-size: clamp(13.5px, 2vw, 20px); }
-  .stage[data-sky="name"][data-shape="tall"] .links { margin: 0; }
+  .stage[data-shape="tall"] .closing { position: absolute; left: var(--edge); bottom: calc(var(--bar) + 18px); width: 48vw; font-size: clamp(13.5px, 2vw, 20px); }
+  .stage[data-sky="question"][data-shape="tall"] .links { margin: 0; }
   /* What there is to do needs all of a screen this short. */
-  @media (max-height: 599px) { .stage[data-sky="name"][data-shape="tall"] .closing { display: none; } }
+  @media (max-height: 519px) { .stage[data-sky="question"][data-shape="tall"] .closing { display: none; } }
 
   /* ---------- While the stars act out what she says, it goes under them ---------- */
 

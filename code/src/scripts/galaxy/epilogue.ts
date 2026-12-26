@@ -1,14 +1,14 @@
-// The last screen, as plain math: how his name is set in stars instead of in ink, and the way a new star takes from the
+// The last screen, as plain math: how the question is set in stars instead of in ink, and the way a new star takes from the
 // line it was written on to its place in the galaxy.
 
 import { hash, hashBetween } from '../core/seed';
 import type { Ink } from './print';
 import type { Point } from './shapes';
 
-/** Of the stars that draw, the ones that set the name. The rest are the galaxy it came out of, open around it. */
-export const NAME_SHARE = 0.46;
+/** Of the stars that draw, the ones that set the question. The rest are the galaxy it came out of, open around it. */
+export const QUESTION_SHARE = 0.46;
 
-/** What makes one dot of the name different from the next, so the letters read as stars that came together. */
+/** What makes one dot of the question different from the next, so the letters read as stars that came together. */
 export interface Grain {
   /** Of the size the print gives it. */
   readonly size: number;
@@ -39,7 +39,7 @@ export function grainOf(key: number): Grain {
 
 const SHINE = { every: 11, width: 0.055, from: -0.75, to: 0.75 } as const;
 
-/** A light that goes along the name once in a while, 0 to 1. Along runs from -0.5, its first letter, to 0.5. */
+/** A light that goes along the question once in a while, 0 to 1. Along runs from -0.5, its first letter, to 0.5. */
 export function shineAt(along: number, clock: number): number {
   const where = SHINE.from + ((clock / SHINE.every) % 1) * (SHINE.to - SHINE.from) * 2;
   const away = (along - where) / SHINE.width;
@@ -58,7 +58,7 @@ export function glintAt(key: number, clock: number): number {
   return GLINT.sizes[Math.floor(since / GLINT.frame)] ?? 0;
 }
 
-/** The room the name keeps for itself. The sky around it is measured with it: 1 is its edge, whatever the direction. */
+/** The room the question keeps for itself. The sky around it is measured with it: 1 is its edge, whatever the direction. */
 export interface Room {
   readonly x: number;
   readonly y: number;
@@ -126,10 +126,10 @@ export function aroundHim(t: number, from: Point, him: Standing): Pass {
   return { x: from.x + (round.x - from.x) * joined, y: from.y + (round.y - from.y) * joined, isInFront: Math.sin(angle) > 0 };
 }
 
-/** Less than this and it would look dropped there. It goes once more round the name. */
+/** Less than this and it would look dropped there. It goes once more round the question. */
 const SHORTEST_WAY = TURN / 3;
 
-/** Up from the line, round the name as far out as cruise says, and in. */
+/** Up from the line, round the question as far out as cruise says, and in. */
 export function flightAt(t: number, from: Polar, to: Polar, cruise: number): Polar {
   const turn = turnTo(from.angle, to.angle);
   const way = turn < SHORTEST_WAY ? turn + TURN : turn;

@@ -18,7 +18,7 @@ export const HIS_STAR: Heard = { sound: 'idea' };
 const TUNE = [2, 4, 3, 5, 7, 6, 8, 5, 9, 10] as const;
 export const lit = (seconds: readonly number[]): readonly Cue[] => seconds.map((at, index) => cue(at, 'note', { take: TUNE[index % TUNE.length] ?? 0, level: 0.8 }));
 
-/** The last screen comes up from the dark: his name first, and then a light for each thing he would keep doing. */
+/** The last screen comes up from the dark: the question first, and then a light for each thing he would keep doing. */
 export const RISES: readonly Cue[] = [
   cue(0.3, 'note', { take: 0 }),
   cue(0.62, 'note', { take: 2 }),
@@ -51,7 +51,7 @@ export function heardAround({ gesture, place, sky }: Beat): readonly Heard[] {
     ...(sky === 'bitter' ? [SIP] : []),
     ...(sky === 'mine' ? [HIS_STAR] : []),
     ...(sky === 'words' ? lit(TUNE) : []),
-    ...(sky === 'name' ? [...RISES, LEAVES, ...SETTLES] : [])
+    ...(sky === 'question' ? [...RISES, LEAVES, ...SETTLES] : [])
   ];
 }
 /** What is heard in any of them. */
