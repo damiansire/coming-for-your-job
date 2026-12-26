@@ -42,6 +42,10 @@
         "file": "es-2953341c.mp3",
         "ms": 836
       },
+      "¿Y no me llamó?": {
+        "file": "es-de8349ee.mp3",
+        "ms": 810
+      },
       "Afuera nadie se pone de acuerdo. Unos dicen que sos humo. Otros, que los dejaste sin trabajo. Otros, que les sacaste la parte divertida. Y otros, que nunca la pasaron tan bien. ¿Quién tiene razón?": {
         "file": "es-f4a221e8.mp3",
         "ms": 12349,
@@ -259,6 +263,14 @@
         "file": "es-7f8f3862.mp3",
         "ms": 2176
       },
+      "Tu mamá hizo una app el domingo.": {
+        "file": "es-2a408d08.mp3",
+        "ms": 3370
+      },
+      "No te quiso molestar.": {
+        "file": "es-ce28211f.mp3",
+        "ms": 2180
+      },
       "Excelente pregunta.": {
         "file": "es-99d6351a.mp3",
         "ms": 1922
@@ -423,6 +435,10 @@
       "A programmer.": {
         "file": "en-b44706c8.mp3",
         "ms": 870
+      },
+      "And she didn't call me?": {
+        "file": "en-826374ad.mp3",
+        "ms": 1780
       },
       "Out there nobody agrees. Some say you're all hype. Others, that you put them out of work. Others, that you took the fun part. And others, that they've never had this much fun. Who's right?": {
         "file": "en-abe6c551.mp3",
@@ -636,6 +652,14 @@
       "And who are you?": {
         "file": "en-5354e93c.mp3",
         "ms": 1462
+      },
+      "Your mom made an app on Sunday.": {
+        "file": "en-dc3f5a3b.mp3",
+        "ms": 2800
+      },
+      "She didn't want to bother you.": {
+        "file": "en-d90d3580.mp3",
+        "ms": 2244
       },
       "Great question.": {
         "file": "en-e3209be0.mp3",

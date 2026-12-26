@@ -1,7 +1,7 @@
 // What they say out there. The wind blows through all of it.
 
 import type { Point } from '../shapes';
-import { blink, body, DARK, HER, HIM, ORANGE, PALE, PAPER, RED, SKIN, type Look, type Reach } from './cast';
+import { blink, body, DARK, HER, HIM, MOM, ORANGE, PALE, PAPER, RED, SKIN, type Look, type Reach } from './cast';
 import { floor, FLOOR } from './desk';
 import { footfalls, standing, walking, type Going } from './gait';
 import { cue, cues, every } from './heard';
@@ -13,7 +13,7 @@ import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown } from '
 // ---------- Nobody agrees. They shout over his head ----------
 
 const LOUD: readonly { readonly id: string; readonly x: number; readonly size: number; readonly side: 1 | -1; readonly look: Look; readonly phase: number }[] = [
-  { id: 'one', x: 66, size: 0.86, side: 1, look: { hair: 'bun', hairCloth: PALE, shirt: RED, legs: SKIN, shoes: ORANGE, sleeve: 0.86, skirt: 1 }, phase: 0 },
+  { id: 'one', x: 66, size: 0.86, side: 1, look: { hair: 'bun', hairCloth: DARK, shirt: RED, legs: SKIN, shoes: ORANGE, sleeve: 0.86, skirt: 1 }, phase: 0 },
   { id: 'two', x: 176, size: 0.94, side: 1, look: { hair: 'short', hairCloth: ORANGE, shirt: { lit: 'paper', base: 'canary', shade: 'orange', least: 0.3 }, legs: DARK, shoes: PAPER, sleeve: 0.44 }, phase: 0.37 },
   { id: 'three', x: 486, size: 0.96, side: -1, look: { hair: 'old', hairCloth: DARK, shirt: ORANGE, legs: DARK, shoes: PAPER, sleeve: 0.86 }, phase: 0.18 },
   { id: 'four', x: 598, size: 0.88, side: -1, look: { ...HER, hairCloth: DARK, shirt: PAPER }, phase: 0.62 }
@@ -362,9 +362,7 @@ const weighing: Scene = {
   }
 };
 
-// ---------- And others have never had this much fun: she rides what comes at everybody ----------
-
-const RIDER: Look = { hair: 'long', hairCloth: ORANGE, shirt: { lit: 'paper', base: 'canary', shade: 'orange', least: 0.3 }, legs: DARK, shoes: PAPER, sleeve: 0.42 };
+// ---------- And others have never had this much fun: his mom rides what comes at everybody ----------
 
 const riding: Scene = {
   lasts: 5,
@@ -396,14 +394,14 @@ const riding: Scene = {
         size,
         turn: 0.44,
         lean: 11 + (slope * 180) / Math.PI * 0.4 - cheers * 12,
-        head: { turn: 0.46, nod: -4 - cheers * 9, tilt: swings * 5, wind: 0.9 },
+        head: { turn: 0.46, nod: -4 - cheers * 9, tilt: swings * 5 },
         face: { eyes: mix(blink(t, 2), 0.06, ease(cheers, 0.4, 0.8)), look: { x: 0.7, y: 0.1 }, raise: 0.7, smile: 1, mouth: 0.8 * cheers },
         near: { x: hips.x - 74, y: mix(hips.y - 74 + swings * 13, hips.y - 142, cheers), bend: { x: -0.2, y: 1 } },
         far: { x: hips.x + 92, y: mix(hips.y - 84 - swings * 13, hips.y - 150, cheers), bend: { x: 0.2, y: 1 } },
         nearFoot: { ...on(-42, 20), bend: { x: -0.5, y: -1 } },
         farFoot: { ...on(40, 20), bend: { x: 1, y: -0.5 } }
       },
-      RIDER
+      MOM
     );
     her.all();
     pen.ribbon('board', [on(-86, 6), on(0, 2), on(88, 10)], 7.4, { lit: 'paper', base: 'paper', shade: 'pale', least: 0.3 }, {}, { pieces: 8 });

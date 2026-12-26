@@ -49,6 +49,9 @@ export type Picture =
   | 'sleeping'
   | 'tugging'
   | 'programmer'
+  | 'launching'
+  | 'unrung'
+  | 'shushing'
   | 'typing'
   | 'replaced'
   | 'asking'
@@ -225,7 +228,11 @@ export const TALK: readonly Beat[] = [
     told('galaxy', [phrase('talking', 'And who do you think you are?', '¿Y quién te creés que sos?')]),
     asked(beat('galaxy', 'face', 'You. And everyone else.', 'Vos. Y todos los demás.', 'startle')),
     asked(beat('galaxy', 'face', 'And who are you?', '¿Y vos quién sos?')),
-    told('face', [phrase('programmer', 'A programmer.', 'Programador.')])
+    told('face', [phrase('programmer', 'A programmer.', 'Programador.')]),
+    // Somebody he knows made one too, and he is the last to hear about it.
+    by('galaxy', told('face', [phrase('launching', 'Your mom made an app on Sunday.', 'Tu mamá hizo una app el domingo.')])),
+    told('face', [phrase('unrung', "And she didn't call me?", '¿Y no me llamó?')]),
+    then(2000, by('galaxy', told('face', [phrase('shushing', "She didn't want to bother you.", 'No te quiso molestar.')])))
   ]),
   ...at('storm', [
     asked(told('fear', OUT_THERE, 'gust', 0.45)),
