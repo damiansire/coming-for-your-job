@@ -56,7 +56,7 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 45 | Him | 35% red. Frame after frame goes by, and he yawns · All the sheets fall, and he only looks at the finished one | Thing is, animating does nothing for me. I only care about the result. |
 | 46 | The galaxy | 35% red. The spiral, its lights turning red | And who got excited about your code? |
 | 47 | Him | 35% red. Him and a coworker laughing at a line of code, and then the animator and a friend laughing the same way at a ball | I did. And the other programmers... |
-| 48 | Him | 35% red. He pats the animator on the shoulder and looks at his watch · He gives the hand of stars one star, and takes back the second one | I hear you. I still need it today. And don't overspend, resources are limited. |
+| 48 | Him | 35% red. He pats the animator on the back of her chair, points at the sheet and looks at his watch · He gives the hand of stars one star, and takes back the second one | I hear you. I still need it today. And don't overspend, resources are limited. |
 | 49 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing. Then, 5 seconds of silence. Meanwhile the "Next" key says "How about now?", and it answers "Almost." to whoever touches it | How much longer? I want to go, and I still have to shut the computer down. |
 | 50 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing | How about now? |
 | 51 | The galaxy | 40% red. The spiral, its lights turning red | And who used to talk to you like that? |
