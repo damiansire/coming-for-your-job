@@ -92,6 +92,7 @@ export type Picture =
   | 'waiting'
   | 'throned'
   | 'dangling'
+  | 'speechless'
   | 'teaching'
   | 'halfway'
   | 'noticed'
@@ -296,6 +297,8 @@ export const TALK: readonly Beat[] = [
     sinks(by('galaxy', told('fear', [phrase('throned', 'Comfy?', '¿Cómodo?')], null, 0.4))),
     told('fear', [phrase('dangling', "My feet don't reach the floor.", 'No llego al piso.')], null, 0.4),
     sinks(then(1000, by('galaxy', told('fear', [phrase('dangling', 'Neither did his.', 'Él tampoco.')], null, 0.4)))),
+    // The first time she asked him, he knew.
+    asked(by('galaxy', told('fear', [phrase('speechless', 'And who are you?', '¿Y vos quién sos?')], null, 0.4))),
     // What can be seen from up there.
     asked(told('fear', [phrase('climbing', 'What about someone just starting out?', '¿Y el que recién arranca?')], null, 0.5)),
     asked(beat('galaxy', 'fear', 'They used to learn on the easy part. Now I do the easy part.', 'Antes aprendía con lo fácil. Ahora lo fácil lo hago yo.', null, 0.55)),

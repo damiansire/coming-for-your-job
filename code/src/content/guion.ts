@@ -71,6 +71,7 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   waiting: { en: 'The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing', es: 'La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer' },
   throned: { en: 'A huge armchair from behind. It turns around, it is him, and the whole sky changes colour', es: 'Un sillón enorme, de espaldas. Se da vuelta, es él, y todo el cielo cambia de color' },
   dangling: { en: 'In the armchair, his feet swing and do not reach the floor', es: 'En el sillón, sus pies se balancean y no llegan al piso' },
+  speechless: { en: 'In the armchair he puffs his chest out like the first time she asked, opens his mouth, and nothing comes out', es: 'En el sillón infla el pecho como la primera vez que ella le preguntó, abre la boca, y no le sale nada' },
   climbing: { en: 'From his armchair he looks down: somebody young jumps, and does not reach a ladder that has lost its first rungs', es: 'Desde el sillón mira para abajo: alguien joven salta, y no llega a una escalera que perdió los primeros escalones' },
   teaching: { en: 'Somebody old offers a flame to somebody young, and turns into stars. The flame ends up over his hand', es: 'Alguien viejo le ofrece una llama a alguien joven, y se hace estrellas. La llama queda sobre la mano de él' },
   halfway: { en: 'The tiny lighthouse again: its light is still in the tweezers, and a spider has made its web there', es: 'El faro chiquito otra vez: la luz sigue en la pinza, y una araña ya hizo ahí su tela' },
