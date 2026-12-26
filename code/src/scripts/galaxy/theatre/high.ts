@@ -6,9 +6,9 @@ import { behind, DESK_Y, floor, FLOOR, office, sitting } from './desk';
 import { planted, standing } from './gait';
 import { cue, cues, every } from './heard';
 import type { Cloth, Form, Pattern, Pen, Scene, Veil } from './pen';
-import { between, box, hand, herHand, onHand, sideLaptop, tipOf } from './props';
+import { between, box, disc, hand, herHand, onHand, sideLaptop, tipOf } from './props';
 import { ball, burst, clock, glint, longOf, ring, SHEET_OF_PAPER, word } from './things';
-import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown } from './time';
+import { clamp, ease, fall, hashed, mix, settle, sway, swell, through, thrown } from './time';
 
 // ---------- He has never done this much: he climbs on what he makes ----------
 
@@ -547,6 +547,87 @@ const CONTRACT: Form = {
   ]
 };
 
+// ---------- Whether he has read it: it is longer than what anybody reads ----------
+
+/** When he lets go of the roll, when it gets to the ground and when it stops, far away and with paper left. */
+const UNROLLS = { from: 0.3, lands: 0.62, stops: 1.75 } as const;
+const PAGE = { x: 372, top: 204, half: 46 } as const;
+const ROWS = Array.from({ length: 10 }, (_, row) => ({ y: PAGE.top + 26 + row * 18, long: 0.62 + hashed(row + 4) * 0.38 }));
+/** The line that is wrong. It is there for whoever reads it. */
+const WRONG = 5;
+const ROLL = 23;
+const ROLL_OF_PAPER: Form = {
+  box: { left: -ROLL - 1, top: -ROLL - 1, width: ROLL * 2 + 2, height: ROLL * 2 + 2 },
+  pieces: [
+    { d: disc(0, 0, ROLL), cloth: PAPER, round: 7 },
+    { d: disc(0, 0, ROLL * 0.42), cloth: ORANGE, round: 0 }
+  ]
+};
+const unread: Scene = {
+  lasts: 4,
+  told: 2.1,
+  best: 1.5,
+  heard: [cue(UNROLLS.from, 'page', { take: 3 }), cue(UNROLLS.lands, 'land', { level: 0.6 })],
+  draw(pen, t) {
+    const drops = fall(t, UNROLLS.from, UNROLLS.lands);
+    const goes = thrown(t, UNROLLS.lands, UNROLLS.stops);
+    const laughs = ease(t, 0.95, 1.15) * (1 - ease(t, 1.8, 2.15));
+    const shakes = laughs * Math.abs(sway(t, 2.6));
+    const ignores = ease(t, 1.85, 2.35);
+    pen.light({ at: { x: -0.5, y: -0.8 }, near: 0.7, rest: 0.4 });
+    floor(pen, 'floor', FLOOR, 330, 320);
+
+    // It hangs from his hand, and from the ground on it is seen from its edge.
+    const thick = ROLL * mix(1.15, 0.7, goes);
+    const bounces = Math.abs(Math.sin(goes * Math.PI * 3)) * (1 - goes) * 16;
+    const roll: Point = { x: PAGE.x + goes * 400, y: mix(PAGE.top + 14, FLOOR - thick, drops) - bounces };
+    const bottom = mix(PAGE.top + 14, FLOOR - 4, drops);
+    pen.ribbon('ground', [{ x: PAGE.x, y: FLOOR - 3 }, { x: Math.max(PAGE.x + 1, roll.x), y: FLOOR - 3 }], 5, flat('paper', 0.6), { shown: goes > 0 ? 1 : 0 }, { cut: true, pieces: 6 });
+    pen.ribbon('sheet', [{ x: PAGE.x, y: PAGE.top }, { x: PAGE.x, y: bottom }], PAGE.half, flat('paper', 0.74), {}, { cut: true, pieces: 6 });
+    ROWS.forEach(({ y, long }, row) => {
+      const isWrong = row === WRONG;
+      const blinks = isWrong ? mix(0.7, 1.25, ease(t, 1.1, 1.4) * (0.5 + 0.5 * sway(t, 1.3))) : 1;
+      const left = PAGE.x - PAGE.half + 12;
+      pen.line(`row-${row}`, [{ x: left, y }, { x: left + (PAGE.half * 2 - 24) * long, y }], { ink: isWrong ? 'red' : 'over', size: y < bottom - 6 ? (isWrong ? 3.6 : 2) * blinks : 0, apart: isWrong ? 5 : 4.4 });
+    });
+    pen.form('roll', ROLL_OF_PAPER, { ...roll, size: thick / ROLL, turn: goes * 900 });
+
+    const flaps = laughs * sway(t, 2.2);
+    body(
+      pen,
+      'him',
+      {
+        ...standing(266, FLOOR, 1, 15),
+        // Never past the front: his arms would change places.
+        turn: through(t, [0, 0.4], [0.7, 0.42], [1.15, 0.08], [1.85, 0.06], [2.35, 0.12]),
+        lean: -5 * laughs - 3 * shakes,
+        head: {
+          turn: through(t, [0, 0.55], [0.35, 0.6], [0.72, 0.62], [1.1, -0.12], [1.85, -0.2], [2.35, -0.62]),
+          nod: through(t, [0, 2], [0.35, 0], [0.7, 15], [1.1, -9], [1.85, -8], [2.35, -5]) - shakes * 7,
+          tilt: -5 * laughs
+        },
+        face: {
+          eyes: Math.min(blink(t, 3), mix(1, 0.04, laughs)),
+          look: { x: through(t, [0, 0.5], [0.7, 0.7], [1.2, -0.2], [2.35, -0.7]), y: through(t, [0, 0.1], [0.7, 0.7], [1.2, 0], [2.35, -0.5]) },
+          raise: 0.5 * laughs + 0.4 * ignores,
+          smile: through(t, [0, 0.2], [0.8, 0.5], [1.1, 0.95], [2.35, 0.55]),
+          mouth: laughs * mix(0.45, 0.85, Math.abs(sway(t, 2.6)))
+        },
+        ...holding(t, flaps, laughs)
+      },
+      HIM
+    ).all();
+  }
+};
+/** One hand has the page and does not let go of it. The other one says that it does not matter. */
+function holding(t: number, flaps: number, laughs: number): Pick<Stance, 'near' | 'far'> {
+  const waves = ease(t, 0.85, 1.15) * (1 - ease(t, 1.85, 2.3));
+  return {
+    far: { x: PAGE.x - PAGE.half + 16, y: PAGE.top + 4 + breath(t), bend: { x: 0.4, y: 1 }, turn: -4 },
+    near: { x: mix(236, 168, waves) + flaps * 15, y: mix(326, 214, waves) + Math.abs(flaps) * 7, bend: { x: -0.6, y: 1 }, turn: laughs * flaps * 24 }
+  };
+}
+
 // ---------- A voice made out of a text: he plays its lines like strings ----------
 
 const STRINGS = 6;
@@ -785,4 +866,4 @@ const noticed: Scene = {
   }
 };
 
-export const HIGH = { proud, naming, juggling, polished, details, halfway, noticed, sharing, signing, voicing };
+export const HIGH = { proud, naming, juggling, polished, details, halfway, noticed, sharing, signing, unread, voicing };

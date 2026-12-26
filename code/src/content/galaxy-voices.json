@@ -97,6 +97,10 @@
         "file": "es-494cf5f5.mp3",
         "ms": 362
       },
+      "¡Qué lo voy a leer!": {
+        "file": "es-cf42bf28.mp3",
+        "ms": 1289
+      },
       "Y si quiero una voz, la escribo.": {
         "file": "es-52a68431.mp3",
         "ms": 2090
@@ -274,6 +278,10 @@
       "Entonces cuando sale bien, también.": {
         "file": "es-2c5c370b.mp3",
         "ms": 4300
+      },
+      "¿Y lo leíste?": {
+        "file": "es-844095c2.mp3",
+        "ms": 1157
       },
       "Como la tuya. Y la mía.": {
         "file": "es-como-la-tuya.mp3",
@@ -471,6 +479,10 @@
         "file": "en-76877f3a.mp3",
         "ms": 844
       },
+      "Like I'm going to read it!": {
+        "file": "en-74bf4eed.mp3",
+        "ms": 1380
+      },
       "And if I want a voice, I type one.": {
         "file": "en-bcef5ec6.mp3",
         "ms": 2150
@@ -644,6 +656,10 @@
       "Then it's yours when it works, too.": {
         "file": "en-c1c9275c.mp3",
         "ms": 2730
+      },
+      "And did you read it?": {
+        "file": "en-341f750a.mp3",
+        "ms": 1792
       },
       "Like yours. And mine.": {
         "file": "en-like-yours.mp3",
