@@ -21,7 +21,7 @@ const POT: Form = {
     { d: 'M-45 -40 A45 6 0 1 0 45 -40 A45 6 0 1 0 -45 -40Z', cloth: { lit: 'canary', base: 'canary', shade: 'canary', flat: 0.7 }, round: 0 }
   ]
 };
-const TABLECLOTH: Pattern = (along, across) => ((Math.floor(along * 20) + Math.floor((across + 1) * 1.6)) % 2 === 0 ? { lit: 'paper', base: 'paper', shade: 'pale', flat: 0.62 } : { lit: 'orange', base: 'orange', shade: 'orange', flat: 0.5 });
+export const TABLECLOTH: Pattern = (along, across) => ((Math.floor(along * 20) + Math.floor((across + 1) * 1.6)) % 2 === 0 ? { lit: 'paper', base: 'paper', shade: 'pale', flat: 0.62 } : { lit: 'orange', base: 'orange', shade: 'orange', flat: 0.5 });
 const TABLE = 300;
 const withoutSkirt = ({ skirt: _, ...look }: Look): Look => look;
 /** What is under the table does not show. */
