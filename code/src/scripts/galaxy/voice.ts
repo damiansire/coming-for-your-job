@@ -43,6 +43,8 @@ export interface Voice {
 
 const VOICES = publicFolder('voices');
 const FADE_SECONDS = 0.06;
+/** A line that waits longer than this for the sound to come back stays in writing: by then it may have been over for minutes. */
+export const LATEST_MS = 3000;
 /** A phrase is cut this much before its first word, inside the breath, so the word keeps its attack. */
 const LEAD_SECONDS = 0.04;
 // A speaking voice averages about this much of full scale after the clean-up the clips get when they are recorded.
@@ -118,6 +120,8 @@ export function createVoice(): Voice {
       rest = context.createGain();
       rest.connect(context.destination);
     }
+    // A call or a locked screen stops the sound, and an iPhone does not call that "suspended" but "interrupted".
+    if (context.state !== 'running') context.resume().catch((error: unknown) => console.debug('The sound is still stopped', error));
     return { context, meter };
   };
 
@@ -135,7 +139,8 @@ export function createVoice(): Voice {
     gain.gain.setTargetAtTime(0, context.currentTime, FADE_SECONDS / 3);
     for (const source of sources) {
       source.onended = null;
-      source.stop(context.currentTime + FADE_SECONDS);
+      // Nothing fades while the clock is stopped, and what is left would be heard when it moves again.
+      source.stop(context.currentTime + (context.state === 'running' ? FADE_SECONDS : 0));
     }
   };
 
@@ -143,12 +148,15 @@ export function createVoice(): Voice {
     say(clip, pace, on) {
       hush();
       const mine = turn;
-      const woken = wake();
       const play = async (): Promise<void> => {
-        if (woken.context.state === 'suspended') await woken.context.resume();
+        const woken = wake();
         // Decoding empties the buffer it is given, and the line may be said again.
         const audio = await woken.context.decodeAudioData((await fetched(clip)).slice(0));
         if (mine !== turn) return;
+        // The last thing before it starts, or the sound may be stopped while the line is on its way.
+        const askedAt = performance.now();
+        if (woken.context.state !== 'running') await woken.context.resume();
+        if (mine !== turn || performance.now() - askedAt > LATEST_MS) return;
         const gain = woken.context.createGain();
         gain.connect(woken.meter);
         const now = woken.context.currentTime + LEAD_SECONDS;
@@ -186,20 +194,22 @@ export function createVoice(): Voice {
       });
     },
     hush,
-    wake,
+    wake() {
+      // Where a browser has no sound the talk goes on in writing.
+      if ('AudioContext' in window) wake();
+    },
     warm(clip) {
       fetched(clip).catch((error: unknown) => console.error(error));
     },
     tick() {
-      const woken = wake();
-      if (woken.context.state !== 'running') return;
-      const now = woken.context.currentTime;
+      if (context === null || context.state !== 'running') return;
+      const now = context.currentTime;
       if (now - lastStrikeAt < KEY.apartSeconds) return;
       lastStrikeAt = now;
       struck += 1;
-      noise ??= noiseFor(woken.context);
+      noise ??= noiseFor(context);
       // Straight out, past the meter: his mouth follows the voice, not the keys.
-      strike(woken.context, noise, woken.context.destination, struck, sounding === null ? KEY.alone : KEY.underVoice);
+      strike(context, noise, context.destination, struck, sounding === null ? KEY.alone : KEY.underVoice);
     },
     mix: () => (context === null || rest === null || context.state !== 'running' ? null : { context, out: rest }),
     level() {

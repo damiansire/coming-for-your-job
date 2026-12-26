@@ -123,25 +123,24 @@ export function createSounds(mix: () => Mix | null): Sounds {
       for (const one of between(heard, from, to)) play(one);
     },
     fade() {
-      const now = mix();
-      if (now === null) return;
-      const { currentTime } = now.context;
       for (const { source, gain } of sounding) {
+        // By their own clock: a phone may have stopped the sound, and they have to be gone when it comes back.
+        const { currentTime, state } = source.context;
         gain.gain.setTargetAtTime(0, currentTime, FADE_SECONDS / 4);
-        source.stop(currentTime + FADE_SECONDS);
+        // While that clock is stopped nothing fades: what is left would be heard later, over something else.
+        source.stop(currentTime + (state === 'running' ? FADE_SECONDS : 0));
       }
       sounding.clear();
     },
     blow(force) {
-      const now = mix();
-      if (now === null || (force <= 0 && wind === null)) return;
-      wind ??= startTheWind(now);
+      const now = wind === null && force > 0 ? mix() : null;
+      if (now !== null) wind = startTheWind(now);
       if (wind === null) return;
-      const { currentTime } = now.context;
+      const { currentTime, state } = wind.source.context;
       wind.gain.gain.setTargetAtTime(Math.max(0, force) * recordedAs('wind').level, currentTime, WIND.follows);
       wind.tone.frequency.setTargetAtTime(WIND.hz[0] * (WIND.hz[1] / WIND.hz[0]) ** force, currentTime, WIND.follows);
       if (force > 0) return;
-      wind.source.stop(currentTime + WIND.dies);
+      wind.source.stop(currentTime + (state === 'running' ? WIND.dies : 0));
       wind = null;
     }
   };
