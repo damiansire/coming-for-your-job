@@ -61,7 +61,7 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 50 | Él | Roja al 35%. Él y un compañero se ríen de una línea de código, y después la que anima y una amiga se ríen igual de una pelota | A mí. Y a los otros programadores... |
 | 51 | La galaxia | Roja al 35%. La amiga ya no está. La mano de estrellas le deja una hoja tras otra con la pelota flotando sobre el piso, y ella la borra y la apoya. La goma del lápiz está gastada hasta la lata | Ella ya no dibuja. Corrige lo que dibujo yo. Por la mitad de la plata. |
 | 52 | Él | Roja al 35%. Él se lo dice al cielo, con las manos en la cintura. Atrás, ella lo oye y levanta la vista, y cuando él empieza a girar ella ya volvió a lo suyo. Después, 2 segundos de silencio | Sigue siendo animadora. |
-| 53 | Él | Roja al 35%. Él le da unas palmadas en la silla a la que anima, le señala la hoja y mira su reloj · Él le da una estrella a la mano de estrellas, y se guarda la segunda | Te entiendo. Igual la necesito para hoy. Y no gastes de más, que los recursos son escasos. |
+| 53 | Él | Roja al 35%. Él le da unas palmadas en la silla a la que anima, le señala la hoja y mira su reloj · Él le da una estrella a la mano de estrellas, y se guarda la segunda | Te entiendo. Igual necesito la pelota para hoy. Y no gastes de más, que los recursos son escasos. |
 | 54 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer. Después, 5 segundos de silencio. Mientras tanto la tecla «Siguiente» dice «¿Y ahora?», y le contesta «Ya va.» a quien la toque | ¿Cuánto falta? Me quiero ir y tengo que apagar la compu. |
 | 55 | Él | Roja al 35%. La mano de estrellas dibuja cuadro por cuadro, él tamborilea los dedos, y su silla no para de crecer | ¿Y ahora? |
 | 56 | La galaxia | Roja al 40%. Sigue el dibujo de la línea anterior | ¿Y quién te hablaba así a vos? |
@@ -80,7 +80,7 @@ un control falla en el pull request que lo edita: es lo esperado.
 | 69 | La galaxia | Roja al 75%. La espiral, con sus luces poniéndose rojas | Eso no lo decidí yo. |
 | 70 | Él | Roja al 80%. Él mira para arriba un sillón todavía más grande, de espaldas, que nunca se da vuelta | ¿Y quién? |
 | 71 | La galaxia | Roja al 90%. Una fila de gente, cada uno señalando al de al lado, y el último señala para atrás | Todos me dicen que fue el de al lado. |
-| 72 | Él | Un compañero con la mano en su hombro, y después sólo la pantalla | Antes le preguntaba a un compañero. Ahora te pregunto a vos. |
+| 72 | Él | Un compañero con la mano en su hombro, y después sólo la pantalla | Al lado mío se sentaba un compañero. Le preguntaba a él. Ahora te pregunto a vos. |
 | 73 | La galaxia | Un compañero con la mano en su hombro, y después sólo la pantalla · La mano en el hombro vuelve un segundo, y él apoya la cabeza. Después la apoya en nada. Después, 5 segundos de silencio | Yo sé la respuesta. Él sabía cómo estabas. |
 | 74 | Él | Él se da vuelta hacia la silla vacía y ofrece un mate, y la mano de estrellas sube, abierta | ¿Un mate? |
 | 75 | La galaxia | El mate le atraviesa las estrellas y se cae, y él lo agarra y se lo sostiene | Leí sobre el mate un millón de veces. Nunca probé uno. |

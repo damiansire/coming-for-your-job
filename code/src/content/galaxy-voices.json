@@ -145,12 +145,12 @@
         "file": "es-3c51874f.mp3",
         "ms": 1138
       },
-      "Te entiendo. Igual la necesito para hoy. Y no gastes de más, que los recursos son escasos.": {
-        "file": "es-d3154cec.mp3",
-        "ms": 6026,
+      "Te entiendo. Igual necesito la pelota para hoy. Y no gastes de más, que los recursos son escasos.": {
+        "file": "es-8ddb837e.mp3",
+        "ms": 5563,
         "phrases": [
           0,
-          3101
+          3005
         ]
       },
       "¿Cuánto falta? Me quiero ir y tengo que apagar la compu.": {
@@ -193,9 +193,9 @@
         "file": "es-4156e7f9.mp3",
         "ms": 680
       },
-      "Antes le preguntaba a un compañero. Ahora te pregunto a vos.": {
-        "file": "es-93e8c43a.mp3",
-        "ms": 3750
+      "Al lado mío se sentaba un compañero. Le preguntaba a él. Ahora te pregunto a vos.": {
+        "file": "es-5dee3bd1.mp3",
+        "ms": 4552
       },
       "¿Un mate?": {
         "file": "es-9761d606.mp3",
@@ -547,12 +547,12 @@
         "file": "en-371eecb0.mp3",
         "ms": 1230
       },
-      "I hear you. I still need it today. And don't overspend, resources are limited.": {
-        "file": "en-a8d806d7.mp3",
-        "ms": 4890,
+      "I hear you. I still need the ball today. And don't overspend, resources are limited.": {
+        "file": "en-717c3b07.mp3",
+        "ms": 5157,
         "phrases": [
           0,
-          2368
+          2582
         ]
       },
       "How much longer? I want to go, and I still have to shut the computer down.": {
@@ -595,9 +595,9 @@
         "file": "en-38d7696e.mp3",
         "ms": 800
       },
-      "I used to ask a coworker. Now I ask you.": {
-        "file": "en-14560ed7.mp3",
-        "ms": 2618
+      "A coworker used to sit next to me. I'd ask him. Now I ask you.": {
+        "file": "en-c490fa83.mp3",
+        "ms": 3763
       },
       "Want some mate?": {
         "file": "en-db162c70.mp3",
