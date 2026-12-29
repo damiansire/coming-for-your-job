@@ -154,7 +154,8 @@ export interface Pen {
 }
 
 export interface Scene {
-  draw(pen: Pen, seconds: number): void;
+  /** Calm is how many seconds ago it was left there to be looked at, with nothing new to come. 0 while something is. */
+  draw(pen: Pen, seconds: number, calm?: number): void;
   /** How long what happens in it takes. After that it only breathes. */
   readonly lasts: number;
   /** By when what it tells has been told and seen. Whoever tells it waits until then before going on. */
@@ -195,7 +196,7 @@ export interface Play {
   /** Where each star is in its own part, whatever the part does. */
   readonly homeX: Float32Array;
   readonly homeY: Float32Array;
-  at(seconds: number): void;
+  at(seconds: number, calm?: number): void;
 }
 
 /** Where it is worked out what is behind what, in scene units, and how finely. */
@@ -750,14 +751,14 @@ export function* rehearse(scene: Scene, stars: number): Generator<void, Play> {
     }
   };
 
-  const run = (seconds: number): void => {
+  const run = (seconds: number, calm = 0): void => {
     camera = STILL;
     light = SKYLIGHT;
     veil = null;
     marks = 0;
     taken.clear();
     for (const parts of [ribbons, forms, lines, specks]) for (const part of parts.values()) part.isUp = false;
-    scene.draw(pen, seconds);
+    scene.draw(pen, seconds, calm);
   };
 
   // Looks at all of it once to know how big each part gets, and gives every one the stars it needs at its largest.
@@ -968,12 +969,12 @@ export function* rehearse(scene: Scene, stars: number): Generator<void, Play> {
     size.fill(0, first, first + own);
   };
 
-  let drawn = NaN;
-  const at = (seconds: number): void => {
-    if (seconds === drawn) return;
-    drawn = seconds;
+  let drawn = { seconds: NaN, calm: 0 };
+  const at = (seconds: number, calm = 0): void => {
+    if (seconds === drawn.seconds && calm === drawn.calm) return;
+    drawn = { seconds, calm };
     plate.clear();
-    run(seconds);
+    run(seconds, calm);
 
     for (const part of ribbons.values()) {
       if (!part.isUp) {

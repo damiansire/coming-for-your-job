@@ -1,6 +1,9 @@
 // How things move in what the stars draw, as plain math. A scene is a function of the seconds since it started, so any
 // moment of it can be drawn on its own, and what happens in it can be tested without drawing it.
 
+/** The stars of a picture take a while to get to their places. From here on all of it is there, and whatever matters can begin. */
+export const WHOLE = 0.6;
+
 export const clamp = (value: number, from = 0, to = 1): number => Math.min(to, Math.max(from, value));
 export const mix = (from: number, to: number, share: number): number => from + (to - from) * share;
 

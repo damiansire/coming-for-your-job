@@ -6,7 +6,7 @@ import { behind, chair, DESK_Y, floor, FLOOR, office, seatedAt, sitting } from '
 import { cue } from './heard';
 import type { Pen, Scene, State } from './pen';
 import { hand, herHand, mate, sideLaptop, steam, thermos, type HandPose } from './props';
-import { clamp, ease, fall, mix, settle, sway, swell, through } from './time';
+import { clamp, ease, fall, mix, settle, sway, swell, through, WHOLE } from './time';
 
 // ---------- He used to ask somebody else ----------
 
@@ -25,22 +25,25 @@ function between2(pen: Pen, isServed = false): void {
 
 const friendly = (t: number, more: Partial<Stance>): Stance => sitting(BESIDE, t, { turn: -0.5, near: { x: BESIDE - 30, y: 306, turn: -20 }, ...more });
 
+/** He starts to go once he has been named, and by then he has been seen laughing. */
+const LEAVES = 2.4;
+
 const turning: Scene = {
-  lasts: 5.6,
-  told: 3.3,
-  best: 1.1,
-  heard: [cue(0.05, 'creak', { take: 0 })],
+  lasts: 6.6,
+  told: 4.3,
+  best: 1.5,
+  heard: [cue(WHOLE, 'creak', { take: 0 })],
   draw(pen, t) {
     // Two people at the same screen, laughing at something. Then one, and a chair.
-    const laughs = swell(t, 0.5, 0.8, 1.7);
+    const laughs = swell(t, WHOLE + 0.2, WHOLE + 0.5, LEAVES);
     const laugh = (phase: number): number => Math.max(0, sway(t, 2.5, phase)) * laughs;
-    const goes = clamp((t - 1.5) / 1.25);
-    const alone = ease(t, 1.6, 2.5);
-    const turnsBack = ease(t, 2.75, 3.4);
+    const goes = clamp((t - LEAVES) / 1.25);
+    const alone = ease(t, LEAVES + 0.1, LEAVES + 1);
+    const turnsBack = ease(t, LEAVES + 1.25, LEAVES + 1.9);
     pen.light({ at: { x: mix(380, 262, alone), y: mix(-40, 220, alone) }, reach: mix(540, 250, alone), near: 0.5, rest: mix(0.32, 0.19, alone), dim: 'pale' });
     floor(pen, 'floor', FLOOR + 6, 380, 300);
-    chair(pen, 'other', mix(BESIDE, EMPTY.at, ease(t, 1.9, 3.4)), mix(1, EMPTY.faces, ease(t, 2, 3.8)));
-    const pats = ease(t, 0.28, 0.6);
+    chair(pen, 'other', mix(BESIDE, EMPTY.at, ease(t, LEAVES + 0.4, LEAVES + 1.9)), mix(1, EMPTY.faces, ease(t, LEAVES + 0.5, LEAVES + 2.3)));
+    const pats = ease(t, WHOLE, WHOLE + 0.35);
     const friend = body(
       pen,
       'friend',
@@ -64,20 +67,20 @@ const turning: Scene = {
       pen,
       'him',
       sitting(SEAT, t, {
-        turn: through(t, [0, -0.6], [0.4, -0.34], [2.75, -0.34], [3.4, -0.6]),
+        turn: through(t, [WHOLE - 0.2, -0.6], [WHOLE + 0.25, -0.34], [LEAVES + 1.25, -0.34], [LEAVES + 1.9, -0.6]),
         lean: mix(4, 9, turnsBack) + laugh(0) * 5 - 3 * laughs,
         hunch: mix(0.12, 0.5, turnsBack),
         head: {
-          turn: through(t, [0, -0.5], [0.42, 0.36], [2.75, 0.4], [3.35, -0.6]),
-          nod: through(t, [0, 4], [0.5, 0], [0.9, -8], [1.7, -2], [2.4, 7], [2.8, 10], [3.6, 5]) - laugh(0) * 7,
+          turn: through(t, [WHOLE - 0.2, -0.5], [WHOLE + 0.25, 0.36], [LEAVES + 1.25, 0.4], [LEAVES + 1.85, -0.6]),
+          nod: through(t, [WHOLE - 0.2, 4], [WHOLE + 0.25, 0], [WHOLE + 0.6, -8], [LEAVES + 0.2, -2], [LEAVES + 0.9, 7], [LEAVES + 1.3, 10], [LEAVES + 2.1, 5]) - laugh(0) * 7,
           tilt: 5 * laughs
         },
         face: {
           eyes: Math.min(blink(t, 5), mix(1, 0.05, ease(laughs, 0.5, 0.95)), mix(1, 0.74, turnsBack)),
-          look: { x: through(t, [0, -0.5], [0.4, 0.8], [2.75, 0.8], [3.3, -0.6]), y: through(t, [0, 0.1], [2, 0], [2.7, 0.5], [3.4, 0.2]) },
+          look: { x: through(t, [WHOLE - 0.2, -0.5], [WHOLE + 0.2, 0.8], [LEAVES + 1.25, 0.8], [LEAVES + 1.8, -0.6]), y: through(t, [0, 0.1], [LEAVES + 0.5, 0], [LEAVES + 1.2, 0.5], [LEAVES + 1.9, 0.2]) },
           brow: -0.9 * alone,
           raise: 0.4 * laughs,
-          smile: through(t, [0, 0.3], [0.8, 0.95], [1.7, 0.7], [2.5, -0.35], [3.6, -0.5]),
+          smile: through(t, [WHOLE - 0.2, 0.3], [WHOLE + 0.5, 0.95], [LEAVES + 0.2, 0.7], [LEAVES + 1, -0.35], [LEAVES + 2.1, -0.5]),
           mouth: 0.6 * laughs
         },
         near: { x: SEAT - 46, y: 305, turn: -24 },

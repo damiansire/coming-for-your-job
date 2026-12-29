@@ -236,6 +236,7 @@ const keeping: Scene = {
         size,
         turn: 0.5,
         lean: mix(9, -4, lifts),
+        hunch: breath(t) * 0.06,
         head: { turn: 0.55, nod: mix(12, -9, lifts), tilt: 3 * sway(t, 0.4) },
         face: { eyes: blink(t, 5), look: { x: 0.8, y: mix(0.4, -0.3, lifts) }, raise: 0.7 * shines, smile: mix(0.2, 1, shines), mouth: 0.4 * swell(t, 0.9, 1.3, 2.2) },
         near: { x: holds.x - 46, y: holds.y + 40, bend: { x: -0.2, y: 1 } },
@@ -576,6 +577,8 @@ const grownAt = (t: number): number => GROWS.reduce((sum, at) => sum + settle(t,
 const EACH = 1.55;
 /** His fingers, over and over. */
 const DRUMS = 0.86;
+/** How long her hand takes to stop, in the middle of whatever it was drawing. */
+const REST = 0.3;
 const EASEL: Point = { x: 178, y: 210 };
 
 const waiting: Scene = {
@@ -583,7 +586,7 @@ const waiting: Scene = {
   told: 4.4,
   best: 4.9,
   heard: [...cues(GROWS, 'creak'), ...cues(every(DRUMS, DRUMS, 15), 'fingers', { level: 0.6 }), ...cues(every(EACH, EACH, 15), 'pencil', { take: 3, level: 0.5 })],
-  draw(pen, t) {
+  draw(pen, t, calm = 0) {
     // The last of these is the one he has when he finds out.
     const grown = grownAt(t);
     const seatY = mix(318, 226, grown);
@@ -594,8 +597,11 @@ const waiting: Scene = {
     floor(pen, 'floor', FLOOR + 6, 330, 320);
     clock(pen, 'clock', { x: 330, y: 56 }, 0.8, 5 + t * 0.09);
     // She draws the ball again, a bit further on each time. What is done goes to the row at the bottom.
-    const frame = Math.floor(t / EACH);
-    const into = t / EACH - frame;
+    // When she asks him something her hand comes to rest, and so do his fingers.
+    const works = t - calm + REST * (1 - Math.exp(-calm / REST));
+    const rests = ease(calm, 0.2, 1.1);
+    const frame = Math.floor(works / EACH);
+    const into = works / EACH - frame;
     bar(pen, 'easel.leg-a', { x: EASEL.x - 34, y: EASEL.y + 70 }, { x: EASEL.x - 58, y: FLOOR }, 4.4, ORANGE);
     bar(pen, 'easel.leg-b', { x: EASEL.x + 34, y: EASEL.y + 70 }, { x: EASEL.x + 58, y: FLOOR }, 4.4, ORANGE);
     pen.form('sheet', SHEET_OF_PAPER, { ...EASEL, size: 1.12, turn: -2 });
@@ -611,7 +617,8 @@ const waiting: Scene = {
       pen.form(`done-${index}`, FRAME, { ...place, size: 0.3 }, { shown: isDone ? 1 : 0 });
       pen.dot(`done-${index}.ball`, place.x, place.y + 9 - highOn(index) * 19, isDone ? 4 : 0, 'orange');
     }
-    const tip = lead(drawn);
+    const drew = lead(drawn);
+    const tip: Point = { x: drew.x - rests * (20 + sway(t, 0.21) * 3), y: drew.y - rests * (15 + sway(t, 0.17) * 3) };
     herHand(pen, 'her', { at: { x: tip.x - 66, y: tip.y - 58 }, turn: 41, size: 1.02, curl: [0.24, 0.5, 0.7, 0.78], thumb: 0.3, spread: 0.6, arm: [{ x: -80, y: -40 }] }, t);
     pencil(pen, 'pencil', tip, { x: -0.6, y: -1 }, 40);
     // The chair, from the one everybody has to the one nobody else does.
@@ -624,20 +631,20 @@ const waiting: Scene = {
     pen.ribbon('chair.seat', [{ x: x - mix(38, 52, grown), y: seatY }, { x: x + 48, y: seatY }], mix(9, 17, grown), cloth, {}, { pieces: 6 });
     // He looks at the clock, at her, and at the clock. His fingers do not stop.
     const drums = t % DRUMS;
-    const drum = Math.max(0, Math.sin(clamp(drums / 0.42) * Math.PI * 3)) * 6;
+    const drum = Math.max(0, Math.sin(clamp(drums / 0.42) * Math.PI * 3)) * 6 * (1 - rests);
     const jolt = GROWS.reduce((sum, at) => sum + swell(t, at, at + 0.14, at + 0.6), 0);
-    const looksUp = through(t, [0, 0], [0.6, 1], [1.5, 1], [2, 0], [3.4, 0], [3.8, 1], [4.6, 1], [5, 0], [7, 0], [7.4, 1], [8.2, 1], [8.6, 0], [10.6, 0], [11, 1]);
+    const looksUp = through(t, [0, 0], [0.6, 1], [1.5, 1], [2, 0], [3.4, 0], [3.8, 1], [4.6, 1], [5, 0], [7, 0], [7.4, 1], [8.2, 1], [8.6, 0], [10.6, 0], [11, 1]) * (1 - rests);
     const hips: Point = { x: x - 2, y: seatY - 16 };
     const dangles = ease(grown, 0.1, 0.5);
     const footY = mix(FLOOR - 13, seatY + 62 * size, dangles);
-    const swings = sway(t, 0.9) * 9 * dangles;
+    const swings = sway(t, 0.9) * mix(9, 3, rests) * dangles;
     const armRest: Point = { x: x - mix(48, 58, grown), y: seatY - mix(26, 48, grown) };
     const stance: Stance = {
       at: hips,
       size,
       turn: -0.58,
       lean: mix(13, 2, grown),
-      hunch: 0.1,
+      hunch: 0.1 + breath(t) * 0.06,
       head: { turn: mix(-0.6, -0.34, looksUp), nod: mix(2, -14, looksUp) + jolt * 5, tilt: sway(t, 0.5) * 3 },
       face: { eyes: Math.min(blink(t, 4), mix(0.86, 1, looksUp)), look: { x: mix(-0.9, -0.6, looksUp), y: mix(0.1, -0.8, looksUp) }, brow: 0.6, raise: 0.4 * looksUp + 0.5 * jolt, smile: -0.4, mouth: 0.6 * Math.max(0, sway(t, 3.2)) * (1 - ease(t, 2.6, 3)) },
       near: { x: armRest.x + 6, y: armRest.y - 8 - drum, bend: { x: 1, y: 0.4 }, turn: 6 },
@@ -656,7 +663,7 @@ const waiting: Scene = {
     him.nearArm();
     pen.specks('drums', 18, (index) => {
       const life = clamp((drums - 0.06 * (index % 3)) / 0.5);
-      return life <= 0 || life >= 1 ? null : { x: armRest.x - 6 - index * 2.4 * life, y: armRest.y - 6 - (index % 6) * 5 * life, size: 2.2 * (1 - life), ink: 'canary' };
+      return life <= 0 || life >= 1 ? null : { x: armRest.x - 6 - index * 2.4 * life, y: armRest.y - 6 - (index % 6) * 5 * life, size: 2.2 * (1 - life) * (1 - rests), ink: 'canary' };
     });
   }
 };

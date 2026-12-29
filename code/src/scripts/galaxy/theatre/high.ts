@@ -437,6 +437,7 @@ const sharing: Scene = {
         size,
         turn: 0.52,
         lean: 4 - pulls * 6,
+        hunch: breath(t) * 0.06,
         head: { turn: through(t, [0, 0.5], [1.5, 0.5], [2, 0.62], [3.2, 0.62], [3.7, 0.4]), nod: through(t, [0, 0], [1.4, 0], [1.9, -9], [3.1, -9], [3.6, 8]), tilt: through(t, [0, 3], [1.6, 3], [2.2, -5], [3.4, -5], [4, 4]) },
         face: { eyes: blink(t, 1), look: { x: 0.8, y: through(t, [0, 0], [1.5, 0], [2, -0.6], [3.2, -0.6], [3.7, 0.4]) }, smile: through(t, [0, 0.8], [1.3, 0.8], [1.9, -0.1], [3.4, -0.2]), brow: mix(0, -0.8, ease(t, 1.6, 2.1)), raise: 0.7 * swell(t, 1.5, 1.9, 3.4) },
         near: { x: shared.x - 52, y: shared.y - 4, bend: { x: -0.2, y: 1 }, turn: -14 },
@@ -504,7 +505,8 @@ const signing: Scene = {
       const back = ease(when, 1.1, 1.24);
       const lifts = settle(when, 1.55, 2.05, 1);
       const nib = back === 1 ? upTo(line, ease(when, 1.24, 1.5)) : between(upTo(path, writtenBy(when)), line[0] ?? { x: 0, y: 0 }, back);
-      return { x: nib.x + lifts * 46, y: nib.y - Math.sin(back * Math.PI) * 22 - lifts * 40 };
+      // Off the paper it goes up and down with whoever holds it.
+      return { x: nib.x + lifts * 46, y: nib.y - Math.sin(back * Math.PI) * 22 - lifts * (40 + breath(when) * 2.2) };
     };
     const tip = tipAt(t);
     // The hand does not follow every turn of the letters: it goes where they go, and the pen turns in the fingers.
@@ -689,6 +691,7 @@ const voicing: Scene = {
         size,
         turn: -0.52,
         lean: 5 + plays * 8,
+        hunch: breath(t) * 0.06,
         head: { turn: -0.5, nod: plays * 11 - 3, tilt: sway(t, 0.45) * 7 },
         face: { eyes: mix(0.12, 1, swell(t, 0.9, 1.1, 1.5) + swell(t, 2, 2.2, 2.6) * 0.8 + (t < 0.3 ? 1 : 0)), look: { x: -0.7, y: plays * 0.5 }, smile: 0.9, raise: 0.4 - plays * 0.3, brow: -0.2 },
         near: { x: 512, y: 292, bend: { x: 1, y: 0.4 } },

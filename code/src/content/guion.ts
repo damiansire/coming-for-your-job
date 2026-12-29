@@ -95,7 +95,9 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
   closing: { en: 'He shuts the laptop and every star goes out. Only a window is left, with somebody writing in it', es: 'Él cierra la laptop y se apagan todas las estrellas. Queda una sola ventana, con alguien escribiendo' }
 };
 
-const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string; readonly rest: (seconds: number) => string; readonly key: (ask: string, answer: string) => string }>> = {
+const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string;
+  /** What a line has that is said over the picture before it. */
+  readonly stays: string; readonly rest: (seconds: number) => string; readonly key: (ask: string, answer: string) => string }>> = {
   en: {
     title: '# AI is coming for your job. Which part? The script',
     intro: [
@@ -107,6 +109,7 @@ const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: stri
     ].join('\n'),
     head: ['#', 'Who speaks', 'What the galaxy draws', 'Line'],
     red: (percent) => `${percent}% red`,
+    stays: 'The drawing from the line before stays',
     rest: (seconds) => `Then, ${seconds.toLocaleString('en')} ${seconds === 1 ? 'second' : 'seconds'} of silence`,
     key: (ask, answer) => `Meanwhile the "Next" key says "${ask}", and it answers "${answer}" to whoever touches it`
   },
@@ -121,6 +124,7 @@ const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: stri
     ].join('\n'),
     head: ['#', 'Quién habla', 'Qué se dibuja en la galaxia', 'Texto'],
     red: (percent) => `Roja al ${percent}%`,
+    stays: 'Sigue el dibujo de la línea anterior',
     rest: (seconds) => `Después, ${seconds.toLocaleString('es')} ${seconds === 1 ? 'segundo' : 'segundos'} de silencio`,
     key: (ask, answer) => `Mientras tanto la tecla «Siguiente» dice «${ask}», y le contesta «${answer}» a quien la toque`
   }
@@ -136,7 +140,7 @@ export function guion(lang: Lang): string {
   const copy = COPY[lang];
   const lines = TALK.map((beat, index) => {
     const pictures = (beat.phrases ?? []).flatMap(({ picture }) => (picture === null ? [] : [PICTURES[picture][lang]]));
-    const drawn = pictures.length > 0 ? pictures.join(' · ') : SKIES[beat.sky][lang];
+    const drawn = beat.over !== null ? copy.stays : pictures.length > 0 ? pictures.join(' · ') : SKIES[beat.sky][lang];
     const red = beat.fear > 0 ? `${copy.red(Math.round(beat.fear * 100))}. ` : '';
     // Only the silences that are part of what happens. The time there is to think after a question is not told line by line.
     const seconds = (beat.rest + beat.air) / 1000;

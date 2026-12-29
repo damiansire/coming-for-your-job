@@ -346,6 +346,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   .stage[data-leaving] :is(.who, .home, .settings, .talk, .sign, .controls, .steps, .after) { opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
 
   .stage :global(.word), .galaxy-line :global(.sentence) { display: inline-block; }
+  .his-line :global(.paper) { display: block; text-wrap: inherit; }
   .stage :global(.word) { white-space: nowrap; }
 
   /* It goes where he goes (carrier.ts). */
@@ -365,6 +366,8 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
     pointer-events: none;
   }
   .his-line[data-long] { max-width: calc(var(--him) * 1.5); font-size: clamp(14px, calc(var(--him) * .068), 35px); }
+  /* A long one makes way for what she says over the same drawing. */
+  .his-line[data-gone] { opacity: 0; transition: opacity .6s ease-out; }
   /* The tail: a square turned on its corner, with only its two outer sides inked. */
   .his-line::after {
     --tail: max(16px, .45em);
@@ -884,6 +887,16 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
     text-align: center;
   }
   .stage[data-caption] .galaxy-line[data-roomy] { font-size: clamp(18px, calc(var(--scene-tall) * .054), 46px); }
+  /* Over a drawing that was already there, what she says is the only new thing, so it is as big as in the sky (stage.ts, fitUnderThePicture). */
+  .stage[data-over] .galaxy-line,
+  .stage[data-over] .galaxy-line[data-roomy] {
+    /* The drawing is on one side of the screen, so a long one goes in two lines before it reaches the edge. */
+    --w: min(calc(var(--scene-tall) * 1.9), calc((var(--scene-x) - var(--edge)) * 2), 88vw);
+    font-size: calc(clamp(27px, calc(var(--radius, 600px) * .088), 92px) * var(--fit, 1));
+    line-height: 1.06;
+  }
+  .stage[data-over][data-shape="tall"] .galaxy-line,
+  .stage[data-over][data-shape="tall"] .galaxy-line[data-roomy] { --w: 88vw; font-size: calc(clamp(25px, 7.2vw, 60px) * var(--fit, 1)); }
   /* The narrowest phones have room for one line between the drawing and what he says. */
   @media (max-width: 340px) { .stage[data-caption] .galaxy-line:is(*, [data-roomy]) { font-size: 16px; } }
   /* On its side a phone has the keys in the corner and him on the other side, so it is no wider than what there is up to him. */

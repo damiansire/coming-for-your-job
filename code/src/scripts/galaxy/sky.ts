@@ -10,6 +10,7 @@ import { tokens, type TokenName } from '../core/tokens';
 import { HIS_LINE, type Picture } from '../../content/galaxy-talk';
 import { arcsOn, cardOn, type Dots } from './dots';
 import { glintAt, glints, grainOf, QUESTION_SHARE, shineAt, type Grain, type Polar, type Room } from './epilogue';
+import { FALL_LASTS, fallingAt } from './falling';
 import { trade } from './flow';
 import { fingerOf, handAt, type Finger, type Grip } from './hand';
 import { createLights, type Around, type Start } from './lights';
@@ -102,9 +103,15 @@ export interface SkyHandle {
   learn(figure: Printed, print: Print): void;
   /** Hands over something he tells, once every star knows its part in it. */
   stage(picture: Picture, play: Play): void;
-  /** The lines are what the lights say when the camera is close enough to read them. */
-  /** Again is for a picture that is already up: it is acted out from the start. */
-  show(figure: Figure, closeness: Closeness, lines: readonly string[], again?: boolean): void;
+  /**
+   * The lines are what the lights say when the camera is close enough to read them. Again is for a picture that is already up:
+   * it is acted out from the start. One that is over comes as it was left, with everything in it already done.
+   */
+  show(figure: Figure, closeness: Closeness, lines: readonly string[], again?: boolean, isOver?: boolean): void;
+  /** Nothing new comes for a while, or it does again. Meanwhile the camera gets a little closer to what is up. */
+  linger(isCalm: boolean): void;
+  /** A star falls, far behind everything. */
+  fall(): void;
   /** What the lights around the question say: what he would keep doing and what this visitor left. Say it before show(). */
   lights(common: readonly string[], own: readonly string[]): void;
   /** What a visitor has just written leaves as a star, goes round him, then round the question, and joins the lights. The whole sky notices. */
@@ -251,6 +258,8 @@ const FIGURE_SHARE = 0.83;
 // Enough for a face two hundred units tall to keep its smile.
 const STARS = { min: 4600, max: 9500, pixelsEach: 190 } as const;
 const SPIN_PER_SECOND = 0.022;
+/** While nothing new comes the camera gets closer, this much every second and no more than this. It takes that long to set off, and to stop. */
+const CLOSER = { each: 0.0065, most: 0.075, eases: 1.2 } as const;
 /** On the last screen there is no hurry. */
 const LAST_SPIN = 0.35;
 /** Of the far stars, the ones so far away that at night they are only blue, and how much bigger that lets them be. */
@@ -510,6 +519,16 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
   const plays = new Map<Figure, Play>();
   /** What the stars are playing, and when it began. */
   let acting: { readonly play: Play; readonly began: number } | null = null;
+  /** The next one comes as it was left. */
+  let comesOver = false;
+  /** Since when there has been nothing new to look at. */
+  let calmFrom: number | null = null;
+  /** How much closer the camera is by now, and how fast it is going. */
+  let closer = 0;
+  let closing = 0;
+  /** The star that is falling, by its number, and since when. */
+  let falling: { readonly which: number; readonly began: number } | null = null;
+  let fallen = 0;
   /** They come from a picture, or from her face. */
   let wasDrawn = false;
   /** Something else is up, and the stars have yet to set off for it: how, and the tick it changed in. */
@@ -688,7 +707,8 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
 
   const aimAtThePicture = (g: Geometry, play: Play): void => {
     const { near, toX, toY, toSize, toPass } = stars;
-    const { at, height } = g.scene;
+    const { at } = g.scene;
+    const height = g.scene.height * (1 + closer);
     const size = height / SCENE.height;
     for (let slot = 0; slot < acts(); slot += 1) {
       const star = near + slot;
@@ -792,9 +812,13 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
 
   /** How long what is up has been acting. It starts when the stars have come. */
   const actedFor = (): number => (acting === null ? 0 : Math.max(0, clock - acting.began - CURTAIN_SECONDS));
+  const calmFor = (): number => (calmFrom === null ? 0 : clock - calmFrom);
+  /** Starts a picture, or takes it from where it had been left. */
+  const actOut = (play: Play): typeof acting => ({ play, began: clock - (comesOver ? CURTAIN_SECONDS + play.scene.lasts : 0) });
 
   const placeStars = (g: Geometry, dt: number): void => {
-    acting?.play.at(options.still ? acting.play.scene.best : actedFor());
+    if (options.still) acting?.play.at(acting.play.scene.best);
+    else acting?.play.at(actedFor(), calmFor());
     aim(g);
     const { count, x, y, wasX, wasY, drawn, pass, toX, toY, toSize, toPass } = stars;
     if (dt > 0) {
@@ -1146,6 +1170,18 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
     }
   };
 
+  /** Behind the drawing and off the words, like the rest of the far sky. */
+  const drawTheFall = (g: Geometry): void => {
+    if (falling === null) return;
+    const scale = Math.max(1, unit(g));
+    dots.ink(colour.paper);
+    for (const { x, y, size } of fallingAt(falling.which, clock - falling.began, g.width, g.height)) {
+      const shown = size * scale * roomAt(x, y);
+      if (shown >= 0.3) dots.dot(x, y, shown);
+    }
+    if (clock - falling.began >= FALL_LASTS) falling = null;
+  };
+
   /** The sky of the next place, with the bright edge that goes in front of it. */
   const drawTide = (g: Geometry): void => {
     if (tide === null) return;
@@ -1250,6 +1286,7 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
     quietEdges = Float64Array.from(quietBoxes(g).flatMap(({ left, top, width, height }) => [left, top, left + width, top + height]));
     dots.begin(g.width, g.height);
     drawTide(g);
+    drawTheFall(g);
     drawDots(g, dots);
     drawHand(dots, false);
     dots.end();
@@ -1331,6 +1368,8 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
       spin += dt * SPIN_PER_SECOND * (1 - camera.zoom * 0.96) * (figure === 'question' ? LAST_SPIN : 1 + whirling);
       passed.x += wind.x * dt;
       passed.y += wind.y * dt;
+      closing += ((calmFrom === null || closer >= CLOSER.most ? 0 : CLOSER.each) - closing) * (1 - Math.exp(-dt / CLOSER.eases));
+      closer += closing * dt;
     }
     if (travel < 1) travel = Math.min(1, travel + dt / travelSeconds());
     for (const drop of drops) drop.age += dt / DROP_SECONDS;
@@ -1448,7 +1487,7 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
     wasDrawn = before !== null || wasFace;
     if (geometry !== null && !options.still && geometry.width > 0) {
       // From where it has got to: it may only be moving over, in the middle of what it was acting out.
-      acting?.play.at(actedFor());
+      acting?.play.at(actedFor(), calmFor());
       tradePlaces(geometry, before);
     }
     isRelighting = relights;
@@ -1559,7 +1598,7 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
       plays.set(picture, play);
       if (figure !== picture || acting !== null) return;
       leave();
-      acting = { play, began: clock };
+      acting = actOut(play);
       setOff();
     },
     learn(name, print) {
@@ -1608,7 +1647,7 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
     goDark() {
       easeCamera({ dark: 1 }, DARK.falls, 'power2.in');
     },
-    show(nextFigure, nextCloseness, lines, again = false) {
+    show(nextFigure, nextCloseness, lines, again = false, isOver = false) {
       leave();
       if (nextFigure !== figure || again) {
         // Acting the same thing out again, there is nothing to turn into anything.
@@ -1624,8 +1663,11 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
           easeCamera({ dark: 0 }, DARK.falls);
         }
         figure = nextFigure;
+        comesOver = isOver;
+        calmFrom = null;
+        closer = closing = 0;
         const play = plays.get(figure);
-        acting = play === undefined ? null : { play, began: clock };
+        acting = play === undefined ? null : actOut(play);
         lights.open(figure === 'question');
         settleLights(true);
         const go = (): void => setOff(before, relights, wasFace);
@@ -1664,6 +1706,15 @@ export function createSky(canvases: Canvases, options: Options): SkyHandle {
       const isHis = nextCloseness === 'his';
       easeCamera({ his: isHis ? 1 : 0 }, 0.5);
       easeCamera({ arrow: isHis ? 1 : 0 }, isHis ? ARROW.forms : ARROW.scatters, 'none');
+    },
+    linger(isCalm) {
+      if (isCalm) calmFrom ??= clock;
+      else calmFrom = null;
+    },
+    fall() {
+      if (options.still) return;
+      falling = { which: fallen, began: clock };
+      fallen += 1;
     },
     settlesIn() {
       if (options.still) return 0;

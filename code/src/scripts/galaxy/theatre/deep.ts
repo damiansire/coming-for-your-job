@@ -2,7 +2,7 @@
 
 import type { Ink } from '../print';
 import type { Point } from '../shapes';
-import { blink, body, HIM, type Face, type Look } from './cast';
+import { blink, body, breath, HIM, type Face, type Look } from './cast';
 import { floor, FLOOR } from './desk';
 import { standing } from './gait';
 import { cue } from './heard';
@@ -46,7 +46,7 @@ const opened: Scene = {
         size,
         turn: 0.5,
         lean,
-        hunch: mix(0.12, 0.34, gives),
+        hunch: mix(0.12, 0.34, gives) + breath(t) * 0.06,
         head: { turn: 0.52, nod: through(t, [0, 12], [0.45, 10], [0.7, -10], [2.3, -14], [2.75, 20], [3.3, 20], [3.7, -10]), tilt: through(t, [0, 0], [2.4, 0], [3.7, -6]) },
         face: {
           eyes: Math.min(blink(t, 2), mix(0.8, 1, wakes)),

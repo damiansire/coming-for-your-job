@@ -14,6 +14,7 @@ import { giveMouth } from '../cast/mouth';
 import { attachAllOperators, disposeAllOperators, FALL_SECONDS, operatorFor, type OperatorHandle } from '../cast/operator';
 import { COPY, COVER, KEEPS, TALK, WRITTEN, type Beat, type Lang, type Phrase, type Picture, type Place, type Speaker, type Waiting } from '../../content/galaxy-talk';
 import { DISPLAY } from '../../content/strings';
+import { createBalloon } from './balloon';
 import { createCarrier, type Room } from './carrier';
 import { PLACES } from './course';
 import type { Polar, Standing } from './epilogue';
@@ -125,6 +126,8 @@ const GAP_MS = { voiced: 1000, silent: 1500 } as const;
 const MELTS_MS = 460;
 /** The line that fills the sky with things to read stays up this much longer. */
 const READING_MS = 3000;
+/** From here on a silence is a time to think. In a longer one a star falls, once this share of it has gone by. */
+const CALM = { from: 3000, long: 4000, falls: 0.42 } as const;
 /** However short the line, what the stars make of it has to form and be looked at. A galaxy that only answers needs less. */
 const SHORTEST_MS = { picture: 3000, galaxy: 1900 } as const;
 /** A double tap on the key asks for one line, not two. */
@@ -179,6 +182,8 @@ let shown: Figure = 'galaxy';
 let shownAt = 0;
 /** This line is said over a picture that was already up, so there is nothing new to wait for. */
 let isOverTheSame = false;
+/** What is up is what was being told, and somebody talks over it. */
+const isSaidOver = (): boolean => (TALK[at]?.over ?? null) !== null;
 let still = false;
 let sky: SkyHandle | null = null;
 let him: OperatorHandle | null = null;
@@ -255,15 +260,19 @@ const PICTURE_GAP = 16;
 const WORDS_GAP = 48;
 /** And her words, between themselves and his balloon. */
 const LINES_GAP = 10;
+/** How much smaller than in the sky what she says may be under a picture, and by how much each time. */
+const FIT = { least: 0.6, step: 0.05 } as const;
 const SCREEN_GAP = 16;
 /** Between the keys and what she says: over them, and beside them. */
 const KEYS_GAP = { over: 6, beside: 12 } as const;
 
-/** His balloon where it is going to be, before any entrance scales it. */
+const hisBalloon = createBalloon(hisLine);
+/** His balloon where it is going to be, before any entrance scales it, and as big as it is going to get. */
 function balloon(): Box | null {
   if (hisLine.hidden) return null;
   const { rest } = carrier.offset();
-  return { left: hisLine.offsetLeft + rest.x, top: hisLine.offsetTop + rest.y, width: hisLine.offsetWidth, height: hisLine.offsetHeight };
+  const { left, top, width, height } = hisBalloon.whole();
+  return { left: left + rest.x, top: top + rest.y, width, height };
 }
 
 /**
@@ -275,9 +284,10 @@ function roomToMove(): Room {
   const { scene } = layout();
   const words = galaxyLine.hidden ? 0 : galaxyLine.offsetTop + galaxyLine.offsetHeight;
   const ceiling = stage.dataset['shape'] === 'tall' ? Math.max(words, scene.at.y + scene.height / 2) : 0;
+  const { left, top, width } = hisBalloon.whole();
   return {
-    up: Math.max(0, (hisLine.offsetTop - ceiling - RISING_GAP) / figure.offsetHeight),
-    right: Math.max(0, stage.clientWidth - hisLine.offsetLeft - hisLine.offsetWidth - RISING_GAP)
+    up: Math.max(0, (top - ceiling - RISING_GAP) / figure.offsetHeight),
+    right: Math.max(0, stage.clientWidth - left - width - RISING_GAP)
   };
 }
 
@@ -375,7 +385,7 @@ function lay(): void {
   stage.toggleAttribute('data-squat', shape === 'tall' && height < SQUAT);
   stage.toggleAttribute('data-squeezed', shape === 'tall' && height < SQUEEZED);
   // His balloon next: how wide it is depends on the type of this shape, and where the face goes depends on how wide it is.
-  if (!hisLine.hidden) hug(hisLine);
+  if (!hisLine.hidden) hisBalloon.hug();
   centreTheLine();
   carrier.fit(roomToMove());
   const geometry = measure();
@@ -419,6 +429,8 @@ function followTheDrawing({ scene: { at: middle, height } }: Geometry): void {
 function reframe(figure: Figure, again = false): void {
   const drawn = isFaceName(figure) ? 'face' : isPicture(figure) ? 'scene' : null;
   if (drawn === null) return;
+  // She talks over a picture that is there to be looked at. If his balloon has gone there is more room, and it stays where it is.
+  if (figure === shown && !again && isSaidOver() && TALK[at]?.who === 'galaxy') return;
   const geometry = measure();
   if (placed !== null && isSameFrame(geometry[drawn], placed[drawn])) return;
   placed = geometry;
@@ -446,9 +458,21 @@ function keysPlace({ width, height, scene }: Geometry): Point {
 
 let isQuestionComing = false;
 
+/** Over a picture that stays she talks as big as in the sky, if there is room for it over the keys and what he says. If not, as big as there is. */
+function fitUnderThePicture(): void {
+  const keys = keysPlace(layout()).y - steps.offsetHeight / 2 - KEYS_GAP.over;
+  const isUnder = stage.dataset['shape'] === 'tall' && !hisLine.hidden && !hisLine.hasAttribute('data-gone');
+  const floor = Math.min(keys, isUnder ? (balloon()?.top ?? Infinity) - LINES_GAP : Infinity);
+  for (let fit = 1; ; fit -= FIT.step) {
+    galaxyLine.style.setProperty('--fit', fit.toFixed(2));
+    if (fit - FIT.step < FIT.least || galaxyLine.offsetTop + galaxyLine.offsetHeight <= floor) return;
+  }
+}
+
 /** The galaxy's words go around her heart, however many they are, or right under his balloon if it would cover any of them. */
 function centreTheLine(): void {
   if (galaxyLine.hidden) return;
+  if (stage.hasAttribute('data-over')) fitUnderThePicture();
   const lift = -galaxyLine.offsetHeight / 2;
   galaxyLine.style.setProperty('--lift', `${lift}px`);
   const inTheWay = balloon();
@@ -493,7 +517,7 @@ function makeRoom(): void {
   // While they carry him there is nothing to read, and the stars are all around him. In her hand they are too.
   const readable = voyage.isUnderWay() ? [] : Array.from(stage.querySelectorAll(stage.hasAttribute('data-talking') ? '[data-quiet]:not([data-aside])' : '[data-quiet]:not(:disabled)'));
   const printed = readable
-    .filter((node) => (!isQuestionComing || !after.contains(node)) && (node !== figure || PLACES[whereNow()].stance.held === 0))
+    .filter((node) => !node.hasAttribute('data-gone') && (!isQuestionComing || !after.contains(node)) && (node !== figure || PLACES[whereNow()].stance.held === 0))
     .map((node) => ({ box: node.getBoundingClientRect(), goesWithHim: hisPlace.contains(node) }))
     .filter(({ box }) => box.width > 0)
     .map(({ box, goesWithHim }) => onStageBox(box, goesWithHim ? ahead : undefined));
@@ -524,16 +548,17 @@ const isPicture = (figure: Figure): figure is Picture => figure in STAGED;
 /** How long it takes for the stars to come and for everything they act out in a picture to have happened. */
 const actMs = (picture: Picture): number => (CURTAIN_SECONDS + STAGED[picture].told) * 1000;
 
-function turnInto(figure: Figure, closeness: Closeness, again = false): void {
+function turnInto(figure: Figure, closeness: Closeness, again = false, isOver = false): void {
   reframe(figure, again);
   // One that was already up goes on from where it is, and so does what it sounds like.
   if (figure !== shown || again) {
-    shownAt = performance.now();
+    // One that comes as it was left has nothing to wait for.
+    shownAt = isOver ? -Infinity : performance.now();
     sounds.fade();
   }
   shown = figure;
   makeRoom();
-  sky?.show(figure, closeness, WRITTEN[lang], again);
+  sky?.show(figure, closeness, WRITTEN[lang], again, isOver);
 }
 
 function wordsOf(sentence: string): readonly (HTMLElement | string)[] {
@@ -562,20 +587,11 @@ function write(line: HTMLElement, text: string): void {
     span.append(...wordsOf(sentence));
     return span;
   });
-  line.replaceChildren(...sentences.flatMap((span, index) => (index === 0 ? [span] : [' ', span])));
+  const paper = document.createElement('span');
+  paper.className = 'paper';
+  paper.append(...sentences.flatMap((span, index) => (index === 0 ? [span] : [' ', span])));
+  line.replaceChildren(paper);
   line.hidden = false;
-}
-
-/** Balanced text leaves its box as wide as it was before balancing. This closes the balloon around the words. */
-function hug(line: HTMLElement): void {
-  line.style.width = '';
-  const range = document.createRange();
-  range.selectNodeContents(line);
-  const style = getComputedStyle(line);
-  const around = [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth].reduce((sum, value) => sum + parseFloat(value), 0);
-  // It may be on its way in, which scales it.
-  const scale = line.getBoundingClientRect().width / line.offsetWidth || 1;
-  line.style.width = `${Math.ceil(range.getBoundingClientRect().width / scale + around) + 1}px`;
 }
 
 function show(line: HTMLElement, text: string | null): void {
@@ -627,10 +643,11 @@ function paceOf({ who, say: { [lang]: text }, phrases, gesture }: Beat): Pace {
     return { starts: [0], spoken: [ms], ms };
   }
   const look = gesture === 'gust' ? LOOK_MS.gust : LOOK_MS.usual;
-  const looks = parts.map(({ picture }, index) => {
+  const said = clip?.phrases?.map((start, index, starts) => (starts[index + 1] ?? clip.ms) - start) ?? parts.map((part) => silentMs(part.say[lang]));
+  const looks = parts.map(({ picture, air }, index) => {
     const isBeforePunchline = index === parts.length - 2 && parts.at(-1)?.picture === null;
     const acts = picture === null || (index === 0 && isOverTheSame) ? 0 : actMs(picture);
-    return (picture === null ? BREATHE_MS : Math.max(look, acts)) + (isBeforePunchline ? PUNCHLINE_PAUSE_MS : 0);
+    return Math.max(picture === null ? BREATHE_MS : Math.max(look, acts), air === 0 ? 0 : (said[index] ?? 0) + air) + (isBeforePunchline ? PUNCHLINE_PAUSE_MS : 0);
   });
   if (clip?.phrases !== undefined) return spread(clip.phrases, clip.ms, looks);
   let clock = 0;
@@ -642,17 +659,23 @@ function paceOf({ who, say: { [lang]: text }, phrases, gesture }: Beat): Pace {
   return spread(starts, clock, looks);
 }
 
+/** How many letters a phrase has: the spaces between words are nobody's. */
+const lettersIn = ({ say: said }: Phrase): number => Array.from(said[lang].replaceAll(' ', '')).length;
+
 /** A line told in pictures: each phrase brings its words and what the stars make of it. */
 function tell(line: HTMLElement, phrases: readonly Phrase[], pace: Pace): void {
   const letters = lettersOf(line);
   let used = 0;
-  phrases.forEach(({ picture, say: said }, index) => {
-    const words = said[lang];
+  phrases.forEach((one, index) => {
+    const { picture } = one;
+    const words = one.say[lang];
     const start = pace.starts[index] ?? 0;
-    const mine = letters.slice(used, (used += Array.from(words.replaceAll(' ', '')).length));
+    const mine = letters.slice(used, (used += lettersIn(one)));
     if (!still) typeOut(mine, words, start, pace.spoken[index] ?? 0, line !== unheardLine);
     // The first picture is already on its way: say() asked for it with the line.
-    if (picture === null || index === 0) return;
+    if (index === 0) return;
+    if (!still && line === hisLine) cues.push(gsap.delayedCall(start / 1000, () => hisBalloon.grow(index, makeRoom)));
+    if (picture === null) return;
     cues.push(
       gsap.delayedCall(start / 1000, () => {
         stage.dataset['picture'] = picture;
@@ -671,7 +694,14 @@ function linesAt(index: number): Readonly<Record<Speaker, string | null>> {
   if (now === undefined) return { galaxy: null, him: null, actor: null };
   const before = TALK[index - 1];
   // What she has just said about the lights stays up while one of them is pointed at.
-  if (now.who === 'him') return { galaxy: now.sky === 'mine' && now.phrases === null && before?.who === 'galaxy' ? before.say[lang] : null, him: now.say[lang], actor: null };
+  if (now.who === 'him') {
+    return {
+      galaxy: now.sky === 'mine' && now.phrases === null && before?.who === 'galaxy' ? before.say[lang] : null,
+      him: now.say[lang],
+      // Whoever asked is still there, waiting for the answer.
+      actor: now.over !== null && before?.who === 'actor' ? before.say[lang] : null
+    };
+  }
   if (now.who === 'actor') return { galaxy: null, him: null, actor: now.say[lang] };
   return { galaxy: now.say[lang], him: before?.who === 'him' ? before.say[lang] : null, actor: null };
 }
@@ -836,12 +866,22 @@ const markTheTurn = (): void => {
   stage.toggleAttribute('data-answered', at === ENDING && wishForm.wishes().length > 0);
 };
 
+/** What is up when a line begins. */
+const firstPictureOf = ({ over, phrases }: Beat): Picture | null => over ?? phrases?.[0]?.picture ?? null;
+
 /** Only what goes away has to melt before she talks. Over a picture of her own, or a face that stays, she starts at once. */
 const meltsBefore = (next: Beat): boolean =>
   !still &&
   next.who === 'galaxy' &&
-  (next.phrases?.[0]?.picture ?? null) === null &&
+  firstPictureOf(next) === null &&
   (stage.dataset['picture'] !== undefined || (isFaceName(shown) && !isFaceName(figureOf(next))));
+
+/** In a silence that is long enough to think, the camera comes closer, and if it is longer still a star falls. Not while he waits, or the sky changes. */
+function letItSink({ waiting: isAwaited, gesture }: Beat, ms: number): void {
+  if (shown === 'galaxy' || isAwaited !== null || gesture === 'dark' || dawning !== null || ms < CALM.from) return;
+  sky?.linger(true);
+  if (ms >= CALM.long) cues.push(gsap.delayedCall((ms * CALM.falls) / 1000, () => sky?.fall()));
+}
 
 /** Goes on to the next line by itself, once this one has had its time. */
 function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
@@ -858,9 +898,12 @@ function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
   const shortest = isHers && isOverTheSame ? 0 : isHers && shown === 'galaxy' ? SHORTEST_MS.galaxy : SHORTEST_MS.picture;
   const acts = isPicture(shown) && !still ? actMs(shown) - (performance.now() - shownAt) : 0;
   if (beat.rest === 0) {
-    turn.finish(Math.max(gap, shortest - toldMs, acts));
+    const left = Math.max(gap, shortest - toldMs, acts);
+    letItSink(beat, left);
+    turn.finish(left);
     return;
   }
+  letItSink(beat, Math.max(0, acts) + beat.rest + beat.air);
   silence = gsap.delayedCall((Math.max(0, acts) + beat.rest) / 1000, () => turn.finish(beat.air));
   cues.push(silence);
   if (beat.waiting !== null) makeThemWait(beat.waiting);
@@ -1070,14 +1113,21 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   stage.toggleAttribute('data-talking', isTalking);
   stage.dataset['sky'] = beat?.sky ?? 'galaxy';
   // Over a picture there is no galaxy to open, so what she says goes under it.
-  stage.toggleAttribute('data-caption', beat?.who === 'galaxy' && beat.phrases !== null);
+  const isOver = beat !== undefined && beat.over !== null && beat.who === 'galaxy';
+  stage.toggleAttribute('data-caption', beat?.who === 'galaxy' && (beat.phrases !== null || isOver));
+  // What was being told has been seen, so what she says is the only new thing there is: as big as in the sky.
+  stage.toggleAttribute('data-over', isOver);
+  // And a long line of his leaves her the place. It keeps its room, or the drawing would move.
+  hisLine.toggleAttribute('data-gone', isOver && (lines.him?.length ?? 0) > ROOMY_LINE);
   show(draft, beat === undefined ? toSend() : null);
   show(galaxyLine, lines.galaxy);
   show(hisLine, lines.him);
   show(unheardLine, lines.actor);
   // The written lines come letter by letter, which a screen reader would spell. It gets them whole from here.
   heard.textContent = beat?.say[lang] ?? '';
-  if (lines.him !== null) hug(hisLine);
+  hisBalloon.open();
+  if (lines.him !== null && beat?.who === 'him' && beat.phrases !== null && how === 'live' && !still) hisBalloon.begin(beat.phrases.map(lettersIn));
+  else if (lines.him !== null) hisBalloon.hug();
   // As high as this line lets him, so it has to be written, and the galaxy's too.
   centreTheLine();
   if (dawning !== null && whereNow() !== dawning.to) stopDawning();
@@ -1124,11 +1174,12 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
       );
     }
   }
-  const picture = (how === 'quiet' ? beat.phrases?.at(-1) : beat.phrases?.[0])?.picture ?? null;
+  const picture = how === 'quiet' && beat.over === null ? (beat.phrases?.at(-1)?.picture ?? null) : firstPictureOf(beat);
   if (picture !== null) stage.dataset['picture'] = picture;
   isOverTheSame = goesOn && picture !== null && picture === shown;
   // A picture is always seen from afar: close up, every star it borrows would bring its words along.
-  turnInto(picture ?? figureOf(beat), picture === null ? closenessOf(beat) : 'far', picture !== null && !goesOn);
+  turnInto(picture ?? figureOf(beat), picture === null ? closenessOf(beat) : 'far', picture !== null && !goesOn, beat.over !== null && !isOverTheSame);
+  sky?.linger(beat.over !== null);
   sky?.frighten(beat.fear);
   if (how === 'quiet') {
     reveal([...lettersOf(galaxyLine), ...lettersOf(hisLine)], true);
@@ -1393,7 +1444,7 @@ async function meanwhile<T>(work: Iterator<void, T>, isUrgent: () => boolean, is
   }
 }
 
-const picturesOf = ({ phrases }: Beat): readonly Picture[] => phrases?.flatMap(({ picture }) => (picture === null ? [] : [picture])) ?? [];
+const picturesOf = ({ over: stays, phrases }: Beat): readonly Picture[] => [stays, ...(phrases ?? []).map(({ picture }) => picture)].filter((picture) => picture !== null);
 
 /**
  * Gets everything the stars will be asked for ready, starting with what comes next in the talk. Whatever is asked for
@@ -1478,7 +1529,8 @@ function leaveForTheTalks(event: MouseEvent): void {
 
 /** What happens in a picture besides the picture, between one frame and the next. */
 function followThePicture({ heard = [], dawns }: Scene, from: number, to: number): void {
-  sounds.follow(heard, from, to);
+  // Whoever goes on doing it while she talks does it in silence.
+  if (!isSaidOver()) sounds.follow(heard, from, to);
   if (dawns !== undefined && !still && from <= dawns.at && dawns.at < to) dawn(dawns);
 }
 

@@ -209,7 +209,7 @@ const tugging: Scene = {
         size: 1.3,
         turn: -0.52,
         lean,
-        hunch: 0.25 * fight,
+        hunch: 0.25 * fight + breath(t, 0.3) * 0.05,
         head: { turn: mix(-0.42, -0.56, grab), tilt: -strain * 0.6 + pull * 2, nod: mix(10, 2, fight) },
         face: { eyes: Math.min(blink(t, 5), mix(1, 0.74, fight * (1 - yank))), look: { x: -0.6, y: 0.2 - 0.5 * grab }, brow: mix(-0.5, 0.75, fight), smile: mix(0, -0.8, grab), raise: yank },
         near: { ...grip(66), bend: { x: 0.3, y: 1 } },
