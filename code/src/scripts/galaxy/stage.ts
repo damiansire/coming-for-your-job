@@ -12,7 +12,7 @@ import { keepGoingUnseen } from '../core/unseen';
 import { countMilestone, countVisit } from '../core/visits';
 import { giveMouth } from '../cast/mouth';
 import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHandle } from '../cast/operator';
-import { COPY, COVER, KEEPS, TALK, WRITTEN, type Beat, type Lang, type Phrase, type Picture, type Place, type Speaker, type Waiting } from '../../content/galaxy-talk';
+import { CHAPTERS, chapterOf, COPY, COVER, KEEPS, TALK, WRITTEN, type Beat, type Lang, type Phrase, type Picture, type Place, type Speaker, type Waiting } from '../../content/galaxy-talk';
 import { DISPLAY } from '../../content/strings';
 import { createBalloon } from './balloon';
 import { createCarrier, type Room } from './carrier';
@@ -68,6 +68,10 @@ const backLabel = byId('back-label', HTMLElement);
 const pauseLabel = byId('pause-label', HTMLElement);
 const forwardLabel = byId('forward-label', HTMLElement);
 const langKey = byId('lang', HTMLButtonElement);
+const chapters = byId('chapters', HTMLElement);
+const chapterKeys = Array.from(chapters.querySelectorAll('button'));
+/** Where there is no room for the list, what opens it. */
+const chaptersKey = byId('chapters-key', HTMLButtonElement);
 const world = byId('world', HTMLElement);
 const figure = find(world, '.figure', HTMLElement);
 const planet = find(world, '.planet-art', SVGGElement);
@@ -535,8 +539,10 @@ function makeRoom(): void {
   const ahead = { x: rest.x - now.x, y: rest.y - now.y };
   // While they carry him there is nothing to read, and the stars are all around him. In her hand they are too.
   const readable = voyage.isUnderWay() ? [] : Array.from(stage.querySelectorAll(stage.hasAttribute('data-talking') ? '[data-quiet]:not([data-aside])' : '[data-quiet]:not(:disabled)'));
+  // On a small screen the chapters are out of sight, or in a box of their own.
+  const areListed = getComputedStyle(chaptersKey).display === 'none';
   const printed = readable
-    .filter((node) => !node.hasAttribute('data-gone') && (!isQuestionComing || !after.contains(node)) && (node !== figure || PLACES[whereNow()].stance.held === 0))
+    .filter((node) => !node.hasAttribute('data-gone') && (areListed || !chapters.contains(node)) && (!isQuestionComing || !after.contains(node)) && (node !== figure || PLACES[whereNow()].stance.held === 0))
     .map((node) => ({ box: node.getBoundingClientRect(), goesWithHim: hisPlace.contains(node) }))
     .filter(({ box }) => box.width > 0)
     .map(({ box, goesWithHim }) => onStageBox(box, goesWithHim ? ahead : undefined));
@@ -755,6 +761,11 @@ function paintCopy(): void {
   byId('contact-label', HTMLElement).textContent = copy.contact;
   byId('feedback-link', HTMLElement).textContent = copy.feedback;
   wishForm.paint(lang);
+  chaptersKey.textContent = copy.chapters;
+  chapters.setAttribute('aria-label', copy.chapters);
+  chapterKeys.forEach((key, chapter) => {
+    key.textContent = CHAPTERS[chapter]?.title[lang] ?? '';
+  });
   langKey.textContent = copy.otherLang;
   langKey.lang = lang === 'en' ? 'es' : 'en';
   find(world, '.op-btn', HTMLButtonElement).setAttribute('aria-label', copy.poke);
@@ -955,6 +966,23 @@ function pause(isOn: boolean): void {
   if (isOn || !isHeldBack) return;
   dropTheNext();
   onward = gsap.delayedCall(GOES_ON_SECONDS, leaveThisLine);
+}
+
+/** The one that is being told is lit. Before and after the talk there is none, and nothing to choose from. */
+function markTheChapter(now: number | null): void {
+  chapterKeys.forEach((key, chapter) => {
+    if (chapter === now) key.setAttribute('aria-current', 'step');
+    else key.removeAttribute('aria-current');
+    key.disabled = now === null;
+  });
+  chaptersKey.disabled = now === null;
+  if (now === null) openTheChapters(false);
+}
+
+/** Only on a small screen: anywhere else they are always there. */
+function openTheChapters(isOpen: boolean): void {
+  chapters.toggleAttribute('data-open', isOpen);
+  chaptersKey.setAttribute('aria-expanded', String(isOpen));
 }
 
 /** Over the key, in the sky, so the stars leave room for it. */
@@ -1169,6 +1197,7 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   nextKey.hidden = index !== SILENCE;
   backKey.hidden = !isTalking;
   backKey.disabled = index === 0;
+  markTheChapter(isTalking ? chapterOf(index) : null);
   pauseKey.hidden = !isTalking;
   if (!isTalking) pause(false);
   forwardKey.hidden = !isTalking;
@@ -1362,11 +1391,14 @@ const goBack = (): void => {
     voyage.turnBack(() => say(at));
   } else if (at > 0) say(at - 1);
 };
-const goHome = (): void => {
+/** Straight to a line, from wherever it is. If she is taking him somewhere, she brings him back first. */
+const goTo = (line: number): void => {
+  pause(false);
   holdForward(false);
-  if (voyage.isUnderWay()) voyage.turnBack(() => say(SILENCE));
-  else say(SILENCE);
+  if (voyage.isUnderWay()) voyage.turnBack(() => say(line));
+  else say(line);
 };
+const goHome = (): void => goTo(SILENCE);
 /**
  * The talk goes on by itself. This is for whoever does not want to wait: it starts a talk that has not started, and one
  * that has goes on as soon as this line has been heard and drawn to its end. The key stays down until then.
@@ -1633,6 +1665,17 @@ addEventListener('pageshow', (event) => {
   putMateAway(false);
   say(SILENCE);
 });
+chapterKeys.forEach((key, chapter) =>
+  key.addEventListener('click', () => {
+    openTheChapters(false);
+    goTo(CHAPTERS[chapter]?.from ?? 0);
+  })
+);
+chaptersKey.addEventListener('click', () => openTheChapters(!chapters.hasAttribute('data-open')));
+// Whoever touches anything else is done with it.
+addEventListener('pointerdown', ({ target }) => {
+  if (target instanceof Node && !chapters.contains(target) && target !== chaptersKey) openTheChapters(false);
+});
 pauseKey.addEventListener('click', () => pause(!isPaused));
 forwardKey.addEventListener('click', goForward);
 stage.addEventListener(
@@ -1681,6 +1724,11 @@ addEventListener('keydown', (event) => {
   if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
   // A cursor is blinking there: whatever is typed goes to it, touched or not.
   if (at === ENDING && Array.from(event.key).length === 1 && event.key !== ' ') wishForm.focus();
+  if (event.key === 'Escape' && chapters.hasAttribute('data-open')) {
+    openTheChapters(false);
+    chaptersKey.focus();
+    return;
+  }
   if (event.key === ' ' && !isSpaceTaken()) {
     // Or it would also scroll, and press whatever was touched last.
     event.preventDefault();

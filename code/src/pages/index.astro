@@ -11,7 +11,7 @@ import Halftone from '../components/art/Halftone.astro';
 import Operator from '../components/art/Operator.astro';
 import Planet from '../components/art/Planet.astro';
 import { COMING_FOR_YOUR_JOB, type Address } from '../content/addresses';
-import { COPY, TALK } from '../content/galaxy-talk';
+import { CHAPTERS, COPY, TALK } from '../content/galaxy-talk';
 import { LINKS } from '../content/strings';
 import { WISH_LENGTH } from '../scripts/galaxy/wishes';
 
@@ -95,6 +95,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
       </button>
 
       <div class="settings js-flex js-only" data-quiet>
+        <button class="quiet chapters-key" id="chapters-key" type="button" aria-expanded="false" aria-controls="chapters">{copy.chapters}</button>
         <button class="quiet" id="lang" type="button" lang="es">{copy.otherLang}</button>
       </div>
 
@@ -176,7 +177,14 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
         </svg>
       </div>
 
-      <!-- He has just said it is your turn. First, a line to write on: the star at its end is the one that started the talk,
+      <!-- What there is in the talk, down the side that has only sky. The one that is being told is lit. -->
+      <nav class="chapters js-only" id="chapters" aria-label={copy.chapters}>
+        <ol>
+          {CHAPTERS.map(({ title }) => <li><button type="button" data-quiet>{title.en}</button></li>)}
+        </ol>
+      </nav>
+
+      <!-- He has just shut the computer, and the stars ask. First, a line to write on: the star at its end is the one that started the talk,
            and it goes up with what was written. Then, the ways out, as a game lists them, with that star as the cursor. -->
       <div class="after" id="after" hidden>
         <form class="wish" id="wish" data-quiet novalidate autocomplete="off">
@@ -294,6 +302,56 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   }
   .quiet:active { color: var(--over); }
   @media (hover: hover) { .quiet:hover { text-decoration-thickness: 3px; } }
+
+  /* ---------- The chapters ---------- */
+
+  /* Only what they are called, on the sky as it is, and hardly there but for the one that is being told. */
+  .chapters {
+    position: absolute;
+    top: calc(var(--edge) + 6svh);
+    right: var(--edge);
+    opacity: 0;
+    visibility: hidden;
+  }
+  .stage[data-talking] .chapters { opacity: 1; visibility: visible; }
+  .stage[data-ride] .chapters { text-shadow: 1.5px 0 var(--over), -1.5px 0 var(--over), 0 1.5px var(--over), 0 -1.5px var(--over); }
+  .chapters ol { display: grid; margin: 0; padding: 0; list-style: none; }
+  .chapters button {
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    padding: .45em .8em .45em 0;
+    border: 0;
+    border-right: 2px solid rgb(243 236 221 / .35);
+    background: none;
+    color: var(--paper);
+    font: 600 clamp(14px, 1vw, 21px)/1.2 var(--f-sub);
+    font-stretch: 88%;
+    text-align: right;
+    opacity: .6;
+    cursor: pointer;
+  }
+  .chapters button[aria-current] { border-right-color: var(--canary); opacity: 1; }
+  .chapters button:active { color: var(--canary); }
+  @media (hover: hover) { .chapters button:hover { opacity: 1; } }
+  .chapters button:focus-visible { opacity: 1; }
+  .chapters-key { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .chapters { transition: opacity .35s ease-out, visibility .35s; } .chapters button { transition: opacity .15s ease-out; } }
+  /* With him by the edge there is no side left for them, so they open from the corner, over everything. In a low window he
+     comes up to where they would be. */
+  @media (max-width: 1399px), (max-width: 1679px) and (min-aspect-ratio: 2/1), (max-height: 559px), (max-aspect-ratio: 5/4) {
+    .stage[data-talking] .chapters-key { display: block; }
+    .stage[data-talking] .chapters:not([data-open]) { opacity: 0; visibility: hidden; }
+    .chapters {
+      top: calc(var(--edge) + 34px);
+      z-index: 2;
+      padding: 6px 0;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--over) 88%, transparent);
+    }
+    .chapters button { min-height: 44px; padding: .3em 1.1em; border-right: 0; border-left: 3px solid transparent; font-size: 17px; text-align: left; opacity: .85; }
+    .chapters button[aria-current] { border-left-color: var(--canary); }
+  }
 
   /* ---------- The two voices ---------- */
 
