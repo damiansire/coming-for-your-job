@@ -1,14 +1,14 @@
 // What it costs, and who pays for it. The sun is going down: the light in these goes out, or comes from something small.
 
 import type { Point } from '../shapes';
-import { ANIMATOR, blink, body, BOY, CANARY, DARK, HER, HIM, MANAGER, MASTER, ORANGE, PALE, PAPER, RED, SKIN, type Body, type Look } from './cast';
+import { ANIMATOR, blink, body, BOY, breath, CANARY, DARK, HER, HIM, MANAGER, MASTER, ORANGE, PALE, PAPER, RED, SKIN, type Body, type Look } from './cast';
 import { floor, FLOOR } from './desk';
 import { footfalls, planted, running as runningLegs, standing, walking, type Going } from './gait';
 import { cue, cues, every } from './heard';
 import type { Cloth, Form, Pattern, Pen, Scene } from './pen';
 import { bar, between, box, disc, from, hand, STARLIGHT } from './props';
 import { glint, ring, word } from './things';
-import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown } from './time';
+import { clamp, ease, hashed, mix, settle, sway, swell, through, thrown, WHOLE } from './time';
 
 const flat = (ink: 'paper' | 'over' | 'orange' | 'canary' | 'pale' | 'red', much = 0.8): Cloth => ({ lit: ink, base: ink, shade: ink, flat: much });
 
@@ -77,7 +77,7 @@ const studio: Scene = {
         size,
         turn: 0.46,
         lean: mix(1, 9 + sway(t, 0.8) * 3, gives),
-        hunch: mix(0.42, 0.05, gives),
+        hunch: mix(0.42, 0.05, gives) + breath(t) * 0.06,
         head: { turn: 0.52, nod: headGoes, tilt: gives * sway(t, 0.8, 0.2) * 5 },
         face: { eyes: mix(Math.min(blink(t, 2), 0.72), through(t, [0, 0.9], [0.5, 0.1], [0.8, 1], [1.2, 1]), gives), look: { x: 0.7, y: mix(0.7, 0, gives) }, brow: mix(-0.9, 0.4 * sway(t, 1.1), gives), raise: gives * 0.7, smile: mix(-0.55, 0.4, gives), mouth: says },
         near: {
@@ -187,7 +187,7 @@ const taking: Scene = {
         size: hisSize,
         turn: 0.5,
         lean: mix(9, 1, knows),
-        hunch: 0.3 * knows,
+        hunch: 0.3 * knows + breath(t) * 0.06,
         head: { turn: mix(0.54, 0.44, knows), nod: through(t, [0, 0], [3, -2], [3.5, 12], [4.5, 17]), tilt: 5 * knows },
         face: {
           eyes: Math.min(blink(t, 5), 1),
@@ -249,6 +249,7 @@ const mouthing: Scene = {
         size,
         turn: -0.2,
         lean: nears * 6 - ends * 4,
+        hunch: breath(t, 0.22) * 0.06 * ends,
         head: { turn: mix(-0.34, -0.06, ease(t, 0.3, 0.8)), nod: 3 + words * 3 + ends * 9, tilt: 3 * sway(t, 0.35) },
         face: { eyes: Math.min(blink(t, 3), mix(1, 0.72, ends)), look: { x: mix(-0.6, 0, ease(t, 0.3, 0.8)), y: 0.5 * ends }, brow: -0.9, raise: 0.6 * says, smile: -0.4 - 0.3 * ends, mouth: words },
         near: { x: 446, y: 420 },
@@ -304,7 +305,7 @@ const pressing: Scene = {
         size,
         turn: -0.5,
         lean: mix(12, 5, looksAway),
-        hunch: 0.18 + 0.12 * looksAway,
+        hunch: 0.18 + 0.12 * looksAway + breath(t) * 0.06,
         head: { turn: mix(-0.58, 0.34, looksAway), nod: mix(12, 2, looksAway), tilt: mix(-4, 7, looksAway) },
         face: {
           eyes: looksAway > 0.5 ? [t > click + 0.32 ? 0.62 : 0.06, 0.06] : blink(t, 4),
@@ -464,7 +465,7 @@ const climbing: Scene = {
           size: IN_IT * chairSize,
           turn: 0.05,
           lean: -17 * peeks,
-          hunch: 0.3,
+          hunch: 0.3 + breath(t) * 0.06,
           head: { turn: -0.4 * peeks, nod: mix(4, 27, peeks), tilt: -9 * peeks },
           face: { eyes: Math.min(blink(t, 9), 1), look: { x: -0.7 * peeks, y: mix(0, 0.9, peeks) }, brow: -0.9, raise: 0.7, smile: through(below, [0, -0.3], [2, -0.3], [2.4, -0.8]) },
           near: { ...on(-84, 10), bend: { x: -1, y: 0.5 }, turn: 10 },
@@ -488,7 +489,7 @@ const climbing: Scene = {
         size,
         turn: 0.44,
         lean: mix(5, 2, stands) + squat * 12 - gives * 1,
-        hunch: 0.2 * squat + 0.32 * gives,
+        hunch: 0.2 * squat + (0.32 + breath(t, 0.3) * 0.06) * gives,
         head: { turn: 0.48, nod: through(below, [0, -10], [1, -17], [1.4, -8], [1.7, -20], [2.2, -12], [2.8, -22], [3.4, -10], [4, 12], [4.6, 14]), tilt: walk.swing * 2 * (1 - stands) },
         face: {
           eyes: Math.min(blink(t, 2), 1),
@@ -521,16 +522,19 @@ const climbing: Scene = {
 
 // ---------- Who teaches them: whoever did is gone, and what he had in his hands has to go to somebody ----------
 
+/** The old one is all there before he moves, and he is seen for a while before he goes. */
+const GOES = WHOLE + 1.5;
+
 const teaching: Scene = {
-  lasts: 6,
-  told: 2.6,
-  best: 2.6,
-  heard: [cue(0, 'fire'), cue(1.35, 'match'), cue(2.3, 'fire', { level: 0.6 }), cue(4.2, 'fire', { level: 0.6 })],
+  lasts: 7.2,
+  told: 3.5,
+  best: 3.9,
+  heard: [cue(0, 'fire'), cue(GOES + 0.55, 'match'), cue(3.6, 'fire', { level: 0.6 }), cue(5.5, 'fire', { level: 0.6 })],
   draw(pen, t) {
-    const gives = settle(t, 0.05, 0.6, 0.6);
-    const leaves = clamp((t - 0.8) / 1.2);
-    const drifts = ease(t, 1.35, 2.5);
-    const hides = ease(t, 3.7, 4.4);
+    const gives = settle(t, WHOLE, WHOLE + 0.55, 0.6);
+    const leaves = clamp((t - GOES) / 1.2);
+    const drifts = ease(t, GOES + 0.55, GOES + 1.7);
+    const hides = ease(t, 5, 5.7);
     const hisHand: Point = { x: 196, y: 298 };
     const offered: Point = { x: mix(424, 454, gives), y: mix(262, 246, gives) };
     // It crosses over the place where somebody was.
@@ -543,8 +547,8 @@ const teaching: Scene = {
     // Whoever is next in line, with something to light.
     const small = 0.86;
     const kidLegs = standing(566, FLOOR, small, 14, -1);
-    const sees = ease(t, 1.1, 1.5);
-    const follows = ease(t, 1.7, 2.4);
+    const sees = ease(t, GOES + 0.3, GOES + 0.7);
+    const follows = ease(t, GOES + 0.9, GOES + 1.6);
     const wick: Point = { x: 506, y: 262 + sees * 3 };
     const kid = body(
       pen,
@@ -555,7 +559,7 @@ const teaching: Scene = {
         turn: -0.46,
         lean: mix(9, 2, sees),
         head: { turn: -0.5, nod: mix(-8, 3, follows) },
-        face: { eyes: blink(t, 2), look: { x: -0.8, y: mix(-0.5, 0.1, follows) }, brow: -0.7 * sees, raise: mix(0.5, 0.8, sees), smile: mix(0.9, -0.4, sees), mouth: 0.3 * swell(t, 1, 1.3, 1.8) },
+        face: { eyes: blink(t, 2), look: { x: -0.8, y: mix(-0.5, 0.1, follows) }, brow: -0.7 * sees, raise: mix(0.5, 0.8, sees), smile: mix(0.9, -0.4, sees), mouth: 0.3 * swell(t, GOES + 0.2, GOES + 0.5, GOES + 1) },
         near: { x: 526, y: kidLegs.at.y - 24, bend: { x: 0.4, y: 1 } },
         far: { x: wick.x + 2, y: wick.y + 22, bend: { x: 0.2, y: 1 } }
       },
@@ -607,7 +611,7 @@ const teaching: Scene = {
         size,
         turn: 0.46,
         lean: mix(3, -5, lit) - hides * 4,
-        head: { turn: through(t, [0, 0.5], [2.8, 0.5], [3.4, 0.2], [4.2, 0.2]), nod: mix(-4, 13, lit) - hides * 9 },
+        head: { turn: through(t, [0, 0.5], [4.1, 0.5], [4.7, 0.2], [5.5, 0.2]), nod: mix(-4, 13, lit) - hides * 9 },
         face: { eyes: blink(t, 5), look: { x: mix(0.8, 0.7, lit), y: mix(-0.1, 0.8, lit) * (1 - hides) }, brow: mix(-0.2, -0.9, lit), raise: mix(0.2, 1, lit), smile: mix(0.1, -0.4, lit) },
         near: { x: legs.at.x - 40, y: legs.at.y - 2 },
         far: { x: mix(hisHand.x, legs.at.x + 38, hides), y: mix(hisHand.y, legs.at.y + 2, hides), bend: { x: 0, y: 1 }, turn: -20 * (1 - hides) }
@@ -951,11 +955,14 @@ const dangling: Scene = {
 
 // ---------- What he answered right away the first time ----------
 
+/** The last second of the silence, counted from when she is done asking (content/galaxy-talk.ts). */
+const LOOKS_DOWN = 5.95;
+
 const speechless: Scene = {
-  lasts: 5.4,
-  told: 4.9,
+  lasts: 5,
+  told: 4.2,
   best: 4.2,
-  draw(pen, t) {
+  draw(pen, t, calm = 0) {
     pen.view({ at: { x: 330, y: 306 }, zoom: 0.96 });
     pen.light({ at: { x: 330, y: -40 }, reach: 620, near: 0.6, rest: 0.34 });
     floor(pen, 'floor', GROUND + 92, 330, 260);
@@ -963,14 +970,16 @@ const speechless: Scene = {
     // He sits up and stands his chest out like that time. His mouth opens twice, and there is nothing in it.
     const goes = ease(t, 3.4, 4.2);
     const proud = settle(t, 0.75, 1.3, 1.6) * (1 - goes);
-    const looksDown = ease(t, 4.35, 4.9);
+    // He stays like that, looking at whoever asked. Only at the very end he looks away.
+    const looksDown = ease(calm, LOOKS_DOWN, LOOKS_DOWN + 0.6);
     const on = onIt(HIS_CHAIR, 1);
     const hips = on(0, mix(56, 50, proud));
     const hand = (side: 1 | -1): Point => {
       const arm = on(side * 74, 12);
       return { x: mix(arm.x, hips.x + side * 45 * IN_IT, proud), y: mix(arm.y, hips.y - 14 * IN_IT, proud) };
     };
-    const kick = (late: number): number => sway(t, 0.62, late) * 9 * (1 - proud) * ease(t, 0, 0.5);
+    // His feet swing less and less, until they do not.
+    const kick = (late: number): number => sway(t, 0.62, late) * 9 * (1 - proud) * ease(t, 0, 0.5) * mix(1, 0.12, ease(calm, 0.6, 5));
     const foot = (side: 1 | -1): Point & { readonly turn: number; readonly bend: Point } => {
       const kicks = kick(side > 0 ? 0.42 : 0);
       return { ...on(side * 19 + kicks, 128 - Math.abs(kicks) * 0.35), turn: -kicks * 1.2, bend: { x: side * 0.3, y: -1 } };
@@ -984,11 +993,11 @@ const speechless: Scene = {
           size: IN_IT,
           turn: 0.05,
           lean: -3 * proud,
-          hunch: mix(mix(0.44, 0.62, goes), 0, proud),
-          head: { turn: through(t, [0, 0], [0.7, 0.12], [3.3, 0.08], [4.3, 0], [4.9, -0.3]), nod: mix(mix(3, 16, goes), -8, proud) + 4 * looksDown, tilt: -5 * looksDown },
+          hunch: mix(mix(0.44, 0.62, goes), 0, proud) + breath(t, 0.22) * 0.04 * goes,
+          head: { turn: through(t, [0, 0], [0.7, 0.12], [3.3, 0.08], [4.3, 0]) - 0.3 * looksDown, nod: mix(mix(3, 6, goes), -8, proud) + 15 * looksDown, tilt: -5 * looksDown },
           face: {
             eyes: Math.min(blink(t, 9), 1),
-            look: { x: -0.7 * looksDown, y: through(t, [0, 0], [0.5, -0.7], [1.4, -0.3], [2.7, -0.3], [3, 0.2], [4.2, 0.6], [4.8, 0.9]) },
+            look: { x: -0.7 * looksDown, y: through(t, [0, 0], [0.5, -0.7], [1.4, -0.3], [2.7, -0.3], [3, 0.2], [4.2, 0.05]) + 0.85 * looksDown },
             brow: through(t, [0, -0.6], [0.8, 0], [2.3, 0], [2.9, -0.8], [3.8, -1]),
             raise: through(t, [0, 0.6], [1.2, 0.5], [2.6, 0.8], [4, 0.5]),
             smile: through(t, [0, -0.4], [0.7, 0], [1.3, 0.8], [2.3, 0.5], [3, -0.2], [4, -0.7]),

@@ -8,10 +8,10 @@ import { inBed, message, OVER_HIM } from './home';
 import type { Cloth, Pen, Scene } from './pen';
 import { bar, sideLaptop } from './props';
 import { ball, ring } from './things';
-import { clamp, ease, mix, settle, sway, swell, through } from './time';
+import { clamp, ease, mix, settle, sway, swell, through, WHOLE } from './time';
 
 /** When he shuts the computer, in the last picture. Every star that is not telling the end goes out with it (stage.ts). */
-export const SHUTS_AT = 1.15;
+export const SHUTS_AT = 2.25;
 
 // ---------- The window of somebody else, far away. In all of these it is in the same place ----------
 
@@ -223,16 +223,17 @@ const bouncing: Scene = {
 const LIGHTS_AT = SHUTS_AT + 0.75;
 
 const closing: Scene = {
-  lasts: 6,
-  told: 3,
-  best: 2.9,
+  lasts: 7.2,
+  told: SHUTS_AT + 1.85,
+  best: SHUTS_AT + 1.75,
   heard: [cue(SHUTS_AT, 'lid'), cue(LIGHTS_AT + 0.15, 'note', { take: 5, level: 0.6 })],
   draw(pen, t) {
     const lights = ease(t, LIGHTS_AT, LIGHTS_AT + 0.3);
     farWindow(pen, t, t > LIGHTS_AT, lights);
     // He does not even look at it. The dark comes from all sides and ends where the light came from.
-    const reaches = ease(t, 0.1, 0.62);
-    const shuts = ease(t, 0.66, SHUTS_AT);
+    const reaches = ease(t, WHOLE, WHOLE + 0.6);
+    // As slowly as whoever is not sure that he wants to.
+    const shuts = ease(t, SHUTS_AT - 1, SHUTS_AT);
     const goes = ease(t, SHUTS_AT - 0.16, SHUTS_AT + 0.3);
     pen.veil({ at: { x: HINGE.x + 34, y: HINGE.y - 8 }, wide: mix(900, 1, goes), tall: mix(700, 1, goes), soft: mix(0.05, 0.7, goes) });
     pen.light({ at: { x: HINGE.x + 26, y: mix(HINGE.y - 46, HINGE.y - 8, shuts) }, reach: mix(200, 60, shuts), near: 0.55, rest: 0.2, dim: 'pale' });

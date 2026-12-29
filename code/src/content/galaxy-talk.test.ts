@@ -78,9 +78,45 @@ describe('the turn: he asks for things the way he used to be asked', () => {
 
 describe('the silences', () => {
   it('gives whoever is listening the time to answer what she asks, before he does', () => {
-    const answeredAtOnce = TALK.filter(({ who, say, air }) => who === 'galaxy' && say.es.endsWith('?') && air === 0).map(({ say }) => say.es);
-    // The one she asks like a machine does. Nobody has to think about it.
-    expect(answeredAtOnce).toEqual(['Ya está la pelota. ¿Te ayudo con algo más?']);
+    const answeredAtOnce = TALK.filter(({ who, say, air }) => who === 'galaxy' && say.es.endsWith('?') && air < 1000).map(({ say }) => say.es);
+    expect(answeredAtOnce).toEqual([
+      // He knows, or thinks he does. That is why the next time she asks him the same thing it hurts.
+      '¿Y vos quién sos?',
+      // These have an answer that he does not stop to think about.
+      'Cuando sale mal, ¿de quién es?',
+      '¿Y lo leíste?',
+      '¿Y el que hace voces?',
+      '¿Qué parte?',
+      // The one she asks like a machine does. Nobody has to think about it.
+      'Ya está la pelota. ¿Te ayudo con algo más?'
+    ]);
+  });
+
+  it('is longest where he has nothing to say, and the key that goes on can always leave it', () => {
+    const lineOf = (es: string, nth = 0): (typeof TALK)[number] | undefined => TALK.filter(({ say }) => say.es === es)[nth];
+    const longest = TALK.reduce((most, beat) => (beat.air > most.air ? beat : most));
+    expect(longest).toBe(lineOf('¿Y vos quién sos?', 1));
+    expect(lineOf('¿Y vos quién sos?', 0)?.air).toBe(0);
+    // Whoever is waiting for her does not get to skip it, and nothing else holds the key down that long.
+    expect(TALK.filter(({ rest, waiting }) => rest > 3000 && waiting === null)).toEqual([]);
+  });
+});
+
+describe('what stays up while somebody talks over it', () => {
+  it('is always the last picture there was', () => {
+    let last: string | null = null;
+    for (const { over, phrases, say } of TALK) {
+      if (over !== null) expect(over, say.es).toBe(last);
+      else last = phrases?.reduce<string | null>((latest, { picture }) => picture ?? latest, null) ?? null;
+    }
+  });
+
+  it('is never a line that brings pictures of its own, and she says nearly all of them', () => {
+    const over = TALK.filter((beat) => beat.over !== null);
+    expect(over).toHaveLength(14);
+    expect(over.filter(({ phrases }) => phrases !== null)).toEqual([]);
+    // The one the actor asks, and he answers.
+    expect(over.filter(({ who }) => who === 'him').map(({ say }) => say.es)).toEqual(['No.']);
   });
 });
 

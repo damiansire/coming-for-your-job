@@ -14,7 +14,7 @@ interface Mark {
 }
 
 /** What a scene asks for at some moment, with a pen that only takes notes. */
-function notesOf(scene: Scene, seconds: number): readonly Mark[] {
+function notesOf(scene: Scene, seconds: number, calm = 0): readonly Mark[] {
   const marks: Mark[] = [];
   let look: View = {};
   const isIn = (along: readonly Point[]): boolean => {
@@ -55,7 +55,7 @@ function notesOf(scene: Scene, seconds: number): readonly Mark[] {
       check('view', view.at?.x ?? 0, view.at?.y ?? 0, view.zoom ?? 1, view.turn ?? 0);
     }
   };
-  scene.draw(pen, seconds);
+  scene.draw(pen, seconds, calm);
   return marks;
 }
 
@@ -71,8 +71,25 @@ it('has a scene for everything they tell and for the first screen, and none that
   expect(Object.keys(STAGED).sort()).toEqual([...asked].sort());
 });
 
+/** What moves too far from one frame to the next. */
+function leapsIn(frames: readonly (readonly Mark[])[]): readonly string[] {
+  const leaps: string[] = [];
+  frames.forEach((marks, frame) => {
+    const before = new Map((frames[frame - 1] ?? []).map((mark) => [mark.id, mark]));
+    for (const { id, at, isUp } of marks) {
+      const last = before.get(id);
+      if (last === undefined || !isUp || !last.isUp || last.at.length !== at.length) continue;
+      const farthest = Math.max(...at.map((value, index) => Math.abs(value - (last.at[index] ?? value))));
+      if (farthest > LEAP) leaps.push(`${id} at ${(frame * FRAME).toFixed(2)}: ${farthest.toFixed(0)}`);
+    }
+  });
+  return leaps;
+}
+
 describe.each(Object.entries(STAGED) as [Picture, Scene][])('%s', (_, scene) => {
   const frames = Array.from({ length: Math.ceil(LONG_LOOK / FRAME) }, (__, frame) => notesOf(scene, frame * FRAME));
+  /** The same, left there to be looked at from the moment it has told what it tells. */
+  const calm = Array.from({ length: Math.ceil(LONG_LOOK / FRAME) }, (__, frame) => notesOf(scene, frame * FRAME, Math.max(0, frame * FRAME - scene.told)));
 
   it('has told what it tells before it is over, and its best moment is one of them', () => {
     expect(scene.told).toBeLessThanOrEqual(scene.lasts);
@@ -82,11 +99,11 @@ describe.each(Object.entries(STAGED) as [Picture, Scene][])('%s', (_, scene) => 
   it('asks for the same parts on every frame, each of them once', () => {
     const ids = (frames[0] ?? []).map(({ id }) => id).sort();
     expect(new Set(ids).size).toBe(ids.length);
-    for (const marks of frames) expect(marks.map(({ id }) => id).sort()).toEqual(ids);
+    for (const marks of [...frames, ...calm]) expect(marks.map(({ id }) => id).sort()).toEqual(ids);
   });
 
   it('knows where everything is at any moment', () => {
-    expect(frames.flatMap((marks) => marks.filter(({ at }) => !at.every(Number.isFinite)))).toEqual([]);
+    expect([...frames, ...calm].flatMap((marks) => marks.filter(({ at }) => !at.every(Number.isFinite)))).toEqual([]);
   });
 
   it.each(['best', 'told'] as const)('is on the canvas at its %s', (moment) => {
@@ -96,18 +113,25 @@ describe.each(Object.entries(STAGED) as [Picture, Scene][])('%s', (_, scene) => 
   });
 
   it('never leaps: what moves can be followed', () => {
-    const leaps: string[] = [];
-    frames.forEach((marks, frame) => {
-      const before = new Map((frames[frame - 1] ?? []).map((mark) => [mark.id, mark]));
-      for (const { id, at, isUp } of marks) {
-        const last = before.get(id);
-        if (last === undefined || !isUp || !last.isUp || last.at.length !== at.length) continue;
-        const farthest = Math.max(...at.map((value, index) => Math.abs(value - (last.at[index] ?? value))));
-        if (farthest > LEAP) leaps.push(`${id} at ${(frame * FRAME).toFixed(2)}: ${farthest.toFixed(0)}`);
-      }
-    });
-    expect(leaps).toEqual([]);
+    expect(leapsIn(frames)).toEqual([]);
+    expect(leapsIn(calm)).toEqual([]);
   });
+});
+
+/** Nobody on the stage is a photograph: even after everything has happened, something of whoever is there moves. */
+it.each(TALK.flatMap(({ over }) => (over === null ? [] : [over])).filter((picture, index, all) => all.indexOf(picture) === index))('goes on breathing while she talks over %s', (picture) => {
+  const scene = STAGED[picture];
+  const from = scene.lasts + 1;
+  const [one, other] = [notesOf(scene, from, 2), notesOf(scene, from + 1.1, 3.1)];
+  const moved = one.filter(({ id, at, isUp }) => isUp && other.find((mark) => mark.id === id)?.at.some((value, index) => Math.abs(value - (at[index] ?? value)) > 0.2));
+  expect(moved.length).toBeGreaterThan(2);
+});
+
+it('stops drawing when she asks', () => {
+  const tipAt = (seconds: number, calm: number): readonly number[] => notesOf(STAGED.waiting, seconds, calm).find(({ id }) => id === 'pencil')?.at.slice(0, 2) ?? [];
+  const far = (one: readonly number[], other: readonly number[]): number => Math.hypot((one[0] ?? 0) - (other[0] ?? 0), (one[1] ?? 0) - (other[1] ?? 0));
+  expect(far(tipAt(12.6, 0), tipAt(13, 0))).toBeGreaterThan(20);
+  expect(far(tipAt(14.6, 2), tipAt(15, 2.4))).toBeLessThan(4);
 });
 
 /** The hand is where a ribbon called like its arm ends. What it holds is anywhere along that other one. */
