@@ -14,7 +14,8 @@ https://damiansire.github.io/coming-for-your-job/.
   of the second it is at (`theatre/`): it moves people and things made of parts, and each star belongs to one part.
 - **Him:** an SVG character with springs and a mouth that follows the voice (`src/components/art/`, `src/scripts/cast/`).
 - **The voices:** one clip per line, recorded with Gemini TTS. The page plays them by exact text, so a changed line goes
-  quiet until it is recorded again, and a test says so. The voice actor's line is the only one without a clip, on purpose.
+  quiet until it is recorded again, and a test says so. Two lines have no clip on
+  purpose: the voice actor's, and the last one, which only the stars say.
 - **The sounds:** short recordings of real things (`public/sounds/`), each at the second it happens. A scene says what is
   heard in it next to how it is drawn (`heard`), `src/scripts/galaxy/score.ts` has what is heard between scenes, and a
   test says if a recording is missing or nobody uses it.
