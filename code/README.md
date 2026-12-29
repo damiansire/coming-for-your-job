@@ -7,7 +7,8 @@ https://damiansire.github.io/coming-for-your-job/.
 ## What is here
 
 - **The talk:** `src/content/galaxy-talk.ts`, every line in both languages and what the stars draw on it. It starts with
-  one touch and runs by itself; "Next" and the right arrow move it on, and it waits for the line to end.
+  one touch and runs by itself; "Next" and the right arrow move it on, and it waits for the line to end. "Pause" and the space
+  bar make it wait there, and the list on the side goes straight to any of its five chapters.
 - **The scripts at the root:** `guion.es.md` and `guion.en.md` are generated from the talk by `src/content/guion.ts`.
 - **The sky:** dots on a canvas that are a galaxy, a face, a question or a scene (`src/scripts/galaxy/`). A scene is a function
   of the second it is at (`theatre/`): it moves people and things made of parts, and each star belongs to one part.
