@@ -735,8 +735,6 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
     .wish-line::before { animation: blink 1.15s steps(1) infinite; }
     .pointer { transition: translate .18s ease-out; }
     .wish-next { transition: opacity .35s ease-out, visibility .35s; }
-    .stage[data-squeezed][data-answered] .his-line { transition: opacity .25s ease-out, visibility .25s; }
-    .stage[data-squeezed][data-answered] .wish-next { transition-delay: .2s; }
     .wish[data-sent] .wish-star svg { animation: grow-back 1.5s ease-out; }
     /* The stars are coming back on. First the question, and what there is to do comes once it can be read. */
     .after > *, .stage[data-sky="question"] :is(.closing, .links) { animation: come-up .6s ease-out 2.6s backwards; }
@@ -749,7 +747,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
      reach it, because what is typed before it comes up is kept. */
   @keyframes come-up { from { opacity: 0; pointer-events: none; translate: 0 10px; } }
 
-  /* The line under the galaxy, then what he says, and the ways out beside him, level with his head. */
+  /* The line under the galaxy, and the ways out beside him, level with his head. */
   .stage[data-shape="tall"] .after { --row: 44px; display: contents; }
   .stage[data-shape="tall"] .wish { position: absolute; top: 41.5svh; left: var(--edge); right: var(--edge); max-width: 640px; }
   .stage[data-shape="tall"] .after-keys { position: absolute; left: var(--edge); bottom: calc(var(--feet) + var(--him) - var(--row) * 2); padding-left: 22px; }
@@ -764,13 +762,8 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   .stage[data-squat] .wish-next :is(a, button) { min-height: 28px; line-height: 28px; }
   .stage[data-squat] .contact { font-size: 15px; }
   .stage[data-squat] .again { font-size: 14px; }
-  /* A phone has room for what he says or for what can be done with a star, not for both. He goes first, and once somebody has
-     taken the turn he gives, he leaves them the place. */
-  .stage[data-squeezed]:not([data-answered]) .wish-next { opacity: 0; visibility: hidden; }
-  /* Bringing his balloon in leaves an opacity written on it, and this one has to win. */
-  .stage[data-squeezed][data-answered] .his-line { opacity: 0 !important; visibility: hidden; }
-  /* Shorter still, there is a keyboard open under it, and only what is being written has room. */
-  @media (max-height: 399px) { .stage[data-shape="tall"]:has(.wish-text:focus) :is(.his-line, .after-keys) { visibility: hidden; } }
+  /* Shorter than any phone, there is a keyboard open under it, and only what is being written has room. */
+  @media (max-height: 399px) { .stage[data-shape="tall"]:has(.wish-text:focus) .after-keys { visibility: hidden; } }
   /* The narrowest there is. Under 16px a phone would zoom in on whoever starts writing. */
   @media (max-width: 340px) {
     .wish-text { padding-left: .5em; font-size: 16px; }

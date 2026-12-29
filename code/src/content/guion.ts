@@ -97,7 +97,9 @@ const PICTURES: Readonly<Record<Picture, Words>> = {
 
 const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: string; readonly head: readonly string[]; readonly red: (percent: number) => string;
   /** What a line has that is said over the picture before it. */
-  readonly stays: string; readonly rest: (seconds: number) => string; readonly key: (ask: string, answer: string) => string }>> = {
+  readonly stays: string;
+  /** Who says a line that nobody says. */
+  readonly unspoken: string; readonly rest: (seconds: number) => string; readonly key: (ask: string, answer: string) => string }>> = {
   en: {
     title: '# AI is coming for your job. Which part? The script',
     intro: [
@@ -110,6 +112,7 @@ const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: stri
     head: ['#', 'Who speaks', 'What the galaxy draws', 'Line'],
     red: (percent) => `${percent}% red`,
     stays: 'The drawing from the line before stays',
+    unspoken: 'Nobody (only for screen readers)',
     rest: (seconds) => `Then, ${seconds.toLocaleString('en')} ${seconds === 1 ? 'second' : 'seconds'} of silence`,
     key: (ask, answer) => `Meanwhile the "Next" key says "${ask}", and it answers "${answer}" to whoever touches it`
   },
@@ -125,6 +128,7 @@ const COPY: Readonly<Record<Lang, { readonly title: string; readonly intro: stri
     head: ['#', 'Quién habla', 'Qué se dibuja en la galaxia', 'Texto'],
     red: (percent) => `Roja al ${percent}%`,
     stays: 'Sigue el dibujo de la línea anterior',
+    unspoken: 'Nadie (solo para lectores de pantalla)',
     rest: (seconds) => `Después, ${seconds.toLocaleString('es')} ${seconds === 1 ? 'segundo' : 'segundos'} de silencio`,
     key: (ask, answer) => `Mientras tanto la tecla «Siguiente» dice «${ask}», y le contesta «${answer}» a quien la toque`
   }
@@ -146,7 +150,7 @@ export function guion(lang: Lang): string {
     const seconds = (beat.rest + beat.air) / 1000;
     const rest = beat.rest >= LEAST_REST_MS ? `. ${copy.rest(seconds)}` : '';
     const key = beat.waiting === null ? '' : `. ${copy.key(beat.waiting.ask[lang], beat.waiting.answer[lang])}`;
-    return row([String(index + 1), SPEAKERS[beat.who][lang], red + drawn + rest + key, beat.say[lang]]);
+    return row([String(index + 1), beat.isUnspoken ? copy.unspoken : SPEAKERS[beat.who][lang], red + drawn + rest + key, beat.say[lang]]);
   });
   // What there is before anybody says anything.
   const cover = row(['0', '', PICTURES[COVER][lang], '']);

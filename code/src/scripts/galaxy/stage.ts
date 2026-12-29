@@ -11,7 +11,7 @@ import { fetchOnTheWay } from '../core/prefetch';
 import { keepGoingUnseen } from '../core/unseen';
 import { countMilestone, countVisit } from '../core/visits';
 import { giveMouth } from '../cast/mouth';
-import { attachAllOperators, disposeAllOperators, FALL_SECONDS, operatorFor, type OperatorHandle } from '../cast/operator';
+import { attachAllOperators, disposeAllOperators, operatorFor, type OperatorHandle } from '../cast/operator';
 import { COPY, COVER, KEEPS, TALK, WRITTEN, type Beat, type Lang, type Phrase, type Picture, type Place, type Speaker, type Waiting } from '../../content/galaxy-talk';
 import { DISPLAY } from '../../content/strings';
 import { createBalloon } from './balloon';
@@ -90,8 +90,6 @@ const shapeOf = (width: number, height: number): 'wide' | 'tall' => (width > NAR
 const SQUAT = 740;
 /** On a screen wider than this, in its own heights, all of it stays together in the middle and the rest is only sky (index.astro, --across). */
 const WIDEST = 2;
-/** Nearly every phone: once there is something to do with a star, it reaches down to his balloon. */
-const SQUEEZED = 880;
 /** Shorter than this, the top of the galaxy is out of sight on the last screen and fewer lights fit around the question. */
 const TINY = 600;
 /** Past this many letters his balloon would climb into the drawing on a phone, so it is set smaller. */
@@ -134,14 +132,16 @@ const SHORTEST_MS = { picture: 3000, galaxy: 1900 } as const;
 const FORWARD_REST_MS = 600;
 /** Before going to the talks: what is written fades and the galaxy closes. If the stars were drawing, they go back first. */
 const LEAVING_MS = { galaxy: 420, picture: 1050 } as const;
-/** On the last screen: how slowly he looks up, how often he looks for a star that is moving, and the nod when it gets there. */
+/** On the last screen he looks at whoever is there, and then up, where the question is being asked. */
+const LOOK_UP_AFTER = 1.5;
+/** How slowly he looks up, how often he looks for a star that is moving, and the nod when it gets there. */
 const LOOK_UP_SECONDS = 0.7;
 const GLANCE_SECONDS = 0.08;
 const NOD = { sq: 1.4, head: 70 } as const;
 /** What somebody writes moves him, and not only in one sense: the star goes round him and takes him off the ground. In seconds, and in the units he is drawn in. */
 const MOVED = { after: 0.75, seconds: 1.5, height: 34 } as const;
 const FIGURE_UNITS = 330;
-/** What he says goes up with him, and it keeps this far from the line it would touch on a phone. */
+/** What he says goes up with him, and it keeps this far from the line it would touch on a phone. So does he, on the last screen. */
 const RISING_GAP = 5;
 /** How long her "Coming." stays on the key of whoever cannot wait. */
 const ANSWER_SECONDS = 1.4;
@@ -383,7 +383,6 @@ function lay(): void {
   const shape = shapeOf(width, height);
   stage.dataset['shape'] = shape;
   stage.toggleAttribute('data-squat', shape === 'tall' && height < SQUAT);
-  stage.toggleAttribute('data-squeezed', shape === 'tall' && height < SQUEEZED);
   // His balloon next: how wide it is depends on the type of this shape, and where the face goes depends on how wide it is.
   if (!hisLine.hidden) hisBalloon.hug();
   centreTheLine();
@@ -694,6 +693,7 @@ function linesAt(index: number): Readonly<Record<Speaker, string | null>> {
   if (now === undefined) return { galaxy: null, him: null, actor: null };
   const before = TALK[index - 1];
   // What she has just said about the lights stays up while one of them is pointed at.
+  if (now.isUnspoken) return { galaxy: null, him: null, actor: null };
   if (now.who === 'him') {
     return {
       galaxy: now.sky === 'mine' && now.phrases === null && before?.who === 'galaxy' ? before.say[lang] : null,
@@ -854,17 +854,12 @@ function sipTheMate(): void {
   );
 }
 
-/** Once he has said that it is your turn there is nothing left for him to do but look at the sky. */
+/** Once he has shut the computer there is nothing left for him to do but look at the sky. */
 function lookUp(): void {
   const { x, y } = measure().question.at;
   const box = stage.getBoundingClientRect();
   him?.lookAtClient(box.left + x, box.top + y, LOOK_UP_SECONDS);
 }
-
-/** Whether somebody has taken the turn he gives with the last line. A small phone needs the place of his balloon then (index.astro). */
-const markTheTurn = (): void => {
-  stage.toggleAttribute('data-answered', at === ENDING && wishForm.wishes().length > 0);
-};
 
 /** What is up when a line begins. */
 const firstPictureOf = ({ over, phrases }: Beat): Picture | null => over ?? phrases?.[0]?.picture ?? null;
@@ -885,12 +880,6 @@ function letItSink({ waiting: isAwaited, gesture }: Beat, ms: number): void {
 
 /** Goes on to the next line by itself, once this one has had its time. */
 function goOn(beat: Beat, toldMs: number, isVoiced: boolean): void {
-  if (at === ENDING) {
-    // Whoever left something another day still hears him first.
-    markTheTurn();
-    lookUp();
-    return;
-  }
   const next = TALK[at + 1];
   const melts = next !== undefined && next.place === beat.place && meltsBefore(next) ? MELTS_MS : 0;
   const gap = (isVoiced ? GAP_MS.voiced : GAP_MS.silent) + beat.air + (beat.sky === 'words' ? READING_MS : 0) - melts;
@@ -1083,7 +1072,6 @@ function settle(): void {
   turn.begin();
   holdForward(false);
   delete stage.dataset['picture'];
-  delete stage.dataset['answered'];
 }
 
 /** The line along the top: where this line starts, then on to where it ends, as fast as its voice goes. */
@@ -1183,7 +1171,6 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   sky?.frighten(beat.fear);
   if (how === 'quiet') {
     reveal([...lettersOf(galaxyLine), ...lettersOf(hisLine)], true);
-    markTheTurn();
     return;
   }
   // Whoever answers does it over a line that is already written.
@@ -1193,6 +1180,10 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   if (beat.place === 'storm' && beat.phrases === null) hear(BREEZE);
   if (beat.sky === 'mine' && beat.who === 'him' && beat.phrases === null) hearLater([{ at: RINGS_AFTER, ...HIS_STAR }], paceOf(beat).ms / 1000);
   act(beat);
+  if (beat.isUnspoken) {
+    cues.push(gsap.delayedCall(still ? 0 : LOOK_UP_AFTER, lookUp));
+    return;
+  }
   if (beat.who !== 'galaxy') {
     speak(beat.who === 'him' ? hisLine : unheardLine, beat);
     return;
@@ -1355,7 +1346,6 @@ const showTheLights = (): void => sky?.lights(KEEPS[lang], wishForm.wishes());
 
 const wishForm = createWishForm({
   leave(wish, from, landed) {
-    markTheTurn();
     if (sky === null) {
       landed();
       return;
@@ -1375,24 +1365,19 @@ const wishForm = createWishForm({
   },
   changed() {
     showTheLights();
-    markTheTurn();
   }
 });
 
-/** The star that goes round him takes him with it, and what he says, until it goes on without him. */
+/** The star that goes round him takes him with it, until it goes on without him. */
 function takeHimUp(): void {
   const unit = figure.offsetHeight / FIGURE_UNITS;
   const form = byId('wish', HTMLElement).getBoundingClientRect();
-  const said = hisLine.getBoundingClientRect();
-  // Where his balloon gives way (data-squeezed) there is nothing over him to touch.
-  const isUnderTheForm = !stage.hasAttribute('data-squeezed') && said.top > form.top && said.left < form.right && form.left < said.right;
-  const height = Math.max(0, Math.min(MOVED.height * unit, isUnderTheForm ? said.top - form.bottom - RISING_GAP : Infinity));
+  const his = figure.getBoundingClientRect();
+  // On a phone what is written there is right over his head.
+  const isUnderTheForm = his.top > form.top && his.left < form.right && form.left < his.right;
+  const height = Math.max(0, Math.min(MOVED.height * unit, isUnderTheForm ? his.top - form.bottom - RISING_GAP : Infinity));
   him?.kick({ rot: -46, head: 120, armFar: -170, armNear: 130, cap: 130 });
   him?.float(height / unit, MOVED.seconds);
-  gsap
-    .timeline({ defaults: { overwrite: 'auto' } })
-    .to(hisLine, { y: -height, duration: MOVED.seconds * 0.55, ease: 'sine.inOut' })
-    .to(hisLine, { y: 0, duration: FALL_SECONDS, ease: 'power2.in' }, MOVED.seconds);
 }
 
 /** He follows with his eyes the star that somebody has just left, until it finds its place. */
@@ -1628,7 +1613,7 @@ gsap.ticker.add((time, deltaMs) => carrier.step(time, deltaMs), false, true);
 gsap.ticker.add(followTheVoice);
 gsap.ticker.add(followTheStar);
 // Whoever goes to another tab keeps hearing the talk, up to its last word.
-keepGoingUnseen(gsap.ticker, document, () => at !== SILENCE && (at !== ENDING || stopTalking !== null));
+keepGoingUnseen(gsap.ticker, document, () => at !== SILENCE && at !== ENDING);
 /** The key on the screen goes down with the one on the keyboard, or on the remote of whoever gives this talk on a stage. */
 const KEY_FOR: ReadonlyMap<string, HTMLButtonElement> = new Map([
   ['ArrowLeft', backKey],

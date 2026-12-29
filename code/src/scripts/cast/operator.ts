@@ -98,7 +98,7 @@ const BLINK_SECONDS = [2, 6] as const;
 const SIP_SECONDS = [9, 14] as const;
 const LIFE_START_SECONDS = 0.1;
 /** How long he takes to come down from wherever something let go of him. */
-export const FALL_SECONDS = 0.22;
+const FALL_SECONDS = 0.22;
 const DRAG_START_UNITS = 12;
 const DRAG = { maxX: 150, maxLift: 190, lean: 0.14, maxLean: 24, gravity: 2400, follow: 14, dustSpeed: 260 } as const;
 const MAX_FX_NODES = 14;

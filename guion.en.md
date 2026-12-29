@@ -97,4 +97,4 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 86 | Him | He covers his phone with his hand | That wasn't for you. |
 | 87 | The galaxy | The ball he asked for bounces out of his laptop, and he does not look | The ball's done. Anything else I can help you with? |
 | 88 | Him | He shuts the laptop and every star goes out. Only a window is left, with somebody writing in it. Then, 2.5 seconds of silence | Thank you. |
-| 89 | Him | The stars ask "And you?", and it ends | Your turn. |
+| 89 | Nobody (only for screen readers) | The stars ask "And you?", and it ends | Your turn. |

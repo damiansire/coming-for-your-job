@@ -147,12 +147,14 @@ export interface Beat {
   /** Milliseconds it stays in the air, on top of the silence there is after every line. The key that goes on skips these. */
   readonly air: number;
   readonly waiting: Waiting | null;
+  /** Only the stars say it, in their own words: no voice and no balloon. Whoever has the talk read to them hears this instead. */
+  readonly isUnspoken: boolean;
 }
 
 /** A line before it is known where it is said. */
 type Line = Omit<Beat, 'place'>;
 
-const beat = (who: Speaker, sky: Sky, en: string, es: string, gesture: Gesture = null, fear = 0): Line => ({ who, sky, gesture, fear, phrases: null, over: null, say: { en, es }, rest: 0, air: 0, waiting: null });
+const beat = (who: Speaker, sky: Sky, en: string, es: string, gesture: Gesture = null, fear = 0): Line => ({ who, sky, gesture, fear, phrases: null, over: null, say: { en, es }, rest: 0, air: 0, waiting: null, isUnspoken: false });
 
 const phrase = (picture: Picture | null, en: string, es: string, air = 0): Phrase => ({ picture, say: { en, es }, air });
 
@@ -188,7 +190,7 @@ const LATELY: readonly Phrase[] = [
 /** A line told in pictures. While he talks the stars draw what he says, always. */
 const told = (sky: Sky, phrases: readonly Phrase[], gesture: Gesture = null, fear = 0): Line => {
   const join = (lang: Lang): string => phrases.map(({ say }) => say[lang]).join(' ');
-  return { who: 'him', sky, gesture, fear, phrases, over: null, say: { en: join('en'), es: join('es') }, rest: 0, air: 0, waiting: null };
+  return { who: 'him', sky, gesture, fear, phrases, over: null, say: { en: join('en'), es: join('es') }, rest: 0, air: 0, waiting: null, isUnspoken: false };
 };
 
 /** The same line, said by somebody else: the stars go on drawing while she talks, or while somebody only moves his mouth. */
@@ -356,14 +358,15 @@ export const TALK: readonly Beat[] = [
     sinks(told('galaxy', [phrase('shielding', "That wasn't for you.", 'No era para vos.')])),
     by('galaxy', told('galaxy', [phrase('bouncing', "The ball's done. Anything else I can help you with?", 'Ya está la pelota. ¿Te ayudo con algo más?')])),
     then(2500, told('galaxy', [phrase('closing', 'Thank you.', 'Gracias.')], 'dark')),
-    beat('him', 'question', 'Your turn.', 'Te toca a vos.')
+    // His last word is "Thank you". The question comes up by itself.
+    { ...beat('him', 'question', 'Your turn.', 'Te toca a vos.'), isUnspoken: true }
   ])
 ];
 
-/** Everything somebody has to say out loud, each with whose voice it is. The actor's line is not here: he has lost his. */
-export const SPOKEN: readonly { readonly who: Exclude<Speaker, 'actor'>; readonly say: Readonly<Record<Lang, string>> }[] = TALK.flatMap(({ who, say, waiting }) => {
+/** Everything somebody has to say out loud, each with whose voice it is. The actor's line is not here: he has lost his. Nor what only the stars say. */
+export const SPOKEN: readonly { readonly who: Exclude<Speaker, 'actor'>; readonly say: Readonly<Record<Lang, string>> }[] = TALK.flatMap(({ who, say, waiting, isUnspoken }) => {
   const answer = waiting ? [{ who: 'galaxy', say: waiting.answer } as const] : [];
-  return who === 'actor' ? answer : [{ who, say }, ...answer];
+  return who === 'actor' || isUnspoken ? answer : [{ who, say }, ...answer];
 });
 
 /** What the lights turn out to be, up close. Ordinary things in the page's language, and the Japanese he lives in. */
