@@ -8,6 +8,9 @@ describe('the talk with the galaxy', () => {
     expect(TALK[0]?.who).toBe('him');
     expect(TALK.at(-1)?.sky).toBe('question');
     expect(TALK.filter((beat) => beat.sky === 'question')).toHaveLength(1);
+    // Only the stars ask it. It is still there for whoever has the talk read to them.
+    expect(TALK.filter(({ isUnspoken }) => isUnspoken)).toEqual([TALK.at(-1)]);
+    expect(SPOKEN.some(({ say }) => say.es === TALK.at(-1)?.say.es)).toBe(false);
   });
 
   it('says every line in both languages, short enough to read in one look', () => {
@@ -140,7 +143,7 @@ describe('the voices (if this fails, the line needs a new recording: Damián rec
 
   it.each(LANGS)('knows when every phrase of a line told in pictures begins (%s)', (lang) => {
     for (const beat of TALK) {
-      if (beat.who === 'actor' || beat.phrases === null || beat.phrases.length < 2) continue;
+      if (beat.who === 'actor' || beat.isUnspoken || beat.phrases === null || beat.phrases.length < 2) continue;
       const clip = clipsOf[lang][beat.who][beat.say[lang]];
       const starts = clip?.phrases ?? [];
       expect(starts, beat.say[lang]).toHaveLength(beat.phrases.length);
