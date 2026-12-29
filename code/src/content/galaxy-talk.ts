@@ -425,6 +425,9 @@ export interface PageCopy {
   readonly feedback: string;
   readonly wish: WishCopy;
   readonly back: string;
+  /** The talk waits once this line is over, for whoever wants to think about it, and then it goes on. */
+  readonly pause: string;
+  readonly resume: string;
   /** Goes on to the next line without waiting for this one to end. */
   readonly forward: string;
   readonly otherLang: string;
@@ -455,6 +458,8 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
       remove: 'Delete what I left'
     },
     back: 'Back',
+    pause: 'Pause',
+    resume: 'Go on',
     forward: 'Next',
     otherLang: 'Español',
     closing: 'A story by Damián Sire',
@@ -481,6 +486,8 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
       remove: 'Borrar lo que dejé'
     },
     back: 'Atrás',
+    pause: 'Pausa',
+    resume: 'Seguir',
     forward: 'Siguiente',
     otherLang: 'English',
     closing: 'Una historia de Damián Sire',

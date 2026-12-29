@@ -39,10 +39,12 @@ const CAP = 'M15 2.5 C25 3.7 37 3.7 47 2.5 C52 2.5 54 4.7 54.8 9.3 L60 62 V161 H
 const FRONT = 'M4.6 37.2 C5 42.7 8.2 44.4 13.6 44.4 C25 45.4 37 45.4 48.4 44.4 C53.8 44.4 57 42.7 57.4 37.2';
 const KEYS = [
   { id: 'back', label: copy.back, dots: 'dotB', arrow: 'M43 23.3 H20 M28.5 14.6 L19.8 23.3 L28.5 32', shortcuts: 'ArrowLeft PageUp' },
+  // Two bars, and while the talk waits, what makes it go on.
+  { id: 'pause', label: copy.pause, dots: 'dotB', arrow: 'M25.5 14.6 V32 M36.5 14.6 V32', other: 'M25 14.2 L41 23.3 L25 32.4 Z', shortcuts: 'Space' },
   { id: 'forward', label: copy.forward, dots: 'dotO', arrow: 'M19 23.3 H42 M33.5 14.6 L42.2 23.3 L33.5 32', shortcuts: 'ArrowRight PageDown' }
 ] as const;
 /** What they stand in: the blue of his jumper, with its shade on the same side. */
-const KEYBOARD = 'M2.5 75 V10 C2.5 5 5 2.5 10 2.5 H131.4 C136.4 2.5 138.9 5 138.9 10 V75Z';
+const KEYBOARD = 'M2.5 75 V10 C2.5 5 5 2.5 10 2.5 H195.8 C200.8 2.5 203.3 5 203.3 10 V75Z';
 const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding a mate, next to a phone made of stars with a message he has not sent yet: Are you awake?';
 ---
 
@@ -155,7 +157,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
           <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d={STAR}></path><path class="mark" d="M-6 -11 L12 0 L-6 11Z"></path></svg>
           <span id="next-label">{copy.play}</span>
         </button>
-        {KEYS.map(({ id, label, dots, arrow, shortcuts }) => (
+        {KEYS.map(({ id, label, dots, arrow, other = null, shortcuts }) => (
           <button class="key" id={id} type="button" aria-keyshortcuts={shortcuts} hidden>
             <svg viewBox="0 0 62 161.2" aria-hidden="true" focusable="false">
               <path class="edge" d={CAP}></path>
@@ -163,12 +165,13 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
               <path class="ln" d={CAP}></path>
               <path class="ln ln-fine" d={FRONT}></path>
               <path class="ln arrow" d={arrow}></path>
+              {other !== null && <path class="ln arrow other" d={other}></path>}
             </svg>
             <span id={`${id}-label`}>{label}</span>
           </button>
         ))}
-        <svg class="keyboard" viewBox="0 0 141.4 74.4" aria-hidden="true" focusable="false">
-          <g class="plate"><path class="ink-blue" d={KEYBOARD}></path><path d="M84 6 H133 V75 H70Z" fill="url(#dotK2)"></path></g>
+        <svg class="keyboard" viewBox="0 0 205.8 74.4" aria-hidden="true" focusable="false">
+          <g class="plate"><path class="ink-blue" d={KEYBOARD}></path><path d="M148 6 H197.5 V75 H134Z" fill="url(#dotK2)"></path></g>
           <path class="ln" d={KEYBOARD}></path>
         </svg>
       </div>
@@ -503,7 +506,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   @media (prefers-reduced-motion: no-preference) { .star svg { animation: call 1.9s ease-in-out infinite; } }
   @keyframes call { 50% { scale: 1.14; } }
 
-  /* The two arrow keys of a keyboard like the one he works on, printed the way he is. They stand on the bottom edge of the
+  /* The two arrow keys of a keyboard like the one he works on, and between them the one that makes it all wait, printed the way he is. They stand on the bottom edge of the
      screen, which is on this side of it: wherever she takes him, they stay. */
   .steps {
     /* How wide a key is: 62 of the units he is drawn with, at his size where there is room. The same line and the same dots. */
@@ -533,13 +536,14 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
     height: calc(var(--key) * 2.6);
     overflow: visible;
   }
-  #forward svg { left: calc(var(--key) * .02); }
+  #pause { width: calc(var(--key) * 1.04); }
+  :is(#pause, #forward) svg { left: calc(var(--key) * .02); }
   .keyboard {
     position: absolute;
     left: 0;
     bottom: calc(var(--key) * -.94 + var(--under));
     display: none;
-    width: calc(var(--key) * 2.28);
+    width: calc(var(--key) * 3.32);
     height: calc(var(--key) * 1.2);
     overflow: visible;
     pointer-events: none;
@@ -547,7 +551,9 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   .stage[data-talking] .keyboard { display: block; }
   .key .arrow { stroke-width: 4.4; }
   .key .cap { fill: var(--paper); }
-  #forward .cap { fill: var(--canary); }
+  #forward .cap, .steps[data-paused] #pause .cap { fill: var(--canary); }
+  .key .other, .steps[data-paused] #pause .arrow:not(.other) { visibility: hidden; }
+  .steps[data-paused] #pause .other { visibility: visible; fill: var(--over); stroke-width: 3; }
   /* What the keyboard is on has a paper edge, as he does when somebody lifts him. */
   .key .edge { fill: none; stroke: var(--paper); stroke-width: 12; stroke-linejoin: round; visibility: hidden; }
   .key:focus-visible .edge { visibility: visible; }
@@ -589,9 +595,10 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
     translate: -50% 0;
     pointer-events: none;
   }
-  #forward span { left: calc(var(--key) * .52); }
+  :is(#pause, #forward) span { left: calc(var(--key) * .52); }
   @media (hover: hover) { .key:not(:disabled):hover span { opacity: 1; transition: opacity .1s .2s; } }
-  .key:focus-visible span { opacity: 1; }
+  /* While the talk waits, the way on is written there for whoever left and came back. */
+  .key:focus-visible span, .steps[data-paused] #pause span { opacity: 1; }
   /* She is taking her time, and the key says what he would, the way he says things (.his-line). */
   .steps[data-waiting] #forward span {
     --line: max(2.5px, .07em);
@@ -626,7 +633,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   /* On its side a phone has a picture right over them, and what she says beside them: there a key only talks if it has
      something to say, and to the side. */
   @media (max-height: 499px) {
-    .stage[data-shape="wide"] .steps:not([data-waiting]) .key span { opacity: 0; }
+    .stage[data-shape="wide"] .steps:not([data-waiting]) :is(.key, #pause) span { opacity: 0; }
     .stage[data-shape="wide"] .steps[data-waiting] #forward span { --tail: 12px; left: calc(100% + 9px); bottom: calc(var(--key) * .74 + var(--under)); translate: 0 50%; }
     .stage[data-shape="wide"] .steps[data-waiting] #forward span::after { left: calc(var(--tail) * -.625); bottom: calc(50% - var(--tail) / 2); border-width: 0 0 var(--line) var(--line); }
   }
@@ -894,7 +901,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   @media (max-width: 340px) { .stage[data-caption] .galaxy-line:is(*, [data-roomy]) { font-size: 16px; } }
   /* On its side a phone has the keys in the corner and him on the other side, so it is no wider than what there is up to him. */
   @media (max-height: 499px) {
-    .stage[data-shape="wide"][data-caption] .galaxy-line { --w: min(calc(var(--scene-tall) * 1.5), calc(58vw - 102px)); }
-    .stage[data-shape="wide"] .unheard-line { --w: min(calc(var(--scene-tall) * 1.2), calc(58vw - 102px)); }
+    .stage[data-shape="wide"][data-caption] .galaxy-line { --w: min(calc(var(--scene-tall) * 1.5), calc(58vw - 154px)); }
+    .stage[data-shape="wide"] .unheard-line { --w: min(calc(var(--scene-tall) * 1.2), calc(58vw - 154px)); }
   }
 </style>
