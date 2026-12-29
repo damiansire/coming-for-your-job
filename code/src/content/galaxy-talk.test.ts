@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LANGS, SPOKEN, TALK, WRITTEN } from './galaxy-talk';
+import { CHAPTERS, chapterOf, LANGS, SPOKEN, TALK, WRITTEN } from './galaxy-talk';
 import voices from './galaxy-voices.json';
 
 describe('the talk with the galaxy', () => {
@@ -76,6 +76,32 @@ describe('the turn: he asks for things the way he used to be asked', () => {
     const at = TALK.findIndex(({ phrases }) => phrases?.at(-1)?.picture === 'throned');
     expect(at).toBeGreaterThan(lineOf('waiting'));
     expect(TALK[at]?.rest).toBeGreaterThanOrEqual(3000);
+  });
+});
+
+describe('the chapters', () => {
+  it('begin where Damián said, each of them with somebody saying something new', () => {
+    expect(CHAPTERS.map(({ title, from }) => [title.es, TALK[from]?.say.es.split(/(?<=[.?]) /)[0]])).toEqual([
+      ['¿Qué parte?', '¿Estás despierta?'],
+      ['¿Y vos por qué no dormís?', 'Afuera nadie se pone de acuerdo.'],
+      ['La fácil', 'Pero nunca hice tanto.'],
+      ['¿Cuánto falta?', 'Es que a mí animar no me emociona.'],
+      ['¿Un mate?', 'Al lado mío se sentaba un compañero.']
+    ]);
+  });
+
+  it('are called like something that is said in them, in both languages', () => {
+    for (const lang of LANGS) {
+      CHAPTERS.forEach(({ title, from }, chapter) => {
+        const said = TALK.slice(from, CHAPTERS[chapter + 1]?.from).map(({ say }) => say[lang].toLowerCase());
+        const name = title[lang].toLowerCase().replace(/^¿?(y |and )?/, '');
+        expect(said.some((line) => line.includes(name)), title[lang]).toBe(true);
+      });
+    }
+  });
+
+  it('know which one a line is in', () => {
+    expect([0, 20, 21, 25, 26, 46, 47, 70, 71, TALK.length - 1].map(chapterOf)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });
 });
 

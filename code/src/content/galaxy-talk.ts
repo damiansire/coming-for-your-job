@@ -369,6 +369,25 @@ export const SPOKEN: readonly { readonly who: Exclude<Speaker, 'actor'>; readonl
   return who === 'actor' || isUnspoken ? answer : [{ who, say }, ...answer];
 });
 
+/** A stretch of the talk, for whoever wants to go straight to it. The talk itself goes on from each one to the next. */
+export interface Chapter {
+  /** Something that is said in it. */
+  readonly title: Readonly<Record<Lang, string>>;
+  /** The line it begins with. */
+  readonly from: number;
+}
+
+export const CHAPTERS: readonly Chapter[] = [
+  { title: { en: 'Which part?', es: '¿Qué parte?' }, from: 0 },
+  { title: { en: "And why aren't you asleep?", es: '¿Y vos por qué no dormís?' }, from: 21 },
+  { title: { en: 'The easy part', es: 'La fácil' }, from: 26 },
+  { title: { en: 'How much longer?', es: '¿Cuánto falta?' }, from: 47 },
+  { title: { en: 'Want some mate?', es: '¿Un mate?' }, from: 71 }
+];
+
+/** The one a line is in. */
+export const chapterOf = (line: number): number => CHAPTERS.reduce((latest, { from }, chapter) => (line >= from ? chapter : latest), 0);
+
 /** What the lights turn out to be, up close. Ordinary things in the page's language, and the Japanese he lives in. */
 export const WRITTEN: Readonly<Record<Lang, readonly string[]>> = {
   en: [
@@ -425,6 +444,8 @@ export interface PageCopy {
   readonly feedback: string;
   readonly wish: WishCopy;
   readonly back: string;
+  /** The list of what there is in it, to go straight to any of them. */
+  readonly chapters: string;
   /** The talk waits once this line is over, for whoever wants to think about it, and then it goes on. */
   readonly pause: string;
   readonly resume: string;
@@ -458,6 +479,7 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
       remove: 'Delete what I left'
     },
     back: 'Back',
+    chapters: 'Chapters',
     pause: 'Pause',
     resume: 'Go on',
     forward: 'Next',
@@ -486,6 +508,7 @@ export const COPY: Readonly<Record<Lang, PageCopy>> = {
       remove: 'Borrar lo que dejé'
     },
     back: 'Atrás',
+    chapters: 'Capítulos',
     pause: 'Pausa',
     resume: 'Seguir',
     forward: 'Siguiente',
