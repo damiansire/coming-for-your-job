@@ -57,6 +57,7 @@ const timelineGone = byId('timeline-gone', HTMLElement);
 const nextKey = byId('next', HTMLButtonElement);
 const nextLabel = byId('next-label', HTMLElement);
 const backKey = byId('back', HTMLButtonElement);
+const pauseKey = byId('pause', HTMLButtonElement);
 const forwardKey = byId('forward', HTMLButtonElement);
 const after = byId('after', HTMLElement);
 const againKey = byId('again', HTMLButtonElement);
@@ -64,6 +65,7 @@ const againLabel = byId('again-label', HTMLElement);
 const homeKey = byId('home', HTMLButtonElement);
 const homeLabel = byId('home-label', HTMLElement);
 const backLabel = byId('back-label', HTMLElement);
+const pauseLabel = byId('pause-label', HTMLElement);
 const forwardLabel = byId('forward-label', HTMLElement);
 const langKey = byId('lang', HTMLButtonElement);
 const world = byId('world', HTMLElement);
@@ -128,6 +130,8 @@ const READING_MS = 3000;
 const CALM = { from: 3000, long: 4000, falls: 0.42 } as const;
 /** However short the line, what the stars make of it has to form and be looked at. A galaxy that only answers needs less. */
 const SHORTEST_MS = { picture: 3000, galaxy: 1900 } as const;
+/** Whoever lets the talk go on sees the key come up before anything else moves. */
+const GOES_ON_SECONDS = 0.35;
 /** A double tap on the key asks for one line, not two. */
 const FORWARD_REST_MS = 600;
 /** Before going to the talks: what is written fades and the galaxy closes. If the stars were drawing, they go back first. */
@@ -198,6 +202,10 @@ let soundCues: gsap.core.Tween[] = [];
 const finger = createSameFinger();
 /** The step to the next line, once this one is over. */
 let onward: gsap.core.Tween | null = null;
+/** Somebody wants time to think: this line goes on to its end, and the talk waits there. */
+let isPaused = false;
+/** It is there already: the next line would have started by now. */
+let isHeldBack = false;
 /** The silence some lines ask for after them. Nobody can skip it. */
 let silence: gsap.core.Tween | null = null;
 /** What the key that goes on says and answers while she takes her time. */
@@ -206,10 +214,20 @@ let waiting: Waiting | null = null;
 let dawning: { readonly to: Place; readonly tide: gsap.core.Timeline } | null = null;
 const voice = createVoice();
 const sounds = createSounds(voice.mix);
+const leaveThisLine = (): void => {
+  onward = null;
+  goToTheNext();
+};
+function dropTheNext(): void {
+  onward?.kill();
+  onward = null;
+  isHeldBack = false;
+}
 const turn = createTurn(
   (ms) => {
-    onward?.kill();
-    onward = gsap.delayedCall(ms / 1000, goToTheNext);
+    dropTheNext();
+    if (isPaused) holdBack();
+    else onward = gsap.delayedCall(ms / 1000, leaveThisLine);
   },
   () => (sky?.settlesIn() ?? 0) * 1000
 );
@@ -459,7 +477,9 @@ let isQuestionComing = false;
 
 /** Over a picture that stays she talks as big as in the sky, if there is room for it over the keys and what he says. If not, as big as there is. */
 function fitUnderThePicture(): void {
-  const keys = keysPlace(layout()).y - steps.offsetHeight / 2 - KEYS_GAP.over;
+  // What a key says goes over it. A phone on its side has no room for that, and its keys keep quiet.
+  const word = stage.clientHeight < SHORT ? 0 : pauseLabel.offsetHeight;
+  const keys = keysPlace(layout()).y - steps.offsetHeight / 2 - KEYS_GAP.over - word;
   const isUnder = stage.dataset['shape'] === 'tall' && !hisLine.hidden && !hisLine.hasAttribute('data-gone');
   const floor = Math.min(keys, isUnder ? (balloon()?.top ?? Infinity) - LINES_GAP : Infinity);
   for (let fit = 1; ; fit -= FIT.step) {
@@ -728,6 +748,7 @@ function paintCopy(): void {
   byId('closing', HTMLElement).textContent = copy.closing;
   nextLabel.textContent = copy.play;
   backLabel.textContent = copy.back;
+  pauseLabel.textContent = isPaused ? copy.resume : copy.pause;
   forwardLabel.textContent = copy.forward;
   againLabel.textContent = copy.again;
   homeLabel.textContent = copy.home;
@@ -913,6 +934,29 @@ function makeThemWait(wait: Waiting): void {
   sayOnTheKey(wait.ask[lang]);
 }
 
+/** The line is over and the talk waits. What is up goes on breathing, and the camera comes a little closer. */
+function holdBack(): void {
+  isHeldBack = true;
+  if (shown !== 'galaxy') sky?.linger(true);
+}
+
+/** Stops the talk at the end of this line, whenever that is, or lets it go on from there. */
+function pause(isOn: boolean): void {
+  if (isPaused === isOn) return;
+  isPaused = isOn;
+  steps.toggleAttribute('data-paused', isOn);
+  pauseLabel.textContent = isOn ? COPY[lang].resume : COPY[lang].pause;
+  // It was only letting the line sink in.
+  if (isOn && onward !== null) {
+    dropTheNext();
+    holdBack();
+    return;
+  }
+  if (isOn || !isHeldBack) return;
+  dropTheNext();
+  onward = gsap.delayedCall(GOES_ON_SECONDS, leaveThisLine);
+}
+
 /** Over the key, in the sky, so the stars leave room for it. */
 function sayOnTheKey(text: string): void {
   forwardLabel.textContent = text;
@@ -1022,7 +1066,7 @@ function speak(line: HTMLElement, beat: Beat): void {
     start: () => {
       // It may come late, when the line was already given up for silent.
       said = false;
-      onward?.kill();
+      dropTheNext();
       stopWaiting();
       turn.resume();
       begin();
@@ -1068,7 +1112,7 @@ function settle(): void {
   stopWaiting();
   drawAgain();
   show(unheardLine, null);
-  onward?.kill();
+  dropTheNext();
   turn.begin();
   holdForward(false);
   delete stage.dataset['picture'];
@@ -1125,6 +1169,8 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   nextKey.hidden = index !== SILENCE;
   backKey.hidden = !isTalking;
   backKey.disabled = index === 0;
+  pauseKey.hidden = !isTalking;
+  if (!isTalking) pause(false);
   forwardKey.hidden = !isTalking;
   // Hidden by the stylesheet, so it fades. This keeps it out of reach of the keyboard meanwhile.
   homeKey.disabled = !isTalking;
@@ -1310,6 +1356,7 @@ const restate = (): void => {
   say(at, at === SILENCE || at === ENDING ? 'quiet' : 'live');
 };
 const goBack = (): void => {
+  pause(false);
   if (voyage.isUnderWay()) {
     holdForward(false);
     voyage.turnBack(() => say(at));
@@ -1332,6 +1379,8 @@ const goForward = (): void => {
     play();
     return;
   }
+  // Whoever wants the next line does not want to wait any more.
+  pause(false);
   if (waiting !== null) {
     answerThem(waiting);
     return;
@@ -1584,6 +1633,7 @@ addEventListener('pageshow', (event) => {
   putMateAway(false);
   say(SILENCE);
 });
+pauseKey.addEventListener('click', () => pause(!isPaused));
 forwardKey.addEventListener('click', goForward);
 stage.addEventListener(
   'click',
@@ -1614,6 +1664,8 @@ gsap.ticker.add(followTheVoice);
 gsap.ticker.add(followTheStar);
 // Whoever goes to another tab keeps hearing the talk, up to its last word.
 keepGoingUnseen(gsap.ticker, document, () => at !== SILENCE && at !== ENDING);
+/** The bar stops the talk, as it does with any video. But it also presses the button somebody got to with the keyboard, and it writes. */
+const isSpaceTaken = (): boolean => at === SILENCE || at === ENDING || document.activeElement instanceof HTMLInputElement || (document.activeElement?.matches(':is(a, button):focus-visible') ?? false);
 /** The key on the screen goes down with the one on the keyboard, or on the remote of whoever gives this talk on a stage. */
 const KEY_FOR: ReadonlyMap<string, HTMLButtonElement> = new Map([
   ['ArrowLeft', backKey],
@@ -1629,6 +1681,14 @@ addEventListener('keydown', (event) => {
   if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
   // A cursor is blinking there: whatever is typed goes to it, touched or not.
   if (at === ENDING && Array.from(event.key).length === 1 && event.key !== ' ') wishForm.focus();
+  if (event.key === ' ' && !isSpaceTaken()) {
+    // Or it would also scroll, and press whatever was touched last.
+    event.preventDefault();
+    if (event.repeat) return;
+    pauseKey.dataset['down'] = '';
+    pause(!isPaused);
+    return;
+  }
   const key = KEY_FOR.get(event.key);
   if (key === undefined) return;
   // With the page zoomed in until it does not fit, these two are still for moving along it.
@@ -1642,9 +1702,13 @@ addEventListener('keydown', (event) => {
   else goForward();
 });
 const letTheKeysUp = (): void => {
-  for (const key of KEY_FOR.values()) delete key.dataset['down'];
+  for (const key of [pauseKey, ...KEY_FOR.values()]) delete key.dataset['down'];
 };
-addEventListener('keyup', letTheKeysUp);
+addEventListener('keyup', (event) => {
+  // Firefox presses the button when the bar comes up.
+  if (event.key === ' ' && !isSpaceTaken()) event.preventDefault();
+  letTheKeysUp();
+});
 addEventListener('blur', letTheKeysUp);
 // An iPhone only shows a key going down where somebody listens to fingers.
 steps.addEventListener('touchstart', () => undefined, { passive: true });
