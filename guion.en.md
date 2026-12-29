@@ -61,7 +61,7 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 50 | Him | 35% red. Him and a coworker laughing at a line of code, and then the animator and a friend laughing the same way at a ball | I did. And the other programmers... |
 | 51 | The galaxy | 35% red. The friend is gone. The hand of stars leaves her one sheet after another with the ball floating over the floor, and she rubs it out and puts it down. The rubber of her pencil is worn down to the tin | She doesn't draw anymore. She fixes what I draw. For half the pay. |
 | 52 | Him | 35% red. He says it to the sky, his hands on his hips. Behind him she hears it and looks up at him, and by the time he starts to turn around she is back at it. Then, 2 seconds of silence | She's still an animator. |
-| 53 | Him | 35% red. He pats the animator on the back of her chair, points at the sheet and looks at his watch · He gives the hand of stars one star, and takes back the second one | I hear you. I still need it today. And don't overspend, resources are limited. |
+| 53 | Him | 35% red. He pats the animator on the back of her chair, points at the sheet and looks at his watch · He gives the hand of stars one star, and takes back the second one | I hear you. I still need the ball today. And don't overspend, resources are limited. |
 | 54 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing. Then, 5 seconds of silence. Meanwhile the "Next" key says "How about now?", and it answers "Almost." to whoever touches it | How much longer? I want to go, and I still have to shut the computer down. |
 | 55 | Him | 35% red. The hand of stars draws frame by frame, he drums his fingers, and his chair keeps growing | How about now? |
 | 56 | The galaxy | 40% red. The drawing from the line before stays | And who used to talk to you like that? |
@@ -80,7 +80,7 @@ no to the exact text and moves it into the code himself. This file is generated 
 | 69 | The galaxy | 75% red. The spiral, its lights turning red | I didn't decide that. |
 | 70 | Him | 80% red. He looks up at an even bigger armchair with its back to him, and it never turns around | Then who did? |
 | 71 | The galaxy | 90% red. A row of people, each pointing at the next one, and the last one points back | Everyone tells me it was the one next to them. |
-| 72 | Him | A friend with a hand on his shoulder, and then only the screen | I used to ask a coworker. Now I ask you. |
+| 72 | Him | A friend with a hand on his shoulder, and then only the screen | A coworker used to sit next to me. I'd ask him. Now I ask you. |
 | 73 | The galaxy | A friend with a hand on his shoulder, and then only the screen · The hand on his shoulder comes back for a second, and he leans his head on it. Then he is leaning on nothing. Then, 5 seconds of silence | I know the answer. He knew how you were doing. |
 | 74 | Him | He turns to the empty chair and offers a mate, and the hand of stars comes up, open | Want some mate? |
 | 75 | The galaxy | The mate goes through her stars and falls, and he catches it and holds it for her | I've read about it a million times. Never had one. |

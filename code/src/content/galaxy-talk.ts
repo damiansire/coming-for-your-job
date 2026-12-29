@@ -300,7 +300,7 @@ export const TALK: readonly Beat[] = [
     told(
       'fear',
       [
-        phrase('patting', 'I hear you. I still need it today.', 'Te entiendo. Igual la necesito para hoy.'),
+        phrase('patting', 'I hear you. I still need the ball today.', 'Te entiendo. Igual necesito la pelota para hoy.'),
         phrase('rationing', "And don't overspend, resources are limited.", 'Y no gastes de más, que los recursos son escasos.')
       ],
       null,
@@ -335,7 +335,7 @@ export const TALK: readonly Beat[] = [
     asked(by('galaxy', told('fear', [phrase('blaming', 'Everyone tells me it was the one next to them.', 'Todos me dicen que fue el de al lado.')], null, 0.9)))
   ]),
   ...at('back', [
-    asked(told('face', [phrase('turning', 'I used to ask a coworker. Now I ask you.', 'Antes le preguntaba a un compañero. Ahora te pregunto a vos.')])),
+    asked(told('face', [phrase('turning', "A coworker used to sit next to me. I'd ask him. Now I ask you.", 'Al lado mío se sentaba un compañero. Le preguntaba a él. Ahora te pregunto a vos.')])),
     // Nothing melts from here to the mate: it is one look at an empty chair.
     quiet(2000, then(3000, by('galaxy', told('face', [phrase('turning', 'I know the answer.', 'Yo sé la respuesta.'), phrase('leaning', 'He knew how you were doing.', 'Él sabía cómo estabas.')])))),
     told('face', [phrase('offering', 'Want some mate?', '¿Un mate?')], 'offer'),
