@@ -406,7 +406,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   .stage[data-talking] [data-aside] { opacity: 0; visibility: hidden; }
 
   /* On the way to the talks only the sky, the planet and him stay: that page picks them up where they are. */
-  .stage[data-leaving] :is(.who, .home, .settings, .talk, .sign, .controls, .steps, .after) { opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
+  .stage[data-leaving] :is(.who, .home, .settings, .chapters, .talk, .sign, .controls, .steps, .after) { opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
 
   .stage :global(.word), .galaxy-line :global(.sentence) { display: inline-block; }
   .his-line :global(.paper) { display: block; text-wrap: inherit; }

@@ -49,6 +49,11 @@ export function createBalloon(line: HTMLElement): Balloon {
       height: sum(style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth)
     };
   };
+  /** On a phone the balloon goes to the edge and its tail stays over him: it is never so narrow that the tail is left outside. */
+  const least = (): number => {
+    const { right, width } = getComputedStyle(line, '::after');
+    return parseFloat(right) + parseFloat(width) + parseFloat(getComputedStyle(line).borderBottomLeftRadius);
+  };
   /** It may be on its way in, which scales it. */
   const scale = (): number => line.getBoundingClientRect().width / line.offsetWidth || 1;
 
@@ -66,6 +71,7 @@ export function createBalloon(line: HTMLElement): Balloon {
   const measure = (): void => {
     const edge = around();
     const size = scale();
+    const narrowest = least();
     const from = paper().getBoundingClientRect();
     const whole: Size = { width: line.offsetWidth, height: line.offsetHeight };
     const words = Array.from(line.querySelectorAll('.word'), (word) => ({ letters: word.childElementCount, box: word.getBoundingClientRect() }));
@@ -78,7 +84,7 @@ export function createBalloon(line: HTMLElement): Balloon {
       const said = words.filter((word) => (counted += word.letters) <= until);
       const right = Math.max(0, ...said.map(({ box }) => box.right - from.left)) / size;
       const bottom = Math.max(0, ...said.map(({ box }) => box.bottom - from.top)) / size;
-      return { width: Math.min(whole.width, Math.ceil(right + edge.width) + 1), height: Math.min(whole.height, Math.ceil(bottom + edge.height)) };
+      return { width: Math.min(whole.width, Math.max(narrowest, Math.ceil(right + edge.width) + 1)), height: Math.min(whole.height, Math.ceil(bottom + edge.height)) };
     });
   };
   const put = (size: Size | undefined): void => {
