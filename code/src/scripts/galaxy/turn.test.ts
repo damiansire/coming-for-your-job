@@ -33,6 +33,13 @@ describe('leaving a line', () => {
     expect(waits).toEqual([BREATH_MS]);
   });
 
+  it('gives the line its rest back to whoever stopped the talk after asking for the next one', () => {
+    turn.hurry();
+    turn.unhurry();
+    turn.finish(3000);
+    expect(waits).toEqual([3000]);
+  });
+
   it('lets the stars finish their drawing, even after the voice', () => {
     forming = 900;
     turn.finish(3000);

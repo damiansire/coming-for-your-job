@@ -13,6 +13,8 @@ export interface Turn {
   resume(): void;
   /** Somebody wants the next line. */
   hurry(): void;
+  /** And then they stopped the talk to think: this line gets its rest back. */
+  unhurry(): void;
 }
 
 /**
@@ -37,6 +39,9 @@ export function createTurn(leaveIn: (ms: number) => void, formingMs: () => numbe
     hurry() {
       isHurried = true;
       if (isOver) leaveIn(formingMs());
+    },
+    unhurry() {
+      isHurried = false;
     }
   };
 }
