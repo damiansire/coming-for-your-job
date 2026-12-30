@@ -906,6 +906,9 @@ const meltsBefore = (next: Beat): boolean =>
 /** In a silence that is long enough to think, the camera comes closer, and if it is longer still a star falls. Not while he waits, or the sky changes. */
 function letItSink({ waiting: isAwaited, gesture }: Beat, ms: number): void {
   if (shown === 'galaxy' || isAwaited !== null || gesture === 'dark' || dawning !== null || ms < CALM.from) return;
+  // Or is about to: in this drawing it does so in the middle of the silence.
+  const dawns = isPicture(shown) ? STAGED[shown].dawns : undefined;
+  if (dawns !== undefined && performance.now() - shownAt < (CURTAIN_SECONDS + dawns.at + dawns.seconds) * 1000) return;
   sky?.linger(true);
   if (ms >= CALM.long) cues.push(gsap.delayedCall((ms * CALM.falls) / 1000, () => sky?.fall()));
 }
@@ -948,6 +951,8 @@ function makeThemWait(wait: Waiting): void {
 /** The line is over and the talk waits. What is up goes on breathing, and the camera comes a little closer. */
 function holdBack(): void {
   isHeldBack = true;
+  // She has taken her time already.
+  stopWaiting();
   if (shown !== 'galaxy') sky?.linger(true);
 }
 
@@ -1417,12 +1422,12 @@ const goForward = (): void => {
     play();
     return;
   }
-  // Whoever wants the next line does not want to wait any more.
-  pause(false);
   if (waiting !== null) {
     answerThem(waiting);
     return;
   }
+  // Whoever wants the next line does not want to wait any more.
+  pause(false);
   holdForward(true);
   if (voyage.isUnderWay()) voyage.hurry();
   else turn.hurry();
