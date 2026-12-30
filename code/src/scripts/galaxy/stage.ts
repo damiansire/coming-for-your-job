@@ -957,6 +957,8 @@ function pause(isOn: boolean): void {
   isPaused = isOn;
   steps.toggleAttribute('data-paused', isOn);
   pauseLabel.textContent = isOn ? COPY[lang].resume : COPY[lang].pause;
+  // Whoever was in a hurry is not any more.
+  if (isOn) holdForward(false);
   // It was only letting the line sink in.
   if (isOn && onward !== null) {
     dropTheNext();
@@ -1242,7 +1244,9 @@ function say(index: number, how: 'live' | 'quiet' = 'live'): void {
   isOverTheSame = goesOn && picture !== null && picture === shown;
   // A picture is always seen from afar: close up, every star it borrows would bring its words along.
   turnInto(picture ?? figureOf(beat), picture === null ? closenessOf(beat) : 'far', picture !== null && !goesOn, beat.over !== null && !isOverTheSame);
-  sky?.linger(beat.over !== null);
+  // What came to rest in the silence before goes on resting while it is the same drawing: it would leap to where it would be by now.
+  if (beat.over !== null) sky?.linger(true);
+  else if (!isOverTheSame) sky?.linger(false);
   sky?.frighten(beat.fear);
   if (how === 'quiet') {
     reveal([...lettersOf(galaxyLine), ...lettersOf(hisLine)], true);
@@ -1385,6 +1389,8 @@ const restate = (): void => {
   say(at, at === SILENCE || at === ENDING ? 'quiet' : 'live');
 };
 const goBack = (): void => {
+  // There is nothing before the first line, and that is no reason to let the talk go on.
+  if (at === 0 && !voyage.isUnderWay()) return;
   pause(false);
   if (voyage.isUnderWay()) {
     holdForward(false);
@@ -1667,11 +1673,16 @@ addEventListener('pageshow', (event) => {
 });
 chapterKeys.forEach((key, chapter) =>
   key.addEventListener('click', () => {
+    // The list goes, and whoever got to it with the keyboard needs somewhere to be.
+    if (chapters.hasAttribute('data-open')) chaptersKey.focus();
     openTheChapters(false);
     goTo(CHAPTERS[chapter]?.from ?? 0);
   })
 );
-chaptersKey.addEventListener('click', () => openTheChapters(!chapters.hasAttribute('data-open')));
+chaptersKey.addEventListener('click', () => {
+  openTheChapters(!chapters.hasAttribute('data-open'));
+  if (chapters.hasAttribute('data-open')) chapterKeys[chapterOf(at)]?.focus();
+});
 // Whoever touches anything else is done with it.
 addEventListener('pointerdown', ({ target }) => {
   if (target instanceof Node && !chapters.contains(target) && target !== chaptersKey) openTheChapters(false);
@@ -1705,10 +1716,17 @@ langKey.addEventListener('click', () => {
 gsap.ticker.add((time, deltaMs) => carrier.step(time, deltaMs), false, true);
 gsap.ticker.add(followTheVoice);
 gsap.ticker.add(followTheStar);
-// Whoever goes to another tab keeps hearing the talk, up to its last word.
-keepGoingUnseen(gsap.ticker, document, () => at !== SILENCE && at !== ENDING);
+// Whoever goes to another tab keeps hearing the talk, up to its last word or to where it waits for them.
+keepGoingUnseen(gsap.ticker, document, () => at !== SILENCE && at !== ENDING && !isHeldBack);
+/**
+ * Somebody goes from button to button with the tab key. Not :focus-visible: a browser also says so of a button that was
+ * clicked, as soon as any key is pressed.
+ */
+let isOnTheKeyboard = false;
+addEventListener('pointerdown', () => (isOnTheKeyboard = false), { capture: true });
+addEventListener('keydown', ({ key }) => (isOnTheKeyboard ||= key === 'Tab'), { capture: true });
 /** The bar stops the talk, as it does with any video. But it also presses the button somebody got to with the keyboard, and it writes. */
-const isSpaceTaken = (): boolean => at === SILENCE || at === ENDING || document.activeElement instanceof HTMLInputElement || (document.activeElement?.matches(':is(a, button):focus-visible') ?? false);
+const isSpaceTaken = (): boolean => at === SILENCE || at === ENDING || document.activeElement instanceof HTMLInputElement || (isOnTheKeyboard && (document.activeElement?.matches('a, button') ?? false));
 /** The key on the screen goes down with the one on the keyboard, or on the remote of whoever gives this talk on a stage. */
 const KEY_FOR: ReadonlyMap<string, HTMLButtonElement> = new Map([
   ['ArrowLeft', backKey],
