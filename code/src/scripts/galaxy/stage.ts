@@ -951,8 +951,11 @@ function makeThemWait(wait: Waiting): void {
 /** The line is over and the talk waits. What is up goes on breathing, and the camera comes a little closer. */
 function holdBack(): void {
   isHeldBack = true;
-  // She has taken her time already.
-  stopWaiting();
+  if (waiting !== null) {
+    // She has taken her time already, and the stars come back to where the key was talking.
+    stopWaiting();
+    makeRoom();
+  }
   if (shown !== 'galaxy') sky?.linger(true);
 }
 
@@ -963,7 +966,10 @@ function pause(isOn: boolean): void {
   steps.toggleAttribute('data-paused', isOn);
   pauseLabel.textContent = isOn ? COPY[lang].resume : COPY[lang].pause;
   // Whoever was in a hurry is not any more.
-  if (isOn) holdForward(false);
+  if (isOn) {
+    turn.unhurry();
+    holdForward(false);
+  }
   // It was only letting the line sink in.
   if (isOn && onward !== null) {
     dropTheNext();
