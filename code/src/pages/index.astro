@@ -342,6 +342,8 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   @media (max-width: 1399px), (max-width: 1679px) and (min-aspect-ratio: 2/1), (max-height: 559px), (max-aspect-ratio: 5/4) {
     .stage[data-talking] .chapters-key { display: block; }
     .stage[data-talking] .chapters:not([data-open]) { opacity: 0; visibility: hidden; }
+    /* There from the start, or the keyboard could not go in. */
+    .chapters[data-open] { transition-property: opacity; }
     .chapters {
       top: calc(var(--edge) + 34px);
       z-index: 2;
@@ -656,7 +658,7 @@ const SHARE_IMAGE_ALT = 'A developer on a small orange planet at night, holding 
   :is(#pause, #forward) span { left: calc(var(--key) * .52); }
   @media (hover: hover) { .key:not(:disabled):hover span { opacity: 1; transition: opacity .1s .2s; } }
   /* While the talk waits, the way on is written there for whoever left and came back. */
-  .key:focus-visible span, .steps[data-paused] #pause span { opacity: 1; }
+  .key:focus-visible span, .steps[data-paused]:not([data-waiting]) #pause span { opacity: 1; }
   /* She is taking her time, and the key says what he would, the way he says things (.his-line). */
   .steps[data-waiting] #forward span {
     --line: max(2.5px, .07em);
